@@ -61,9 +61,12 @@ async function authFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
     const error = new Error((data as { message?: string }).message || "Request failed") as Error & {
       status: number;
       data: unknown;
+      retryAfter?: number;
     };
     error.status = response.status;
     error.data = data;
+    const retryAfter = Number(response.headers.get("Retry-After"));
+    if (Number.isFinite(retryAfter) && retryAfter > 0) error.retryAfter = retryAfter;
     throw error;
   }
 
@@ -148,20 +151,49 @@ export async function sendPasswordResetOtp(email: string): Promise<ForgotPasswor
   });
 }
 
-export async function resetPasswordRequest(
+export function normalizeOtp(raw: string): string {
+  return raw.replace(/\D/g, "").slice(0, 6);
+}
+
+export function shouldFireComplete(value: string, length: number, lastFired: string | null): boolean {
+  return value.length === length && value !== lastFired;
+}
+
+/** Claims the right to verify `code`: never twice for one value, never while a check runs. */
+export function claimVerify(code: string, guard: { inFlight: boolean; tried: Set<string> }): boolean {
+  if (guard.inFlight || guard.tried.has(code)) return false;
+  guard.inFlight = true;
+  guard.tried.add(code);
+  return true;
+}
+
+export type StepVisit = { step: string; visit: number };
+
+/** A result applies only to the step visit that started it: Back, Forward or a new step make it stale. */
+export function isCurrentStepResult(started: StepVisit, current: StepVisit): boolean {
+  return started.step === current.step && started.visit === current.visit;
+}
+
+export function tooManyAttemptsMessage(retryAfterSeconds: number | undefined): string {
+  if (!retryAfterSeconds) return "Too many attempts. Try again in a few minutes.";
+  const minutes = Math.max(1, Math.ceil(retryAfterSeconds / 60));
+  return `Too many attempts. Try again in ${minutes} minute${minutes === 1 ? "" : "s"}.`;
+}
+
+export async function verifyPasswordResetCode(
   email: string,
-  code: string,
-  password: string,
-  passwordConfirmation: string
-): Promise<{ success: boolean; message?: string }> {
+  code: string
+): Promise<{ success: boolean; expires_in?: number; message?: string }> {
+  return authFetch<{ success: boolean; expires_in?: number; message?: string }>("/v1/auth/password/verify-code", {
+    method: "POST",
+    body: JSON.stringify({ email, code }),
+  });
+}
+
+export async function resetPasswordRequest(password: string): Promise<{ success: boolean; message?: string }> {
   return authFetch<{ success: boolean; message?: string }>("/v1/auth/password/reset", {
     method: "POST",
-    body: JSON.stringify({
-      email,
-      code,
-      password,
-      password_confirmation: passwordConfirmation,
-    }),
+    body: JSON.stringify({ password }),
   });
 }
 

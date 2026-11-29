@@ -5,8 +5,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { FiArrowRight } from "react-icons/fi";
 import { sessionFetch } from "@/lib/auth-client";
 import { useAuthModal } from "@/components/providers/AuthModalProvider";
-import { sortCoupons, type MemberCoupon } from "./dashboardFormat";
+import { couponEndLabel, sortCoupons, type MemberCoupon } from "./dashboardFormat";
 import OfferRow, { type CopyState } from "./OfferRow";
+import { PhoneBottomSheet, PhoneOfferTicket } from "./PhoneDashboardUI";
 import DashboardSkeletonRows from "./DashboardSkeletonRows";
 import { COPY_FAILED, copyCode } from "./copyCode";
 
@@ -17,6 +18,7 @@ export default function DashboardCoupons() {
   const [coupons, setCoupons] = useState<MemberCoupon[]>([]);
   const [state, setState] = useState<"loading" | "ready" | "error" | "expired">("loading");
   const [copyState, setCopyState] = useState<CopyState>(null);
+  const [termsCoupon, setTermsCoupon] = useState<MemberCoupon | null>(null);
   const [announcement, setAnnouncement] = useState("");
   const resetTimer = useRef<number | undefined>(undefined);
   const announceTimer = useRef<number | undefined>(undefined);
@@ -97,11 +99,51 @@ export default function DashboardCoupons() {
       )}
       {state === "ready" && coupons.length > 0 && (
         <section aria-label="Offers for you">
-          <div className="dash-stay-list">
+          <div className="dash-desktop-only dash-stay-list">
             {coupons.map((coupon) => <OfferRow key={coupon.code} coupon={coupon} copy={(code, node) => void copy(code, node)} copyState={copyState} />)}
+          </div>
+          <div className="dash-phone-only dash-phone-ticket-list">
+            {coupons.map((coupon) => (
+              <PhoneOfferTicket
+                key={coupon.code}
+                coupon={coupon}
+                copy={(code, node) => void copy(code, node)}
+                copyState={copyState}
+                heading="h2"
+                onOpenTerms={(entry) => setTermsCoupon(entry)}
+              />
+            ))}
           </div>
         </section>
       )}
+
+      <PhoneBottomSheet
+        open={termsCoupon !== null}
+        onClose={() => setTermsCoupon(null)}
+        title={termsCoupon?.title ?? ""}
+        titleId="dash-offer-terms-title"
+      >
+        {termsCoupon ? (
+          <div className="dash-sheet-offer">
+            <div className="dash-sheet-offer-meta">
+              <code className="dash-sheet-code">{termsCoupon.code}</code>
+              {termsCoupon.expiresAt && couponEndLabel(termsCoupon.expiresAt) ? (
+                <span className="dash-sheet-ends">Ends {couponEndLabel(termsCoupon.expiresAt)}</span>
+              ) : null}
+            </div>
+            <div className="dash-sheet-divider" aria-hidden="true" />
+            {termsCoupon.description ? <p className="dash-sheet-copy">{termsCoupon.description}</p> : null}
+            {termsCoupon.terms ? <p className="dash-sheet-copy">{termsCoupon.terms}</p> : null}
+            <Link
+              href={`/villas?promo=${encodeURIComponent(termsCoupon.code)}`}
+              className="dash-pill-primary dash-pill-primary--full"
+              onClick={() => setTermsCoupon(null)}
+            >
+              Use code {termsCoupon.code}
+            </Link>
+          </div>
+        ) : null}
+      </PhoneBottomSheet>
     </>
   );
 }

@@ -1,10 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { FiArrowLeft, FiHeart, FiHome, FiLogOut, FiUser, FiCalendar, FiTag } from "react-icons/fi";
-import { useAuth } from "@/components/providers/AuthProvider";
-import DashboardAvatar from "./DashboardAvatar";
+import { useSignOut } from "./useSignOut";
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Overview", icon: FiHome },
@@ -16,23 +15,13 @@ const NAV_ITEMS = [
 
 export default function DashboardSidebar() {
   const pathname = usePathname();
-  const router = useRouter();
-  const { logout, user } = useAuth();
-
-  const handleLogout = async () => {
-    await logout();
-    router.push("/");
-    router.refresh();
-  };
+  const handleLogout = useSignOut();
 
   return (
     <aside className="dash-sidebar" aria-label="Account navigation">
       <Link href="/" className="dash-brand" aria-label="Summerhouses Bali home">
         <span>SUMMERHOUSES</span>
         <small>BALI</small>
-      </Link>
-      <Link href="/dashboard/settings" className="dash-mobile-account" aria-label="Account settings">
-        <DashboardAvatar name={user?.name || "Guest"} src={user?.avatarUrl} />
       </Link>
       <nav className="dash-nav" aria-label="Dashboard pages">
         {NAV_ITEMS.map(({ href, label, icon: Icon }) => {

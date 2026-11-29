@@ -1,80 +1,115 @@
 /* ============================================================
-   Summerhouses Auth Page — Airbnb-style centered card
-   - Bg #FAFAF9 (brand-bg), primary #446B4A (brand-primary)
-   - Single column, max 480px card, no editorial side panel
-   - Email-first 2-step flow ("Sign in or create an account" → password/welcome-back)
+   Summerhouse auth page (password reset)
+   Quiet editorial: the wordmark, one heading, one line, one action.
+   No card, no nested boxes. Charcoal pills, text buttons for the rest.
+   The shared form pieces further down are also used by the auth modal.
    ============================================================ */
 
 .auth-shell {
-  --auth-ink: var(--brand-ink, #1a1a1a);
-  --auth-muted: rgba(26, 26, 26, 0.6);
-  --auth-line: rgba(26, 26, 26, 0.12);
+  --auth-ink: var(--brand-ink, #2E2E2C);
+  --auth-muted: var(--color-text-muted, rgba(46, 46, 44, 0.68));
+  --auth-line: var(--color-border-strong, rgba(46, 46, 44, 0.16));
   --auth-primary: var(--brand-primary, #446B4A);
   --auth-primary-deep: var(--brand-primary-deep, #355538);
   --auth-bg: var(--brand-bg, #FAFAF9);
-  --auth-card: #ffffff;
+  --auth-card: var(--color-surface-raised, #FFFFFF);
   --auth-radius-pill: 999px;
   --auth-radius-lg: 16px;
   --auth-radius-md: 12px;
 
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   background: var(--auth-bg);
-  font-family: var(--font-dm-sans), "Avenir Next", system-ui, sans-serif;
+  font-family: var(--font-dm-sans), system-ui, sans-serif;
   color: var(--auth-ink);
 }
 
-/* ----- Topbar (logo only) ---------------------------------- */
+.auth-shell ::selection {
+  background: var(--brand-primary-soft, rgba(68, 107, 74, 0.12));
+  color: var(--auth-ink);
+}
+
+/* ----- Topbar: the wordmark, nothing else ----------------- */
 
 .auth-topbar {
   display: flex;
-  align-items: center;
   justify-content: center;
-  padding: 1.25rem 1.5rem;
-  border-bottom: 1px solid var(--auth-line);
-  background: var(--auth-card);
+  padding: max(2rem, env(safe-area-inset-top, 0px)) 1.5rem 0;
 }
 
 .auth-brand {
   display: inline-flex;
-  align-items: center;
+  padding: 0.5rem;
+  border-radius: var(--auth-radius-md);
   text-decoration: none;
-  transition: opacity 200ms ease;
+  transition: opacity var(--dur-fast) ease;
 }
 
-.auth-brand:hover {
-  opacity: 0.78;
+@media (hover: hover) and (pointer: fine) {
+  .auth-brand:hover {
+    opacity: 0.72;
+  }
 }
 
-.auth-brand-logo-img {
+.auth-brand:focus-visible {
+  outline: 2px solid var(--auth-ink);
+  outline-offset: 2px;
+}
+
+/* The Navbar wordmark: the same crop of the square logo file, at a readable height. */
+.auth-wordmark {
+  --logo-h: 28px;
+  --logo-scale: calc(var(--logo-h) / 36);
   display: block;
-  height: 36px;
-  width: auto;
-  max-width: 180px;
-  object-fit: contain;
+  height: var(--logo-h);
+  width: calc(239 * var(--logo-scale));
+  background-image: url("/SUMMERHOUSE_LOGO_PROJECT_1.svg");
+  background-repeat: no-repeat;
+  background-size: calc(311 * var(--logo-scale)) calc(311 * var(--logo-scale));
+  background-position: calc(-37 * var(--logo-scale)) calc(-134 * var(--logo-scale));
 }
 
-/* ----- Main area (centers card) ---------------------------- */
+/* ----- Main column ----------------------------------------- */
 
 .auth-main {
   flex: 1;
   display: flex;
-  align-items: flex-start;
   justify-content: center;
-  padding: clamp(2rem, 6vw, 4rem) 1rem;
+  padding: clamp(3rem, 12vh, 7.5rem) 1.5rem max(2.5rem, env(safe-area-inset-bottom, 0px));
 }
 
 .auth-card {
   width: 100%;
-  max-width: 480px;
-  background: var(--auth-card);
-  border-radius: var(--auth-radius-lg);
-  border: 1px solid var(--auth-line);
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.06);
-  padding: clamp(1.75rem, 4vw, 2.25rem);
+  max-width: 26rem;
   display: flex;
   flex-direction: column;
+}
+
+/* ----- Heading and supporting line -------------------------- */
+
+.auth-heading {
+  margin: 0;
+  font-family: inherit;
+  font-size: 2rem;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--auth-ink);
+  text-wrap: balance;
+}
+
+.auth-heading:focus {
+  outline: none;
+}
+
+.auth-lede {
+  margin: 0.75rem 0 0;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--auth-muted);
+  text-wrap: pretty;
 }
 
 /* ----- Form container -------------------------------------- */
@@ -178,6 +213,11 @@
   font-size: 1rem;
   font-family: inherit;
   transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.auth-field input::placeholder {
+  color: rgba(46, 46, 44, 0.68);
+  opacity: 1;
 }
 
 .auth-field input:focus {
@@ -411,51 +451,69 @@
   gap: 0.85rem;
 }
 
-.otp-digit-grid {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: clamp(0.4rem, 1.4vw, 0.7rem);
-  margin: 0.25rem 0 0.5rem;
+.otp-field {
+  --otp-gap: 0.5rem;
+  position: relative;
+  container-type: inline-size;
+  width: 100%;
+  max-width: calc(var(--otp-length, 6) * 2.75rem + (var(--otp-length, 6) - 1) * var(--otp-gap));
+  margin: 0.25rem auto 0.5rem;
 }
 
-.otp-digit-cell {
-  width: 100%;
-  aspect-ratio: 1 / 1.15;
-  min-height: 52px;
-  padding: 0;
+.otp-field > * {
+  --otp-cell: min(2.75rem, calc((100cqw - (var(--otp-length, 6) - 1) * var(--otp-gap)) / var(--otp-length, 6)));
+}
+
+.otp-field-cells {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  gap: var(--otp-gap);
+  pointer-events: none;
+}
+
+.otp-field-cell {
+  flex: 0 0 var(--otp-cell);
+  height: 100%;
   border: 1px solid var(--auth-line);
   border-radius: var(--auth-radius-md);
   background: var(--auth-card);
-  color: var(--auth-ink);
-  font-family: inherit;
-  font-size: 1.5rem;
-  font-weight: 600;
-  text-align: center;
-  caret-color: var(--auth-primary);
-  outline: none;
-  transition: border-color 180ms ease, box-shadow 180ms ease, transform 120ms cubic-bezier(0.32, 0.72, 0, 1);
+  transition: border-color 180ms ease, box-shadow 180ms ease;
 }
 
-.otp-digit-cell:focus {
+.otp-field:focus-within .otp-field-cell.is-active {
   border-color: var(--auth-primary);
   box-shadow: 0 0 0 3px rgba(68, 107, 74, 0.15);
 }
 
-.otp-digit-cell:disabled {
+.otp-field--error .otp-field-cell {
+  border-color: var(--color-state-error, #A9493C);
+}
+
+.otp-field-input {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 3.25rem;
+  margin: 0;
+  padding: 0 0 0 calc((var(--otp-cell) - 1ch) / 2);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--auth-ink);
+  caret-color: var(--auth-primary);
+  font-family: inherit;
+  font-size: 1.5rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: calc(var(--otp-cell) + var(--otp-gap) - 1ch);
+  outline: none;
+  overflow: hidden;
+}
+
+.otp-field-input:disabled {
   opacity: 0.5;
   cursor: not-allowed;
-}
-
-.otp-digit-grid--error .otp-digit-cell {
-  border-color: rgba(186, 26, 26, 0.45);
-  animation: otp-shake 360ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
-}
-
-@keyframes otp-shake {
-  10%, 90% { transform: translateX(-1px); }
-  20%, 80% { transform: translateX(2px); }
-  30%, 50%, 70% { transform: translateX(-4px); }
-  40%, 60% { transform: translateX(4px); }
 }
 
 /* ----- Countdown Ring -------------------------------------- */
@@ -613,6 +671,12 @@
 .password-input-wrap {
   position: relative;
   display: block;
+  width: 100%;
+}
+
+.password-input-wrap input {
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .password-input-toggle {
@@ -644,17 +708,259 @@
   outline-offset: 2px;
 }
 
-/* ----- Responsive ------------------------------------------ */
+/* ----- Reset flow ------------------------------------------ */
+
+/* Each step fades in and rises 8px. Transitions with @starting-style, not keyframes:
+   the site-wide reduced-motion policy keeps opacity transitions and drops the rest,
+   so reduced motion gets the fade only, with no extra rules here. */
+.reset-step--enter {
+  transition: opacity var(--dur-base) var(--ease-out-strong), transform var(--dur-base) var(--ease-out-strong);
+}
+
+@starting-style {
+  .reset-step--enter {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.reset-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  margin-top: 2.25rem;
+}
+
+.reset-field {
+  display: flex;
+  flex-direction: column;
+}
+
+.reset-field label {
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--auth-ink);
+}
+
+.reset-field input:not(.otp-field-input) {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 3.25rem;
+  padding: 0 1rem;
+  border: 1px solid var(--auth-line);
+  border-radius: var(--auth-radius-md);
+  background: var(--auth-card);
+  color: var(--auth-ink);
+  font-family: inherit;
+  font-size: 1rem;
+  caret-color: var(--auth-primary);
+  transition: border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
+}
+
+.reset-field input:not(.otp-field-input)::placeholder {
+  color: var(--auth-muted);
+  opacity: 1;
+}
+
+.reset-field input:not(.otp-field-input):focus {
+  outline: none;
+  border-color: var(--auth-primary);
+  box-shadow: 0 0 0 3px var(--brand-primary-soft, rgba(68, 107, 74, 0.12));
+}
+
+.reset-field input[aria-invalid="true"] {
+  border-color: var(--color-state-error, #A9493C);
+}
+
+/* The six cells span the column, so they line up with the pill below. */
+.reset-field--code .otp-field {
+  --otp-gap: 0.625rem;
+  margin: 0;
+  max-width: none;
+}
+
+.reset-field--code .otp-field > * {
+  --otp-cell: calc((100cqw - 5 * var(--otp-gap)) / 6);
+}
+
+.reset-field--code .otp-field-input {
+  height: 3.75rem;
+  font-size: 1.625rem;
+  font-weight: 500;
+}
+
+.reset-hint,
+.reset-clock {
+  margin: 0.625rem 0 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--auth-muted);
+}
+
+.reset-clock {
+  margin-top: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.reset-error {
+  margin: 0.625rem 0 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--color-state-error, #A9493C);
+  text-wrap: pretty;
+  transition: opacity var(--dur-fast) ease;
+}
+
+@starting-style {
+  .reset-error {
+    opacity: 0;
+  }
+}
+
+.reset-error--block {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.reset-address {
+  color: var(--auth-ink);
+  font-weight: 500;
+}
+
+.reset-dot {
+  margin: 0 0.5em;
+  color: var(--color-text-soft, rgba(46, 46, 44, 0.52));
+}
+
+/* Charcoal pill: the one action of each step. */
+.reset-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.75rem 1.5rem;
+  border: 0;
+  border-radius: var(--auth-radius-pill);
+  background: var(--color-button-primary-bg);
+  color: var(--color-button-primary-text);
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--dur-fast) ease, transform var(--dur-press) var(--ease-out-strong), opacity var(--dur-fast) ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .reset-pill:hover:not(:disabled) {
+    background: var(--color-button-primary-bg-hover);
+  }
+}
+
+.reset-pill:active:not(:disabled) {
+  background: var(--color-button-primary-bg-pressed);
+  transform: scale(0.97);
+}
+
+/* A ring that reads on porcelain around the charcoal fill. */
+.reset-pill:focus-visible {
+  outline: 2px solid var(--color-button-primary-bg);
+  outline-offset: 3px;
+}
+
+.reset-pill:disabled {
+  cursor: progress;
+  opacity: 0.72;
+}
+
+/* Text buttons and links: secondary actions, never boxed. */
+.reset-text-button,
+.reset-text-link {
+  display: inline;
+  margin: -0.5rem -0.25rem;
+  padding: 0.5rem 0.25rem;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--auth-ink);
+  font: inherit;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--color-text-soft, rgba(46, 46, 44, 0.52));
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: text-decoration-color var(--dur-fast) ease, color var(--dur-fast) ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .reset-text-button:hover:not(:disabled),
+  .reset-text-link:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+.reset-text-button:focus-visible,
+.reset-text-link:focus-visible {
+  outline: 2px solid var(--auth-ink);
+  outline-offset: 0;
+}
+
+.reset-text-button:disabled {
+  color: var(--auth-muted);
+  cursor: progress;
+}
+
+.reset-aside {
+  margin: 2rem 0 0;
+  font-size: 0.9375rem;
+  color: var(--auth-muted);
+}
+
+.auth-shell .auth-legal {
+  margin: 3.5rem 0 0;
+  padding: 0;
+  border: 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  text-align: left;
+  color: var(--color-text-soft, rgba(46, 46, 44, 0.52));
+}
+
+/* Nothing left to agree to once the password is updated. */
+.auth-card:has(.reset-step[data-step="done"]) .auth-legal {
+  display: none;
+}
+
+.auth-shell .auth-legal a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.auth-shell .auth-legal a:focus-visible {
+  outline: 2px solid var(--auth-ink);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
 
 @media (max-width: 480px) {
-  .auth-card {
-    border: none;
-    box-shadow: none;
-    background: transparent;
-    padding: 1.25rem 1rem 2rem;
+  .auth-topbar {
+    padding-top: max(1.5rem, env(safe-area-inset-top, 0px));
+  }
+
+  .auth-wordmark {
+    --logo-h: 24px;
   }
 
   .auth-main {
-    padding: 1rem 0.5rem;
+    padding-top: clamp(2.5rem, 9vh, 4rem);
+  }
+
+  .auth-heading {
+    font-size: 1.75rem;
   }
 }

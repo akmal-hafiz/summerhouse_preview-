@@ -2,18 +2,18 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { FiCheckCircle, FiAlertCircle } from "react-icons/fi";
 import { useAuth } from "@/components/providers/AuthProvider";
 import PasswordInput from "@/components/auth/PasswordInput";
 import DashboardAvatar from "./DashboardAvatar";
 import DashboardSearchSetting from "./DashboardSearchSetting";
+import { useSignOut } from "./useSignOut";
 
 type Feedback = { variant: "success" | "error"; message: string } | null;
 
 export default function DashboardSettings() {
-  const { user, updateProfile, changePassword, uploadAvatar, removeAvatar, logout, sendEmailVerification, verifyEmail } = useAuth();
-  const router = useRouter();
+  const { user, updateProfile, changePassword, uploadAvatar, removeAvatar, sendEmailVerification, verifyEmail } = useAuth();
+  const signOut = useSignOut();
   const [avatarBusy, setAvatarBusy] = useState(false);
   const [avatarFeedback, setAvatarFeedback] = useState<Feedback>(null);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
@@ -162,6 +162,7 @@ export default function DashboardSettings() {
   return (
     <>
       <header className="dash-page-intro dash-page-intro--inner">
+        <Link href="/dashboard" className="dash-back-link">Account overview</Link>
         <h1>Account settings</h1>
         <p>Manage the details you use with Summerhouses.</p>
       </header>
@@ -322,7 +323,7 @@ export default function DashboardSettings() {
       </div>
       <div className="dash-mobile-account-actions">
         <Link href="/">Back to site</Link>
-        <button type="button" onClick={async () => { await logout(); router.push("/"); router.refresh(); }}>Sign out</button>
+        <button type="button" onClick={() => void signOut()}>Sign out</button>
       </div>
     </>
   );

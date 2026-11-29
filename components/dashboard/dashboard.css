@@ -4,16 +4,21 @@
   --dash-ink: var(--color-text, #2e2e2c);
   --dash-muted: var(--color-text-muted, #6b6b68);
   --dash-moss: var(--color-brand, #446b4a);
-  --dash-paper: #fff;
   --dash-cream: var(--brand-cream, #f2ede3);
   --dash-line: rgba(46, 46, 44, .11);
+  /* A barely-there fill for quiet boxes (empty states), near the porcelain page. */
+  --dash-wash: color-mix(in srgb, var(--dash-ink) 2%, var(--color-surface-raised, #fff));
   /* Feedback tones: the DESIGN.md error colour, a deeper ink for text and a pale wash for surfaces. */
   --dash-error: #a9493c;
   --dash-error-ink: #803c34;
   --dash-error-hover: #8d3d32;
-  --dash-error-wash: #f9ece9;
-  min-height: 100vh;
-  background: #fdfdfc;
+  /* The pair's card row height (next-stay photo, its inner box and the loading placeholder) and the two card radii. */
+  --dash-pair-card-min: 220px;
+  --dash-radius-card: 16px;
+  --dash-radius-media: 10px;
+  min-height: 100svh;
+  /* One page colour on every device, so the ticket's notches (also --color-page) melt into the page. */
+  background: var(--color-page, #fafaf9);
   color: var(--dash-ink);
   font-family: var(--font-sans), "Avenir Next", sans-serif;
 }
@@ -25,10 +30,10 @@
 
 .dash-layout {
   display: grid;
-  grid-template-columns: clamp(210px, 16vw, 250px) minmax(0, 1fr) clamp(265px, 23vw, 330px);
+  grid-template-columns: clamp(224px, 16vw, 250px) minmax(0, 1fr) clamp(265px, 23vw, 330px);
   column-gap: clamp(24px, 2.5vw, 44px);
   width: min(100%, 1780px);
-  min-height: 100vh;
+  min-height: 100svh;
   margin: 0 auto;
 }
 
@@ -39,10 +44,10 @@
   align-self: start;
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  height: 100dvh;
   padding: 34px 20px 28px;
   border-right: 1px solid var(--dash-line);
-  background: #fcfcfb;
+  background: transparent;
 }
 .dash-brand { display: block; width: fit-content; margin: 0 12px 48px; }
 .dash-brand { color: var(--dash-ink); line-height: 1; text-align: center; text-decoration: none; }
@@ -52,18 +57,21 @@
 .dash-nav-item {
   display: flex;
   align-items: center;
-  gap: 15px;
+  gap: 12px;
   min-height: 54px;
   padding: 0 16px;
   border-radius: 10px;
   color: var(--dash-ink);
   font-size: 14px;
   text-decoration: none;
-  transition: background-color 180ms ease, color 180ms ease;
+  white-space: nowrap;
+  transition: background-color var(--dur-fast, 180ms) var(--ease-out-strong), color var(--dur-fast, 180ms) var(--ease-out-strong);
 }
 .dash-nav-item svg, .dash-sidebar-footer svg { flex: none; width: 18px; height: 18px; stroke-width: 1.8; }
-.dash-nav-item:hover, .dash-nav-item.is-active { background: #f2f1ed; }
-.dash-nav-item.is-active { font-weight: 700; }
+/* Hover is a lighter tint than "you are here"; the press is colour only, since the nav is used many times a day. */
+.dash-nav-item:hover { background: color-mix(in srgb, var(--dash-ink) 4%, transparent); }
+.dash-nav-item.is-active { background: color-mix(in srgb, var(--dash-ink) 6%, transparent); font-weight: 600; }
+.dash-nav-item:active { background: color-mix(in srgb, var(--dash-ink) 7%, transparent); }
 .dash-sidebar-footer {
   display: grid;
   gap: 4px;
@@ -74,7 +82,7 @@
 .dash-sidebar-footer :is(a, button) {
   display: flex;
   align-items: center;
-  gap: 15px;
+  gap: 12px;
   width: 100%;
   min-height: 44px;
   padding: 0 16px;
@@ -85,9 +93,12 @@
   font-size: 14px;
   text-align: left;
   text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
+  transition: background-color var(--dur-fast, 180ms) var(--ease-out-strong);
 }
-.dash-sidebar-footer :is(a, button):hover { background: #f2f1ed; }
+.dash-sidebar-footer :is(a, button):hover { background: color-mix(in srgb, var(--dash-ink) 4%, transparent); }
+.dash-sidebar-footer :is(a, button):active { background: color-mix(in srgb, var(--dash-ink) 7%, transparent); }
 
 .dash-main { min-width: 0; padding: 68px 0 80px; }
 .dash-page-intro { margin-bottom: 26px; }
@@ -104,31 +115,8 @@
 .dash-back-link { display: inline-flex; align-items: center; min-height: 32px; margin-bottom: 6px; color: var(--color-button-primary-bg) !important; font-size: 13px; text-decoration: none; }
 .dash-back-link:hover { text-decoration: underline; }
 
-.dash-discovery {
-  position: relative;
-  display: flex;
-  align-items: center;
-  min-height: clamp(238px, 23vw, 310px);
-  overflow: hidden;
-  border-radius: 10px;
-  isolation: isolate;
-  background: #69594c;
-}
-.dash-discovery::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(20, 27, 23, .69) 0%, rgba(20, 27, 23, .28) 46%, transparent 82%); }
-.dash-discovery > img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: center 55%; }
-.dash-discovery-content { position: relative; max-width: 390px; padding: clamp(25px, 4vw, 48px); color: #fff; }
-.dash-discovery-content p { margin: 0 0 14px; font-size: 10px; font-weight: 700; letter-spacing: .2em; }
-.dash-discovery-content h2 { margin: 0 0 22px; font-size: clamp(26px, 2.7vw, 39px); font-weight: 500; line-height: 1.08; letter-spacing: -.04em; }
-.dash-discovery-content a {
-  display: inline-flex; align-items: center; gap: 18px; min-height: 43px; padding: 0 18px;
-  border-radius: 7px; background: #fdfdfc; color: var(--dash-ink); font-size: 13px; font-weight: 700; text-decoration: none;
-  transition: transform 180ms ease, background-color 180ms ease;
-}
-.dash-discovery-content a:hover { transform: translateY(-2px); background: var(--dash-cream); }
-.dash-discovery-content a svg { width: 15px; }
-
 .dash-saved-section { margin-top: clamp(34px, 3.2vw, 50px); }
-.dash-section-head { display: flex; align-items: end; justify-content: space-between; gap: 18px; margin-bottom: 20px; }
+.dash-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 18px; margin-bottom: 20px; }
 .dash-section-head h2 { margin: 0; font-size: clamp(22px, 1.8vw, 27px); font-weight: 600; letter-spacing: -.035em; line-height: 1.2; }
 .dash-section-head p { margin: 6px 0 0; color: var(--dash-muted); font-size: 13px; }
 .dash-section-head > a { display: inline-flex; align-items: center; gap: 9px; flex: none; color: var(--dash-ink); font-size: 13px; font-weight: 600; text-decoration: none; }
@@ -138,29 +126,16 @@
 .dash-section-head--list h2 { font-size: 18px; }
 
 .dash-villa-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
-.dash-villa-card, .dash-villa-card-link { display: flex; flex-direction: column; min-width: 0; color: var(--dash-ink); text-decoration: none; }
-.dash-villa-image { display: block; width: 100%; aspect-ratio: 1.48; overflow: hidden; border-radius: 9px; background: var(--dash-cream); }
-.dash-villa-image img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 420ms cubic-bezier(.22, 1, .36, 1); }
-.dash-villa-card:hover .dash-villa-image img, .dash-villa-card-link:hover .dash-villa-image img { transform: scale(1.035); }
-.dash-villa-name { display: block; margin-top: 10px; overflow: hidden; font-size: 14px; font-weight: 700; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
-.dash-villa-location { display: block; margin-top: 3px; color: var(--dash-muted); font-size: 12px; line-height: 1.35; }
-.dash-villa-card--unavailable .dash-villa-name { white-space: normal; }
-.dash-villa-image--unavailable { display: grid; place-items: center; background: #eeece6; }
-.dash-villa-image--unavailable::after { content: "Saved villa"; color: #77756f; font-size: 13px; letter-spacing: .04em; }
 .dash-villa-grid--all { row-gap: 30px; }
-.dash-villa-remove { display: inline-flex; align-items: center; gap: 5px; width: fit-content; margin-top: 12px; padding: 4px 0; border: 0; background: transparent; color: #6e6b66; font-size: 12px; cursor: pointer; }
-.dash-villa-remove:hover { color: #9b413a; }
-.dash-villa-remove:disabled { opacity: .55; cursor: wait; }
-.dash-villa-remove svg { width: 14px; }
 .dash-collection-note { margin: 18px 0 0; color: var(--dash-muted); font-size: 13px; }
 .dash-collection-note a { color: var(--color-button-primary-bg); text-decoration: underline; text-underline-offset: 3px; }
 
-.dash-inline-state, .dash-empty-state { padding: 30px; border: 1px solid var(--dash-line); border-radius: 10px; background: #fbfaf7; }
+.dash-inline-state, .dash-empty-state { padding: 30px; border: 1px solid var(--dash-line); border-radius: 10px; background: var(--dash-wash); }
 .dash-inline-state { color: var(--dash-muted); font-size: 14px; }
 .dash-inline-state p { margin: 0 0 14px; }
 .dash-inline-state button { min-height: 40px; padding: 0 17px; border: 1px solid var(--color-button-primary-bg); border-radius: 6px; background: transparent; color: var(--color-button-primary-bg); cursor: pointer; }
-.dash-inline-state button:hover { background: #eaf0e9; }
-.dash-inline-state--alert { border-color: #d8d0bd; }
+.dash-inline-state button:hover { background: color-mix(in srgb, var(--dash-moss) 10%, transparent); }
+.dash-inline-state--alert { border-color: var(--color-border-strong, rgba(46, 46, 44, .18)); }
 .dash-empty-state { max-width: 100%; }
 .dash-empty-state--wide { margin-top: 10px; }
 .dash-empty-state-title { margin: 0 0 7px !important; color: var(--dash-ink) !important; font-size: 19px !important; font-weight: 600; }
@@ -172,21 +147,20 @@
 .dash-stay-group h2 { margin: 0 0 16px; font-size: clamp(20px, 1.8vw, 25px); font-weight: 600; letter-spacing: -.035em; }
 .dash-stay-list { border-top: 1px solid var(--dash-line); }
 .dash-stay-row { display: grid; grid-template-columns: 142px minmax(0, 1fr) auto; align-items: center; gap: 22px; padding: 18px 0; border-bottom: 1px solid var(--dash-line); }
-.dash-stay-image { display: grid; place-items: center; width: 142px; aspect-ratio: 1.4; overflow: hidden; border-radius: 7px; background: var(--dash-cream); }
+.dash-stay-image { display: grid; place-items: center; width: 142px; aspect-ratio: 1.4; overflow: hidden; border-radius: var(--dash-radius-media); background: var(--dash-cream); }
 .dash-stay-image img { width: 100%; height: 100%; object-fit: cover; }
 .dash-stay-details { min-width: 0; }
-.dash-stay-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.dash-stay-heading { display: block; }
 .dash-stay-heading h3 { margin: 0; font-size: clamp(17px, 1.5vw, 21px); font-weight: 600; letter-spacing: -.025em; }
 .dash-stay-details p { margin: 8px 0 5px; color: var(--dash-muted); font-size: 14px; }
 .dash-stay-details small { color: var(--dash-muted); font-size: 12px; }
-.dash-stay-status { flex: none; color: var(--dash-moss); font-size: 12px; font-weight: 600; }
+.dash-stay-status { display: inline-block; margin-top: 4px; color: var(--dash-moss); font-size: 12px; font-weight: 600; }
 .dash-stay-status.is-canceled { color: var(--dash-muted); }
 .dash-stay-link { align-self: end; margin-bottom: 3px; color: var(--color-button-primary-bg) !important; font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 .dash-stay-link:hover { text-decoration-thickness: 2px; }
 
 /* Offers and recent searches: text rows in the same ruled list as stays, with actions on the right. */
 .dash-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.dash-page-intro--tight { margin-bottom: 26px; }
 .dash-page-intro h1:focus { outline: none; }
 .dash-page-intro h1:focus-visible { outline: 2px solid var(--color-button-primary-bg); outline-offset: 4px; }
 .dash-list-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 28px; padding: 20px 0; border-bottom: 1px solid var(--dash-line); }
@@ -203,39 +177,36 @@
 .dash-list-row--skeleton .skeleton + .skeleton { width: min(200px, 45%); height: 11px; }
 .dash-list-row--skeleton .dash-list-row-skeleton-action { width: 112px; height: 40px; border-radius: 999px; }
 
-.dash-code { display: inline-flex; align-items: center; min-height: 44px; border: 1px solid var(--dash-line); border-radius: 6px; background: #fbfaf7; }
-/* A long code wraps inside its chip instead of squeezing the offer's name: about 24 characters stay on one line. */
-.dash-code code { display: block; max-width: 26ch; padding: 6px 12px; line-height: 1.45; font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 13px; letter-spacing: .04em; user-select: all; overflow-wrap: anywhere; }
-.dash-code button { align-self: stretch; min-width: 66px; padding: 0 13px; border: 0; border-left: 1px solid var(--dash-line); border-radius: 0 5px 5px 0; background: transparent; color: var(--dash-ink); font-size: 12px; font-weight: 700; cursor: pointer; transition: background-color 180ms ease; }
-.dash-code button:hover { background: #f2f1ed; }
+.dash-code { display: inline-flex; align-items: center; min-height: 44px; border: 1px solid var(--dash-line); border-radius: 10px; background: var(--color-surface, #fafaf9); }
+/* A long code wraps inside its chip instead of squeezing the offer's name: about 24 characters stay on one line.
+   Short codes share one width, so every Copy button lines up down the list. */
+.dash-code code { display: block; min-width: 10ch; max-width: 26ch; padding: 6px 12px; line-height: 1.45; font-family: var(--font-sans), "Avenir Next", sans-serif; font-size: 13px; font-weight: 600; letter-spacing: .06em; font-variant-numeric: tabular-nums; text-align: center; user-select: all; overflow-wrap: anywhere; }
+.dash-code button { align-self: stretch; min-width: 66px; padding: 0 13px; border: 0; border-left: 1px solid var(--dash-line); border-radius: 0 9px 9px 0; background: transparent; color: var(--dash-ink); font-size: 12px; font-weight: 700; cursor: pointer; transition: background-color var(--dur-fast, 180ms) var(--ease-out-strong); }
+.dash-code button:hover { background: color-mix(in srgb, var(--dash-ink) 4%, transparent); }
 
-.dash-pill { display: inline-flex; align-items: center; justify-content: center; flex: none; min-height: 44px; padding: 0 20px; border: 1px solid var(--color-button-primary-bg); border-radius: 999px; background: var(--color-button-primary-bg); color: var(--color-button-primary-text, #fafaf9) !important; font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background-color 180ms ease, border-color 180ms ease; }
+.dash-pill { display: inline-flex; align-items: center; justify-content: center; flex: none; min-height: 44px; padding: 0 20px; border: 1px solid var(--color-button-primary-bg); border-radius: 999px; background: var(--color-button-primary-bg); color: var(--color-button-primary-text, #fafaf9) !important; font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background-color 180ms var(--ease-out-strong), border-color 180ms var(--ease-out-strong); }
 .dash-pill:hover { border-color: var(--color-button-primary-bg-hover); background: var(--color-button-primary-bg-hover); }
 .dash-pill:active { background: var(--color-button-primary-bg-pressed); }
 .dash-pill--quiet { background: transparent; color: var(--dash-ink) !important; border-color: rgba(46, 46, 44, .22); }
-.dash-pill--quiet:hover { border-color: var(--dash-ink); background: #f2f1ed; }
+.dash-pill--quiet:hover { border-color: var(--dash-ink); background: color-mix(in srgb, var(--dash-ink) 4%, transparent); }
 .dash-pill--danger { border-color: var(--dash-error); background: var(--dash-error); }
 .dash-pill--danger:hover { border-color: var(--dash-error-hover); background: var(--dash-error-hover); }
 .dash-pill:disabled { opacity: .6; cursor: wait; }
-.dash-icon-button { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: #6e6b66; cursor: pointer; transition: background-color 180ms ease, color 180ms ease; }
-.dash-icon-button svg { width: 18px; height: 18px; }
-.dash-icon-button:hover { background: var(--dash-error-wash); color: var(--dash-error-ink); }
-.dash-icon-button:disabled { opacity: .45; cursor: wait; }
 
 /* Recent searches: a quiet list under Saved villas. Each row is one link; rows rise in once when the list arrives. */
 .dash-recent { margin-top: clamp(34px, 3.2vw, 50px); }
 .dash-recent-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--dash-line); }
 .dash-recent-list li { animation: dash-recent-in 420ms cubic-bezier(.22, 1, .36, 1) both; animation-delay: calc(var(--dash-i, 0) * 50ms); }
-.dash-recent-row { display: grid; grid-template-columns: minmax(0, 1fr) auto 16px; align-items: center; gap: 4px 28px; min-height: 64px; padding: 14px 4px; border-bottom: 1px solid var(--dash-line); color: var(--dash-ink); text-decoration: none; }
+.dash-recent-row { display: grid; grid-template-columns: minmax(0, 1fr) auto 16px; align-items: center; gap: 4px 28px; min-height: 64px; padding: 14px 4px; border-bottom: 1px solid var(--dash-line); color: var(--dash-ink); text-decoration: none; transition: background-color var(--dur-fast, 180ms) var(--ease-out-strong); }
 .dash-recent-title { font-size: 16px; font-weight: 600; letter-spacing: -.02em; line-height: 1.3; overflow-wrap: anywhere; }
 .dash-recent-dates { color: var(--dash-muted); font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.dash-recent-row svg { width: 16px; color: var(--dash-muted); transition: transform 220ms cubic-bezier(.22, 1, .36, 1), color 180ms ease; }
-.dash-recent-row:hover svg, .dash-recent-row:focus-visible svg { color: var(--dash-ink); transform: translateX(3px); }
-.dash-recent-row:focus-visible { outline: 2px solid var(--color-button-primary-bg); outline-offset: -2px; border-radius: 6px; }
+.dash-recent-row svg { width: 16px; color: var(--dash-muted); transition: transform var(--dur-fast, 180ms) var(--ease-out-strong), color var(--dur-fast, 180ms) var(--ease-out-strong); }
+.dash-recent-row:focus-visible svg { color: var(--dash-ink); transform: translateX(3px); }
+.dash-shell .dash-recent-row:focus-visible { outline: 2px solid var(--color-button-primary-bg); outline-offset: -2px; border-radius: 6px; }
 @keyframes dash-recent-in { from { opacity: 0; transform: translateY(6px); } }
 .dash-switch { position: relative; display: inline-flex; align-items: center; gap: 11px; min-height: 44px; font-size: 14px; font-weight: 600; cursor: pointer; }
 .dash-switch input { position: absolute; width: 38px; height: 22px; margin: 0; opacity: 0; cursor: pointer; }
-.dash-switch-track { position: relative; flex: none; width: 38px; height: 22px; border-radius: 999px; background: #8f8c86; transition: background-color 180ms ease; }
+.dash-switch-track { position: relative; flex: none; width: 38px; height: 22px; border-radius: 999px; background: #8f8c86; transition: background-color 180ms var(--ease-out-strong); }
 .dash-switch-track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(46, 46, 44, .25); transition: transform 180ms cubic-bezier(.22, 1, .36, 1); }
 /* Checked means on ("Remember my recent searches"). */
 .dash-switch input:checked + .dash-switch-track { background: var(--dash-moss); }
@@ -248,35 +219,46 @@
 .dash-confirm p { margin: 0; font-size: 14px; font-weight: 600; }
 .dash-confirm-actions { display: flex; gap: 10px; }
 
-.dash-overview-lines { display: flex; flex-wrap: wrap; gap: 6px 26px; margin: 16px 0 0; padding: 0; list-style: none; }
-.dash-overview-lines a { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; color: var(--dash-ink); font-size: 14px; font-weight: 600; text-decoration: underline; text-decoration-color: rgba(46, 46, 44, .28); text-underline-offset: 5px; }
-.dash-overview-lines a:hover { text-decoration-color: currentColor; }
-.dash-overview-lines svg { width: 14px; flex: none; }
-
 /* Compact, purposeful right rail. It never duplicates the shortlist. */
 .dash-rail { display: flex; flex-direction: column; gap: 20px; min-width: 0; padding: 82px 28px 60px 0; }
-.dash-profile-card { display: flex; align-items: center; gap: 17px; min-width: 0; padding: 22px 20px; border: 1px solid var(--dash-line); border-radius: 11px; background: #fff; }
+.dash-profile-card { display: flex; align-items: center; gap: 17px; min-width: 0; padding: 22px 20px; border: 1px solid var(--dash-line); border-radius: var(--dash-radius-card); background: var(--color-surface-raised, #fff); }
 .dash-profile-avatar { display: grid; place-items: center; flex: none; width: 58px; height: 58px; border-radius: 50%; background: #e7ebdf; color: var(--dash-moss); font-size: 19px; font-weight: 700; }
 .dash-profile-avatar img { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
-.dash-mobile-account, .dash-mobile-account-actions { display: none; }
+.dash-mobile-account-actions { display: none; }
 .dash-profile-copy { min-width: 0; }
 .dash-profile-name { margin: 0 0 3px; overflow: hidden; font-size: 16px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
 .dash-profile-email { margin: 0 0 12px; overflow: hidden; color: var(--dash-muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 .dash-profile-copy a { display: inline-flex; align-items: center; gap: 7px; color: var(--color-button-primary-bg); font-size: 12px; font-weight: 700; text-decoration: none; }
 .dash-profile-copy a:hover { text-decoration: underline; }
 .dash-profile-copy a svg { width: 13px; }
-.dash-concierge-card { overflow: hidden; border: 1px solid var(--dash-line); border-radius: 11px; background: #fff; }
-.dash-concierge-card > img { display: block; width: 100%; height: clamp(130px, 14vw, 180px); object-fit: cover; object-position: center 55%; }
+.dash-concierge-card { overflow: hidden; border: 1px solid var(--dash-line); border-radius: var(--dash-radius-card); background: var(--color-surface-raised, #fff); }
+.dash-concierge-card > .dash-illus { width: 100%; height: clamp(130px, 14vw, 180px); }
 .dash-concierge-body { padding: 21px; }
 .dash-concierge-body h2 { margin: 0 0 9px; font-size: 18px; font-weight: 600; letter-spacing: -.025em; }
 .dash-concierge-body p { margin: 0 0 20px; color: var(--dash-muted); font-size: 13px; line-height: 1.55; }
-.dash-concierge-body a { display: inline-flex; align-items: center; justify-content: space-between; gap: 15px; min-height: 42px; padding: 0 15px; border-radius: 6px; background: #f1f1ec; color: var(--dash-ink); font-size: 13px; font-weight: 700; text-decoration: none; transition: background-color 180ms ease; }
-.dash-concierge-body a:hover { background: #e5e9df; }
+/* Desktop: the quiet outline pill. The phone block turns it into the charcoal 48px pill. */
+.dash-concierge-body a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid rgba(46, 46, 44, .22);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--dash-ink);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform var(--dur-press, 140ms) var(--ease-out-strong), background-color var(--dur-fast, 180ms) var(--ease-out-strong), border-color var(--dur-fast, 180ms) var(--ease-out-strong);
+}
 .dash-concierge-body a svg { width: 15px; }
 
 /* Account forms retain the existing auth API and validation behavior. */
 .dash-settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 30px; }
-.dash-settings-card { min-width: 0; padding: 26px; border: 1px solid var(--dash-line); border-radius: 10px; background: #fff; }
+.dash-settings-card { min-width: 0; padding: 26px; border: 1px solid var(--dash-line); border-radius: var(--dash-radius-card); background: var(--color-surface-raised, #fff); }
 .dash-settings-card h3 { margin: 0 0 5px; font-size: 19px; font-weight: 600; }
 .dash-avatar-setting { display: flex; align-items: center; gap: 17px; margin: 0 0 26px; padding: 0 0 24px; border-bottom: 1px solid var(--dash-line); }
 .dash-avatar-setting .dash-profile-avatar { width: 70px; height: 70px; font-size: 22px; }
@@ -285,7 +267,7 @@
 .dash-avatar-actions { display: flex; align-items: center; gap: 17px; }
 .dash-avatar-actions input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .dash-avatar-upload, .dash-avatar-actions button { border: 0; background: transparent; color: var(--color-button-primary-bg); font-size: 12px; font-weight: 700; cursor: pointer; }
-.dash-avatar-actions button { color: #8b4c43; }
+.dash-avatar-actions button { color: var(--dash-error-ink); }
 .dash-avatar-actions input:focus-visible + * { outline: 2px solid var(--dash-moss); }
 .dash-avatar-setting:has(input:focus-visible) .dash-avatar-upload { outline: 2px solid var(--color-button-primary-bg); outline-offset: 4px; }
 .dash-settings-copy { margin: 0 0 27px; color: var(--dash-muted); font-size: 13px; line-height: 1.5; }
@@ -302,15 +284,14 @@
 .dash-email-verification__code input { width: 100%; min-height: 42px; padding: 8px 12px; border: 1px solid #d9d8d4; border-radius: 6px; letter-spacing: .18em; }
 .dash-email-verification .dash-feedback { margin: 0; }
 .dash-form-actions { padding-top: 5px; }
-.dash-submit { min-height: 44px; padding: 0 18px; border: 0; border-radius: 6px; background: var(--color-button-primary-bg); color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; }
-.dash-submit:hover { background: #355538; }
+.dash-submit { min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--color-button-primary-bg); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; transition: transform var(--dur-press, 140ms) var(--ease-out-strong), background-color var(--dur-fast, 180ms) var(--ease-out-strong); }
 .dash-submit:disabled { opacity: .6; cursor: wait; }
 .dash-feedback { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 15px; padding: 11px 13px; border-radius: 6px; font-size: 12px; line-height: 1.5; }
 .dash-feedback svg { flex: none; width: 16px; margin-top: 1px; }
 .dash-feedback--success { background: #eaf0e9; color: #254831; }
 .dash-feedback--error { background: #f9ece9; color: #8d4035; }
 
-.dash-loading-shell { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; min-height: 100vh; padding: 24px; color: var(--dash-ink); text-align: center; }
+.dash-loading-shell { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; min-height: 100svh; padding: 24px; color: var(--dash-ink); text-align: center; }
 .dash-loading-shell p { max-width: 55ch; margin: 0; }
 .dash-loading-shell > button, .dash-loading-actions button { min-height: 43px; padding: 0 18px; border: 0; border-radius: 6px; background: var(--color-button-primary-bg); color: #fff; cursor: pointer; }
 .dash-loading-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 18px; }
@@ -323,8 +304,392 @@
 .dash-loading-pulse div:nth-child(3) { animation-delay: .24s; }
 @keyframes dash-pulse { 50% { opacity: .3; } }
 
+/* Overview shared blocks: the explore banner, the offer and stays pair, and the cards they hold. Phone and desktop share them;
+   the phone block below only overrides sizes and bleed. */
+/* Shared button primitives: the charcoal pill (48px on phones, 44px on desktop) and the porcelain pill on photos (44px). */
+.dash-pill-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: none;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-button-primary-bg);
+  color: var(--color-button-primary-text, #fafaf9) !important;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--dur-press, 140ms) var(--ease-out-strong), background-color var(--dur-press, 140ms) var(--ease-out-strong);
+}
+.dash-pill-primary--full { width: 100%; }
+
+.dash-pill-photo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: none;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-surface, #fafaf9);
+  color: var(--dash-ink) !important;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--dur-press, 140ms) var(--ease-out-strong), background-color var(--dur-press, 140ms) var(--ease-out-strong);
+}
+
+.dash-explore {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: clamp(238px, 23vw, 310px);
+  overflow: hidden;
+  border-radius: var(--dash-radius-card);
+  isolation: isolate;
+  background: var(--color-surface-dark, #2e2e2c);
+}
+.dash-explore > img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: center 55%; }
+.dash-explore-scrim { position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(20, 27, 23, .69) 0%, rgba(20, 27, 23, .28) 46%, transparent 82%); }
+.dash-explore-content { position: relative; max-width: 390px; padding: clamp(25px, 4vw, 48px); color: #fff; }
+.dash-explore-content p { margin: 0 0 14px; font-size: 10px; font-weight: 700; letter-spacing: .2em; }
+.dash-explore-content h2 { margin: 0 0 22px; font-size: clamp(26px, 2.7vw, 39px); font-weight: 500; line-height: 1.08; letter-spacing: -.04em; }
+.dash-explore-content a svg { width: 15px; height: 15px; }
+
+/* The offer card and the stays card share one row: two equal columns on wide screens, one column below. A lone card
+   spans the row and an empty row takes no space. */
+.dash-overview-pair { display: grid; gap: 20px; margin-top: clamp(28px, 3vw, 40px); }
+.dash-overview-pair > * { min-width: 0; }
+.dash-overview-pair > :only-child { grid-column: 1 / -1; }
+.dash-overview-pair:empty { display: none; }
+/* A quiet ghost of the offer card while coupons load (desktop only; shown in the two-up pair). */
+.dash-offer-placeholder { display: none; border: 0; border-radius: var(--dash-radius-card); background: color-mix(in srgb, var(--dash-ink) 3%, transparent); }
+
+/* 2. One stays entry (Airbnb "Become a host" card): banner on top, title and one line, chevron below. A link only when it
+   holds no button (modern-web-guidance card); the error state is a plain article with Try again. */
+.dash-stays-entry-link { display: block; border-radius: var(--dash-radius-card); color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.dash-stays-entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: flex-start;
+  gap: 12px 14px;
+  overflow: hidden;
+  padding: 0 16px 14px;
+  border-radius: var(--dash-radius-card);
+  background: var(--color-surface-raised, #fff);
+  box-shadow: var(--sh-shadow-soft);
+  transition: transform var(--dur-press, 140ms) var(--ease-out-strong), box-shadow var(--dur-fast, 180ms) var(--ease-out-strong);
+}
+/* The banner bleeds to the card edges; the title row and any action sit below it. */
+.dash-stays-entry-copy { flex: 1; min-width: 0; }
+.dash-stays-entry h2 { margin: 0 0 3px; color: var(--dash-ink); font-size: 17px; font-weight: 600; letter-spacing: -.02em; line-height: 1.25; }
+.dash-stays-entry p { margin: 0; color: var(--dash-muted); font-size: 14px; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.dash-stays-entry-chevron { flex: none; width: 18px; height: 18px; color: var(--dash-muted); }
+.dash-stays-entry button { flex: none; min-height: 44px; padding: 0 16px; border: 0; border-radius: var(--sh-radius-control, 999px); background: var(--color-button-primary-bg); color: var(--color-button-primary-text); font-size: 14px; font-weight: 600; cursor: pointer; }
+/* The error copy needs the full row; Try again drops to its own line. */
+.dash-stays-entry.is-error button { flex: 1 0 100%; }
+.dash-stays-entry-link > .dash-stays-entry { height: 100%; }
+.dash-stays-entry > .dash-illus { flex: 0 0 calc(100% + 32px); width: 100%; height: auto; margin: 0 -16px; aspect-ratio: 360 / 156; }
+
+/* 3. Featured & Subpage Offer Tickets (pure white raised surface, moss expiry only, clean tear line). */
+.dash-phone-ticket-list { display: grid; gap: 16px; }
+.dash-phone-ticket {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--dash-radius-card);
+  background: var(--color-surface-raised, #fff);
+  box-shadow: var(--color-card-shadow);
+}
+.dash-phone-ticket-top { display: grid; gap: 8px; padding: 18px 18px 16px; }
+.dash-phone-ticket-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.dash-phone-ticket-title {
+  margin: 0;
+  color: var(--dash-ink);
+  font-size: 16.5px;
+  font-weight: 700;
+  letter-spacing: -.025em;
+  line-height: 1.28;
+  overflow-wrap: anywhere;
+}
+.dash-phone-ticket-ends {
+  flex: none;
+  padding-top: 2px;
+  color: var(--dash-moss);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.dash-phone-ticket-desc { margin: 0; color: var(--dash-muted); font-size: 13px; line-height: 1.48; overflow-wrap: anywhere; }
+.dash-phone-ticket-terms {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: -8px 0 -10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--dash-ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.dash-phone-ticket-tear {
+  position: relative;
+  height: 1px;
+  margin: 0 18px;
+  border-top: 1px dashed var(--color-border-strong, rgba(46, 46, 44, .18));
+}
+.dash-phone-ticket-tear::before,
+.dash-phone-ticket-tear::after {
+  content: "";
+  position: absolute;
+  top: -10px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--color-page, #fafaf9);
+}
+.dash-phone-ticket-tear::before { left: -27px; }
+.dash-phone-ticket-tear::after { right: -27px; }
+.dash-phone-ticket-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 16px 18px 18px;
+}
+.dash-phone-ticket-code {
+  display: inline-flex;
+  align-items: stretch;
+  flex: 1 1 172px;
+  min-width: 0;
+  min-height: 46px;
+  overflow: hidden;
+  border: 1px solid var(--color-button-secondary-border, rgba(46, 46, 44, .22));
+  border-radius: 10px;
+  background: var(--color-surface, #fafaf9);
+  transition: border-color 160ms var(--ease-out-strong);
+}
+.dash-phone-ticket-code[data-copied="true"] { border-color: var(--color-state-success-border, rgba(68, 107, 74, .34)); }
+.dash-phone-ticket-code code {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  padding: 6px 12px;
+  font-family: var(--font-sans), "Avenir Next", sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  font-variant-numeric: tabular-nums;
+  color: var(--dash-ink);
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+.dash-phone-ticket-code button {
+  flex: none;
+  min-width: 68px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-left: 1px solid var(--dash-line);
+  background: var(--color-surface-raised, #fff);
+  color: var(--dash-ink);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 160ms var(--ease-out-strong), color 160ms var(--ease-out-strong), transform var(--dur-press, 140ms) var(--ease-out-strong);
+}
+.dash-phone-ticket-code[data-copied="true"] button {
+  border-left-color: var(--color-state-success-border, rgba(68, 107, 74, .28));
+  background: var(--color-state-success-bg, rgba(68, 107, 74, .10));
+  color: var(--dash-moss);
+}
+.dash-phone-ticket-error { margin: 0 18px 16px; color: var(--dash-error-ink); font-size: 12px; }
+
+/* 4. Your Next Stay Hero Card & Stays Section (dot-free porcelain countdown pill). */
+.dash-phone-upcoming-stack { display: grid; gap: 16px; }
+.dash-phone-stay-hero {
+  position: relative;
+  min-height: var(--dash-pair-card-min, 220px);
+  overflow: hidden;
+  border-radius: var(--dash-radius-card);
+  background: var(--color-surface-dark, #2e2e2c);
+  isolation: isolate;
+}
+.dash-phone-stay-hero > img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.dash-phone-stay-hero-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, var(--color-image-overlay-soft) 0%, transparent 42%, var(--color-image-overlay-strong) 100%);
+}
+.dash-phone-stay-hero-inner {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 72px;
+  min-height: var(--dash-pair-card-min, 220px);
+  padding: 16px;
+}
+.dash-phone-stay-hero-top { display: flex; align-items: center; }
+.dash-phone-stay-countdown {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--color-surface, #fafaf9);
+  color: var(--dash-ink);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.dash-phone-stay-hero-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+.dash-phone-stay-hero-copy { min-width: 0; flex: 1 1 170px; }
+.dash-phone-stay-name {
+  margin: 0 0 4px;
+  color: #fff;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -.03em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.dash-phone-stay-meta {
+  margin: 0;
+  color: rgba(250, 250, 249, .86);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Pointer-gated hover states (never sticky on touch devices). */
+@media (hover: hover) and (pointer: fine) {
+  .dash-pill-primary:hover { background: var(--color-button-primary-bg-hover); }
+  .dash-pill-photo:hover { background: var(--dash-cream); }
+  .dash-phone-ticket-code button:hover { background: color-mix(in srgb, var(--dash-ink) 4%, transparent); }
+  .dash-stays-entry-link:hover .dash-stays-entry { box-shadow: var(--sh-shadow-lift); }
+  .dash-recent-row:hover { background: color-mix(in srgb, var(--dash-ink) 3%, transparent); }
+  .dash-recent-row:hover svg { color: var(--dash-ink); transform: translateX(3px); }
+  /* "View all" and "All N offers": the arrow nudges like the recent-search rows (their colour already matches). */
+  .dash-section-head > a svg { transition: transform var(--dur-fast, 180ms) var(--ease-out-strong); }
+  .dash-section-head > a:hover svg { transform: translateX(3px); }
+}
+
+/* Press feedback on every device: pressable buttons and cards answer with scale(0.97) (the phone had these already). */
+.dash-pill-primary:active { transform: scale(0.97); background: var(--color-button-primary-bg-pressed); }
+.dash-pill-photo:active { transform: scale(0.97); background: var(--dash-cream); }
+.dash-phone-ticket-code button:active { transform: scale(0.97); }
+.dash-stays-entry-link:active .dash-stays-entry { transform: scale(0.97); }
+
+/* Desktop only. The pair decides two-up on the main column's own width, so the columns never drop under 335px
+   (two-up from about 1222px, and again at 954-1050px where the rail moves below). */
+@media (min-width: 761px) {
+  .dash-main { container: dash-main / inline-size; }
+  .dash-offer-section .dash-phone-ticket-title { font-size: 20px; font-weight: 700; letter-spacing: -.03em; }
+  /* A lone "Your stays" card lies sideways: banner left, copy right, 134-156px tall instead of 378px.
+     The banner keeps its 360/156 ratio, so the SVG (xMidYMin slice) is never cropped. */
+  .dash-overview-pair > .dash-stays-entry-link:only-child .dash-stays-entry,
+  .dash-overview-pair > .dash-stays-entry:not(.is-error):only-child { flex-wrap: nowrap; gap: 24px; padding: 0 24px 0 0; }
+  .dash-overview-pair > .dash-stays-entry-link:only-child .dash-stays-entry > .dash-illus,
+  .dash-overview-pair > .dash-stays-entry:not(.is-error):only-child > .dash-illus { flex: 0 0 min(45%, 360px); margin: 0; aspect-ratio: 360 / 156; }
+  /* Focus rings: the chip clips the Copy ring, so the chip wears it; on photos the ring turns light. */
+  .dash-phone-ticket-code:has(button:focus-visible) { outline: 2px solid var(--color-button-primary-bg); outline-offset: 3px; }
+  /* Only where :has() works, or the Copy button would lose its ring with no chip ring in its place. */
+  @supports selector(:has(*)) {
+    .dash-shell .dash-phone-ticket-code button:focus-visible { outline: none; }
+  }
+  .dash-shell :is(.dash-explore, .dash-phone-stay-hero) :focus-visible { outline-color: var(--color-surface-raised, #fff); }
+  /* "View all" links: a 44px hit area that keeps the head row's height. */
+  .dash-section-head > a { min-height: 44px; margin-block: -11px; }
+
+  /* One button family: pills 44px, 13px / 600. Charcoal for the main action, porcelain on photos, quiet outline
+     for the concierge; charcoal darkens on hover and press, it never turns green. */
+  .dash-pill-primary { min-height: 44px; font-size: 13px; }
+  .dash-pill { font-weight: 600; transition: transform var(--dur-press, 140ms) var(--ease-out-strong), background-color 180ms var(--ease-out-strong), border-color 180ms var(--ease-out-strong); }
+  .dash-pill:active { transform: scale(0.97); }
+  /* The shell's `button { font: inherit }` outranks the class, so the form buttons need the shell scope to join the
+     family's 13px / 600 (the phone keeps its inherited type). */
+  .dash-shell :is(.dash-submit, .dash-pill) { font-size: 13px; font-weight: 600; }
+  /* Hover tints only where a pointer can hover, so a tap never leaves them stuck. */
+  @media (hover: hover) and (pointer: fine) {
+    .dash-concierge-body a:hover { border-color: var(--dash-ink); background: color-mix(in srgb, var(--dash-ink) 4%, transparent); }
+    .dash-submit:hover { background: var(--color-button-primary-bg-hover); }
+  }
+  /* Presses come after the hover tints (same specificity), so a press shows its own colour under a pointer. */
+  .dash-concierge-body a:active { transform: scale(0.97); background: color-mix(in srgb, var(--dash-ink) 7%, transparent); }
+  .dash-submit:active { transform: scale(0.97); background: var(--color-button-primary-bg-pressed); }
+
+  /* Recent searches: on wide screens the date column is at most 30% of the row, so it stays near the title.
+     Rows rise in within 280ms on the strong curve, 40ms apart (the phone keeps its own entrance). */
+  .dash-recent-row { grid-template-columns: minmax(0, 1fr) minmax(auto, 30%) 16px; }
+  .dash-recent-list li { animation: dash-recent-in 280ms var(--ease-out-strong) both; animation-delay: calc(var(--dash-i, 0) * 40ms); }
+
+  /* Saved cards (dashboard only; the public Saved page keeps its own timings): a 300ms cover zoom on the strong curve
+     and a press that settles the whole cover. */
+  .dash-shell .wishlist-card__image { transition: transform 300ms var(--ease-out-strong); }
+  .dash-shell .wishlist-card__link:active .wishlist-card__cover { transform: scale(0.98); }
+
+  /* Two radii: cards 16px, photos inside a card 10px. */
+  .dash-shell .wishlist-card--compact :is(.wishlist-card__link, .wishlist-card__cover) { border-radius: var(--dash-radius-media); }
+  .dash-inline-state, .dash-empty-state { border-radius: var(--dash-radius-card); }
+  .dash-phone-only { display: none; }
+
+  @container dash-main (min-width: 690px) {
+    /* Subgrid: row 1 holds the section heads, row 2 the cards, so both card tops share one line even when the stays
+       card has no head. Explicit row starts keep DOM order (offer left, stays right). */
+    .dash-overview-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto 1fr; row-gap: 0; }
+    .dash-overview-pair > :is(.dash-offer-section, .dash-stays-next) { display: grid; grid-row: 1 / span 2; grid-template-rows: subgrid; }
+    .dash-overview-pair > :is(.dash-stays-entry-link, .dash-stays-entry, .dash-offer-placeholder) { grid-row: 2; }
+    /* Inside the two sections, pin the head to row 1 and the card to row 2, so an extra child never shifts them. */
+    .dash-overview-pair > * > .dash-section-head { grid-row: 1; }
+    .dash-overview-pair > * > :is(.dash-phone-ticket, .dash-phone-stay-hero) { grid-row: 2; }
+    .dash-offer-section > .dash-phone-ticket { display: flex; flex-direction: column; }
+    /* The stretched ticket centres its head in the slack above the tear line. */
+    .dash-offer-section .dash-phone-ticket-top { flex: 1; align-content: center; }
+    /* The stretched hero anchors its name, dates and button to the bottom, as on the phone. */
+    .dash-stays-next > .dash-phone-stay-hero { display: flex; flex-direction: column; }
+    .dash-stays-next > .dash-phone-stay-hero > .dash-phone-stay-hero-inner { flex: 1; }
+    /* Holds the offer card slot (row 2, the 220px card) until coupons settle, so the stays card never jumps. */
+    .dash-offer-placeholder { display: block; min-height: var(--dash-pair-card-min); }
+  }
+}
+
 @media (max-width: 1270px) {
-  .dash-layout { grid-template-columns: 210px minmax(0, 1fr) 260px; column-gap: 24px; }
+  .dash-layout { grid-template-columns: 224px minmax(0, 1fr) 260px; column-gap: 24px; }
   .dash-sidebar { padding-inline: 15px; }
   .dash-rail { padding-right: 20px; }
   .dash-profile-card { padding: 17px 14px; gap: 11px; }
@@ -334,110 +699,456 @@
   .dash-layout { grid-template-columns: 210px minmax(0, 1fr); column-gap: 30px; }
   .dash-sidebar { grid-row: 1 / span 2; }
   .dash-main { padding-right: 24px; }
-  .dash-rail { grid-column: 2; flex-direction: row; align-items: stretch; padding: 0 24px 55px 0; }
+  /* Cards keep their own height: stretched beside the stacked concierge card, the profile card was ~326px of mostly
+     empty space. */
+  .dash-rail { grid-column: 2; flex-direction: row; align-items: flex-start; padding: 0 24px 55px 0; }
   .dash-rail > * { flex: 1; min-width: 0; }
-  .dash-concierge-card { display: flex; }
-  .dash-concierge-card > img { width: 34%; height: auto; }
-  .dash-concierge-body { padding: 17px; }
+  /* The concierge card keeps its stacked layout (illustration on top): beside a 34% illustration the 44px pill had
+     only 126-208px and wrapped. The phone block sets its own card, illustration and padding. */
   .dash-settings-grid { grid-template-columns: 1fr; gap: 16px; }
 }
 @media (max-width: 760px) {
   .dash-layout { display: block; }
-  .dash-sidebar { position: relative; height: auto; padding: 16px 20px 0; border-right: 0; border-bottom: 1px solid var(--dash-line); }
-  .dash-brand { margin: 0 0 17px; }
-  .dash-brand span { font-size: 14px; }
-  .dash-nav { display: flex; overflow-x: auto; gap: 5px; scrollbar-width: none; }
-  .dash-nav::-webkit-scrollbar { display: none; }
-  .dash-nav-item { gap: 8px; min-height: 42px; padding: 0 11px; white-space: nowrap; font-size: 12px; }
-  .dash-nav-item svg { width: 15px; height: 15px; }
-  .dash-sidebar-footer { position: absolute; top: 9px; right: 16px; display: flex; gap: 0; margin: 0; padding: 0; border: 0; }
-  .dash-sidebar-footer :is(a, button) { justify-content: center; width: 38px; min-height: 38px; padding: 0; }
-  .dash-sidebar-footer span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .dash-main { padding: 34px 20px 35px; }
-  .dash-rail { padding: 0 20px 42px; }
+  /* Phones: the site navbar (layout.tsx) replaces the sidebar. A website never pins a tab bar to the bottom, where
+     iOS Safari keeps its own address bar; sections are reached from the Overview's visual tiles and account list. */
+  .dash-sidebar { display: none; }
+  .dash-main { padding: 34px 20px 28px; padding-top: calc(68px + env(safe-area-inset-top, 0px) + 24px); }
+  .dash-back-link { gap: 6px; min-height: 44px; font-weight: 600; }
+  .dash-back-link::before { content: "\2190"; }
+  /* Focus moves (coupons retry, search setting) and anchors stop below the fixed navbar, not under it. */
+  html:has(.dash-shell) { scroll-padding-top: calc(84px + env(safe-area-inset-top, 0px)); }
+  .dash-rail { padding: 0 20px 44px; flex-wrap: wrap; gap: 0; }
   .dash-profile-card { display: none; }
-  .dash-stay-row { grid-template-columns: 118px minmax(0, 1fr); gap: 17px; }
-  .dash-stay-image { width: 118px; }
-  .dash-stay-link { grid-column: 2; justify-self: start; margin-top: -7px; }
-  .dash-concierge-card { flex: 1; }
+  .dash-stay-row { grid-template-columns: 96px minmax(0, 1fr); align-items: start; gap: 14px; padding: 16px 0; }
+  .dash-stay-image { width: 96px; border-radius: 10px; }
+  .dash-stay-heading h3 { font-size: 16px; line-height: 1.25; }
+  .dash-stay-details p { margin: 6px 0 4px; font-size: 13px; }
+  .dash-stay-details small { font-size: 12px; }
+  .dash-stay-link { grid-column: 2; justify-self: start; display: inline-flex; align-items: center; min-height: 44px; margin-top: -10px; margin-bottom: -10px; font-size: 13px; }
+  .dash-stay-group--canceled h2 { color: var(--dash-muted); font-size: 17px; }
+  .dash-stay-group--canceled .dash-stay-image img { opacity: .76; }
+  .dash-stay-group--canceled .dash-stay-heading h3 { color: var(--dash-muted); }
+
+  /* Unified photo Concierge card on phones (single elevation, charcoal 48px primary pill). */
+  .dash-concierge-card {
+    flex: 1 0 100%;
+    display: block;
+    border: 0;
+    border-radius: 16px;
+    background: var(--color-surface-raised, #fff);
+    box-shadow: var(--color-card-shadow);
+  }
+  .dash-concierge-card > .dash-illus {
+    display: block;
+    width: 100%;
+    height: 148px;
+    min-height: 0;
+  }
+  .dash-concierge-body { padding: 18px; }
+  .dash-concierge-body h2 { margin-bottom: 6px; font-size: 18px; font-weight: 700; letter-spacing: -.025em; }
+  .dash-concierge-body p { margin-bottom: 18px; font-size: 13.5px; line-height: 1.5; }
+  .dash-concierge-body a {
+    justify-content: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 0 22px;
+    border: 0;
+    background: var(--color-button-primary-bg);
+    color: var(--color-button-primary-text, #fafaf9) !important;
+    font-size: 13.5px;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform var(--dur-press, 140ms) var(--ease-out-strong), background-color var(--dur-press, 140ms) ease;
+  }
+  .dash-concierge-body a:active { transform: scale(0.97); background: var(--color-button-primary-bg-pressed); }
+
+  /* Phone settings polish: single card elevation, 16px inputs (no iOS zoom), 48px charcoal pill submits. */
+  .dash-settings-card {
+    padding: 20px;
+    border: 0;
+    border-radius: 16px;
+    background: var(--color-surface-raised, #fff);
+    box-shadow: var(--color-card-shadow);
+  }
+  .dash-field :is(input, .password-input) { min-height: 48px; border-radius: 10px; font-size: 16px; }
+  .dash-field .password-input-toggle { min-width: 44px; min-height: 44px; }
+  .dash-email-verification__code input { min-height: 46px; border-radius: 10px; font-size: 16px; }
+  .dash-avatar-upload,
+  .dash-avatar-actions button,
+  .dash-email-verification > button,
+  .dash-email-verification__code button { display: inline-flex; align-items: center; min-height: 44px; }
+  .dash-submit {
+    min-height: 48px;
+    padding: 0 24px;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform var(--dur-press, 140ms) var(--ease-out-strong), background-color var(--dur-press, 140ms) ease;
+  }
+  .dash-submit:active { transform: scale(0.97); }
+  .dash-mobile-account-actions :is(a, button) { display: inline-flex; align-items: center; min-height: 44px; }
 }
+
+/* Phone Overview & Subpages (Option A v2): photo-first Airbnb-style member account on porcelain.
+   The phone-only blocks are hidden from 761px in the desktop block above. */
+@media (max-width: 760px) {
+  .dash-desktop-only { display: none; }
+
+  .dash-page-intro:has(.dash-phone-profile-card) { margin-bottom: 14px; }
+  .dash-page-intro--inner { margin-bottom: 24px; }
+  .dash-section-head { align-items: center; margin-bottom: 14px; }
+  .dash-section-head h2 { font-size: 20px; font-weight: 700; letter-spacing: -.03em; }
+  .dash-section-head p { display: none; }
+  .dash-section-head > a { min-height: 44px; color: var(--dash-muted); font-size: 13px; }
+  .dash-saved-section, .dash-recent { margin-top: 28px; }
+
+  /* 1. Centered Airbnb Profile Card (single elevation: soft shadow, zero border). */
+  .dash-phone-profile-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 20px 20px;
+    border-radius: 16px;
+    background: var(--color-surface-raised, #fff);
+    box-shadow: var(--color-card-shadow);
+    text-align: center;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform var(--dur-press, 140ms) var(--ease-out-strong);
+  }
+  .dash-phone-profile-card:active { transform: scale(0.985); }
+  .dash-phone-profile-card .dash-profile-avatar { width: 72px; height: 72px; margin-bottom: 12px; font-size: 22px; }
+  .dash-phone-profile-name {
+    margin: 0 0 4px !important;
+    color: var(--dash-ink);
+    font-size: 22px !important;
+    font-weight: 700 !important;
+    letter-spacing: -.03em !important;
+    line-height: 1.2 !important;
+  }
+  .dash-phone-profile-email {
+    max-width: 100% !important;
+    margin: 0 0 12px !important;
+    overflow: hidden;
+    color: var(--dash-muted);
+    font-size: 13px !important;
+    line-height: 1.35 !important;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .dash-phone-profile-edit {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    color: var(--dash-ink);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .dash-phone-profile-edit svg { width: 14px; height: 14px; }
+
+  .dash-overview-pair { gap: 28px; margin-top: 28px; }
+  /* The banner is the shared full-bleed one, 150px tall on phones. */
+  .dash-stays-entry > .dash-illus { height: 150px; }
+
+  /* 5. Photo Collages (2x2 when 4 photos) + Overview Horizontal Carousel + Saved 2-Column Grid. */
+  .dash-phone-collage {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 2px;
+    width: 100%;
+    aspect-ratio: 1.48;
+    overflow: hidden;
+    border-radius: 16px;
+    background: var(--dash-cream);
+    transition: transform var(--dur-press, 140ms) var(--ease-out-strong);
+  }
+  .dash-phone-collage--square { aspect-ratio: 1; }
+  .dash-phone-collage--compact { aspect-ratio: 1.5; border-radius: 10px; }
+  .dash-phone-collage-tile { position: relative; overflow: hidden; background: #ddd6ca; }
+  .dash-phone-collage-tile img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .dash-phone-collage[data-photos="0"] { grid-template-columns: 1fr; grid-template-rows: 1fr; place-items: center; }
+  .dash-phone-collage[data-photos="1"] { grid-template-columns: 1fr; grid-template-rows: 1fr; }
+  .dash-phone-collage[data-photos="2"] { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; }
+  .dash-phone-collage[data-photos="3"] { grid-template-columns: 1.45fr 1fr; grid-template-rows: 1fr 1fr; }
+  .dash-phone-collage[data-photos="3"] .dash-phone-collage-tile:first-child { grid-row: 1 / span 2; }
+  .dash-phone-collage-empty { width: 24px; height: 24px; color: var(--color-text-soft); }
+
+  .dash-phone-wishlist-carousel {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: min(246px, 72vw);
+    gap: 14px;
+    margin-inline: -20px;
+    padding: 2px 20px 6px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 20px;
+    scrollbar-width: none;
+  }
+  .dash-phone-wishlist-carousel::-webkit-scrollbar { display: none; }
+  .dash-phone-wishlist-card { scroll-snap-align: start; min-width: 0; }
+  .dash-phone-wishlist-link {
+    display: flex;
+    flex-direction: column;
+    color: var(--dash-ink);
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .dash-phone-wishlist-link:active .dash-phone-collage { transform: scale(0.98); }
+  .dash-phone-wishlist-name {
+    margin: 10px 0 2px;
+    overflow: hidden;
+    color: var(--dash-ink);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -.02em;
+    line-height: 1.25;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .dash-phone-wishlist-meta { color: var(--dash-muted); font-size: 12.5px; line-height: 1.35; }
+
+  .dash-phone-saved-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 14px;
+  }
+  .dash-phone-saved-card { min-width: 0; }
+
+  /* 6. Editorial Photo Explore Banner (owner-pinned copy + unified porcelain CTA). */
+  .dash-explore { align-items: flex-end; min-height: 212px; margin-top: 28px; }
+  .dash-explore-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(125deg, var(--color-image-overlay-strong) 0%, var(--color-image-overlay-medium) 58%, var(--color-image-overlay-soft) 100%);
+  }
+  .dash-explore-content { max-width: none; padding: 22px 20px; }
+  .dash-explore-content p { margin: 0 0 8px; color: rgba(250, 250, 249, .86); }
+  .dash-explore-content h2 {
+    margin: 0 0 18px;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -.035em;
+  }
+
+  /* 7. Clean Airbnb-style hairline Settings list at bottom of Overview (no heavy box chrome). */
+  .dash-phone-rows {
+    flex: 1 0 100%;
+    margin: 24px 0 0;
+    padding: 0;
+    border-top: 1px solid var(--dash-line);
+    list-style: none;
+  }
+  .dash-phone-rows li { border-bottom: 1px solid var(--dash-line); }
+  .dash-phone-rows li:last-child { border-bottom: 0; }
+  .dash-phone-rows :is(a, button) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-height: 52px;
+    padding: 0 2px;
+    border: 0;
+    background: transparent;
+    color: var(--dash-ink);
+    font-size: 15px;
+    font-weight: 500;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color var(--dur-press, 140ms) ease, transform var(--dur-press, 140ms) var(--ease-out-strong);
+  }
+  .dash-phone-rows svg { flex: none; width: 17px; height: 17px; color: var(--color-text-soft); }
+  .dash-phone-row-trail { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+  .dash-phone-row-detail { color: var(--dash-muted); font-size: 13px; font-weight: 400; white-space: nowrap; }
+  .dash-phone-rows .dash-phone-row-signout { color: var(--dash-error); font-weight: 600; }
+  .dash-phone-rows :is(a, button):active { background-color: color-mix(in srgb, var(--dash-ink) 4%, transparent); }
+
+  /* Pointer-gated hover states (never sticky on touch devices). */
+  @media (hover: hover) and (pointer: fine) {
+    .dash-concierge-body a:hover { background: var(--color-button-primary-bg-hover); }
+    .dash-phone-rows :is(a, button):hover { background-color: color-mix(in srgb, var(--dash-ink) 4%, transparent); }
+  }
+}
+
+/* Native ModalLayer Bottom Sheets (Coupons Terms + Overview Privacy). */
+.dash-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(31, 31, 29, .42);
+  overscroll-behavior: contain;
+}
+.dash-sheet-panel {
+  width: min(100%, 540px);
+  max-height: min(86dvh, calc(var(--vv-height, 100dvh) - 24px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+  border-radius: 20px 20px 0 0;
+  background: var(--color-surface-raised, #fff);
+  color: var(--color-text, #2e2e2c);
+  font-family: var(--font-sans), "Avenir Next", sans-serif;
+  box-shadow: 0 -10px 36px rgba(46, 46, 44, .18);
+}
+.dash-sheet-handle {
+  display: block;
+  width: 40px;
+  height: 4px;
+  margin: 0 auto 18px;
+  border-radius: 999px;
+  background: var(--color-border-strong, rgba(46, 46, 44, .22));
+}
+.dash-sheet-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.dash-sheet-title {
+  margin: 0;
+  color: var(--color-text, #2e2e2c);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -.03em;
+  line-height: 1.2;
+}
+.dash-sheet-close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--color-border, rgba(46, 46, 44, .12));
+  border-radius: 999px;
+  background: var(--color-surface, #fafaf9);
+  color: var(--color-text, #2e2e2c);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--dur-press, 140ms) var(--ease-out-strong), background-color 160ms ease;
+}
+.dash-sheet-close svg { width: 18px; height: 18px; }
+.dash-sheet-close:active { transform: scale(0.95); }
+.dash-sheet-close:focus-visible { outline: 2px solid var(--color-button-primary-bg); outline-offset: 3px; }
+.dash-sheet-offer { display: grid; gap: 14px; }
+.dash-sheet-offer-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.dash-sheet-code {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border-strong, rgba(46, 46, 44, .18));
+  border-radius: 8px;
+  background: var(--color-surface, #fafaf9);
+  color: var(--color-text, #2e2e2c);
+  font-family: var(--font-sans), "Avenir Next", sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  font-variant-numeric: tabular-nums;
+  user-select: all;
+}
+.dash-sheet-ends { color: var(--color-brand, #446b4a); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.dash-sheet-divider { height: 1px; background: var(--color-border, rgba(46, 46, 44, .11)); }
+.dash-sheet-copy { margin: 0; color: var(--color-text-muted, rgba(46, 46, 44, .68)); font-size: 14px; line-height: 1.55; }
+/* The terms sheet's full-width CTA stays the 48px phone button wherever the sheet shows (this rule outranks the 44px desktop size). */
+.dash-sheet-offer .dash-pill-primary { min-height: 48px; margin-top: 8px; font-size: 13.5px; }
+/* Keep DashboardSearchSetting flat inside the Privacy bottom sheet (never nested cards). */
+.dash-sheet-search-setting .dash-settings-card { padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.dash-sheet-search-setting .dash-settings-card h3 { display: none; }
+.dash-sheet-search-setting .dash-settings-copy { margin-bottom: 18px; font-size: 14px; }
+
 @media (max-width: 600px) {
-  .dash-layout { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
-  .dash-sidebar { display: flex; flex-direction: row; align-items: center; justify-content: space-between; padding: 14px 20px 8px; border-bottom: 0; }
-  .dash-brand { margin: 0; }
-  .dash-brand span { font-size: 13px; letter-spacing: .11em; }
-  .dash-brand small { font-size: 7px; }
-  .dash-mobile-account { display: grid; place-items: center; border-radius: 50%; text-decoration: none; }
-  .dash-mobile-account .dash-profile-avatar { width: 36px; height: 36px; font-size: 12px; }
-  .dash-nav { position: fixed; z-index: 30; right: 0; bottom: 0; left: 0; display: flex; justify-content: space-around; width: 100%; max-width: none; gap: 0; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid var(--dash-line); background: rgba(253, 253, 252, .97); }
-  .dash-nav-item { display: grid; justify-items: center; align-content: center; gap: 3px; flex: 1 1 0; min-width: 0; min-height: 48px; padding: 0 2px; border-radius: 0; font-size: 10px; font-weight: 500; }
-  .dash-nav-item span { white-space: normal; text-align: center; line-height: 1.15; }
-  .dash-nav-item svg { width: 19px; height: 19px; }
-  .dash-nav-item:hover, .dash-nav-item.is-active { background: transparent; color: var(--color-button-primary-bg); }
-  .dash-sidebar-footer { display: none; }
-  .dash-main { padding-top: 13px; padding-bottom: 30px; }
-  .dash-mobile-account-actions { display: flex; justify-content: space-between; gap: 20px; margin-top: 24px; padding: 18px 2px; border-top: 1px solid var(--dash-line); font-size: 13px; }
-  .dash-mobile-account-actions button { border: 0; background: transparent; color: #8b4c43; cursor: pointer; }
+  .dash-main { padding-bottom: 24px; }
+  .dash-mobile-account-actions { display: flex; justify-content: space-between; gap: 20px; margin-top: 24px; padding: 14px 2px; border-top: 1px solid var(--dash-line); font-size: 14px; }
+  .dash-mobile-account-actions button { border: 0; background: transparent; color: var(--dash-error-ink); font-weight: 600; cursor: pointer; }
   .dash-page-intro { margin-bottom: 24px; }
-  .dash-page-intro h1 { font-size: clamp(25px, 6.7vw, 31px); }
-  .dash-page-intro p { max-width: 32ch; font-size: 13px; }
-  .dash-discovery { min-height: 205px; }
-  .dash-discovery-content { padding: 23px; }
-  .dash-discovery-content h2 { font-size: 27px; }
-  .dash-saved-section, .dash-recent { margin-top: 29px; }
-  .dash-recent-row { grid-template-columns: minmax(0, 1fr) 16px; gap: 3px 16px; }
+  .dash-page-intro h1 { font-size: clamp(26px, 7vw, 31px); }
+  .dash-page-intro p { max-width: 34ch; font-size: 13.5px; }
+  .dash-recent-row { grid-template-columns: minmax(0, 1fr) 16px; gap: 3px 16px; min-height: 60px; }
   .dash-recent-dates { grid-row: 2; font-size: 13px; }
   .dash-recent-row svg { grid-row: 1 / span 2; grid-column: 2; }
-  .dash-villa-grid { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(220px, 78%); grid-template-columns: none; gap: 13px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
-  .dash-villa-grid::-webkit-scrollbar { display: none; }
-  .dash-villa-card { scroll-snap-align: start; }
-  .dash-villa-grid--all { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: 1fr; overflow: visible; }
-  .dash-villa-image { aspect-ratio: 1.55; }
-  .dash-section-head h2 { font-size: 20px; }
-  .dash-section-head p { display: none; }
-  .dash-section-head > a { font-size: 12px; }
-  .dash-empty-state, .dash-inline-state { padding: 23px; }
-  .dash-stay-groups { gap: 32px; }
-  .dash-stay-row { grid-template-columns: 96px minmax(0, 1fr); align-items: start; gap: 13px; padding: 16px 0; }
-  .dash-stay-image { width: 96px; border-radius: 5px; }
-  .dash-stay-heading { display: block; }
-  .dash-stay-heading h3 { font-size: 16px; line-height: 1.25; }
-  .dash-stay-status { display: inline-block; margin-top: 5px; }
-  .dash-stay-details p { margin: 7px 0 4px; font-size: 12px; }
-  .dash-stay-details small { font-size: 11px; }
-  .dash-stay-link { margin-top: -4px; font-size: 12px; }
+  .dash-empty-state, .dash-inline-state { padding: 20px; border-radius: 16px; }
+  .dash-stay-groups { gap: 30px; }
   .dash-list-row { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 18px 0; }
-  .dash-overview-lines a { min-height: 44px; }
   .dash-list-row-actions { flex-wrap: wrap; justify-content: flex-start; }
   .dash-list-row :is(h2, h3, h4) { font-size: 16px; }
   .dash-list-row-main p { font-size: 13px; }
-  .dash-history-bar { margin-bottom: 24px; padding-bottom: 16px; }
-  .dash-confirm { margin-top: -10px; }
-  .dash-concierge-card > img { width: 33%; min-height: 168px; }
-  .dash-concierge-body { padding: 16px; }
-  .dash-concierge-body h2 { font-size: 17px; }
-  .dash-concierge-body p { font-size: 12px; margin-bottom: 12px; }
+  .dash-confirm { margin-top: 10px; }
 }
 @media (max-width: 420px) {
-  .dash-sidebar { padding-inline: 14px; }
-  .dash-nav-item { padding: 0 8px; font-size: 11px; }
-  .dash-nav-item svg { width: 14px; height: 14px; }
   .dash-main { padding-inline: 16px; }
   .dash-rail { padding-inline: 16px; }
-  .dash-concierge-card > img { display: none; }
+  .dash-phone-wishlist-carousel { margin-inline: -16px; padding-inline: 16px; scroll-padding-inline: 16px; }
 }
 /* Reduced motion follows the site's own setting (System, Full or Reduced; MotionPreferenceProvider), as the public
    pages do: movement stops, colour and opacity feedback stay, and looping pulses run once. */
 @media (prefers-reduced-motion: reduce) {
-  :where(html:not([data-motion="full"])) .dash-shell :is(*, *::before, *::after) {
+  :where(html:not([data-motion="full"])) .dash-shell :is(*, *::before, *::after),
+  :where(html:not([data-motion="full"])) .dash-sheet-panel :is(*, *::before, *::after) {
     scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important;
     transition-property: opacity, background-color, color, border-color !important;
   }
+  /* Every press scale and hover or focus nudge becomes no movement (the rule above only limits transitions, so a
+     scale would still jump); the press and hover colours stay. */
+  :where(html:not([data-motion="full"])) :is(.dash-pill-primary, .dash-pill-photo, .dash-pill, .dash-concierge-body a, .dash-submit, .dash-phone-ticket-code button, .dash-phone-profile-card, .dash-sheet-close):active,
+  :where(html:not([data-motion="full"])) :is(.dash-stays-entry-link:active .dash-stays-entry, .dash-phone-wishlist-link:active .dash-phone-collage, .dash-recent-row:focus-visible svg, .dash-recent-row:hover svg, .dash-section-head > a:hover svg, .dash-shell .wishlist-card__link:hover .wishlist-card__image, .dash-shell .wishlist-card__link:active .wishlist-card__cover) { transform: none; }
 }
-:where(html[data-motion="reduced"]) .dash-shell :is(*, *::before, *::after) {
+:where(html[data-motion="reduced"]) :is(.dash-pill-primary, .dash-pill-photo, .dash-pill, .dash-concierge-body a, .dash-submit, .dash-phone-ticket-code button, .dash-phone-profile-card, .dash-sheet-close):active,
+:where(html[data-motion="reduced"]) :is(.dash-stays-entry-link:active .dash-stays-entry, .dash-phone-wishlist-link:active .dash-phone-collage, .dash-recent-row:focus-visible svg, .dash-recent-row:hover svg, .dash-section-head > a:hover svg, .dash-shell .wishlist-card__link:hover .wishlist-card__image, .dash-shell .wishlist-card__link:active .wishlist-card__cover) { transform: none; }
+:where(html[data-motion="reduced"]) .dash-shell :is(*, *::before, *::after),
+:where(html[data-motion="reduced"]) .dash-sheet-panel :is(*, *::before, *::after) {
   scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important;
   transition-property: opacity, background-color, color, border-color !important;
 }
+
+/* Spot illustrations (SpotIllustrations.tsx): one entrance per page load, when first seen. Only transform and opacity
+   move; the grain is a static tiled layer on top, so no SVG filter is redrawn while parts move. The concierge rises from
+   behind the counter (lead), the frangipani fades in with her, and her reply pops from its tail once the phone is up.
+   The Your stays banner: the ensō draws, the key's shank slides out, a guest arrives and reaches for it, and a frangipani blooms in the gap (the stroke draw is the one
+   non-transform property, on a tiny path, once). Reduced motion (data-enter="static") shows the finished picture. */
+.dash-illus { position: relative; display: block; overflow: hidden; background: var(--brand-cream); }
+.dash-illus svg { display: block; width: 100%; height: 100%; }
+.dash-illus::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .16;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .18 0 0 0 0 .18 0 0 0 0 .17 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.dash-illus :is(.dash-illus-lead, .dash-illus-bubble, .dash-illus-fade, .dash-illus-key, .dash-illus-bloom, .dash-illus-guest, .dash-illus-arm) { transform-box: fill-box; }
+.dash-illus-guest { transform-origin: 0% 100%; }
+.dash-illus-arm { transform-origin: 0% 50%; }
+.dash-illus-lead { transform-origin: 50% 100%; }
+.dash-illus-bubble { transform-origin: 10% 100%; }
+.dash-illus-key { transform-origin: 0% 50%; }
+.dash-illus-bloom { transform-origin: 50% 50%; }
+.dash-illus[data-enter="waiting"] :is(.dash-illus-lead, .dash-illus-bubble, .dash-illus-fade, .dash-illus-key, .dash-illus-bloom, .dash-illus-guest) { opacity: 0; }
+.dash-illus[data-enter="waiting"] .dash-illus-enso { stroke-dashoffset: 1; }
+.dash-illus[data-enter="play"] .dash-illus-lead { animation: dash-illus-rise var(--dur-reveal, 520ms) var(--ease-out-strong) both; }
+.dash-illus[data-enter="play"] .dash-illus-fade { animation: dash-illus-fade var(--dur-base, 240ms) var(--ease-out-strong) 160ms both; }
+.dash-illus[data-enter="play"] .dash-illus-bubble { animation: dash-illus-pop var(--dur-modal, 320ms) var(--ease-out-strong) 380ms both; }
+.dash-illus[data-enter="play"] .dash-illus-enso { animation: dash-illus-draw 640ms var(--ease-out-strong) both; }
+.dash-illus[data-enter="play"] .dash-illus-key { animation: dash-illus-settle var(--dur-reveal, 520ms) var(--ease-out-strong) 200ms both; }
+.dash-illus[data-enter="play"] .dash-illus-guest { animation: dash-illus-guest-in var(--dur-reveal, 520ms) var(--ease-out-strong) 120ms both; }
+.dash-illus[data-enter="play"] .dash-illus-arm { animation: dash-illus-reach 480ms var(--ease-out-strong) 320ms both; }
+.dash-illus[data-enter="play"] .dash-illus-bloom { animation: dash-illus-bloom 420ms var(--ease-out-strong) 820ms both; }
+@keyframes dash-illus-rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes dash-illus-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dash-illus-pop { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
+@keyframes dash-illus-settle { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
+@keyframes dash-illus-guest-in { from { opacity: 0; transform: translateX(-18px); } to { opacity: 1; transform: none; } }
+@keyframes dash-illus-reach { from { transform: translateX(-10px) rotate(-16deg); } to { transform: none; } }
+@keyframes dash-illus-bloom { from { opacity: 0; transform: scale(.6) rotate(-40deg); } to { opacity: 1; transform: none; } }
+@keyframes dash-illus-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 
 /* Saved and Overview: wishlist cards (components/villas/WishlistCard.tsx, compact); the photo note sits above the grid. */
 .dash-wishlist-grid { row-gap: 26px; }

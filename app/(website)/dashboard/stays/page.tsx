@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import DashboardStays from "@/components/dashboard/DashboardStays";
 
 export const metadata = {
-  title: "My stays | Summerhouses Bali",
+  title: "My stays | My account",
   description: "Your verified direct Summerhouses reservations.",
 };
 

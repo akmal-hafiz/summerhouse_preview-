@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, type ClipboardEvent, type KeyboardEvent } from "react";
+import { useEffect, useRef, type ChangeEvent, type ClipboardEvent } from "react";
+import { normalizeOtp, shouldFireComplete } from "@/lib/auth-client";
 
 type OtpDigitInputProps = {
   value: string;
@@ -10,6 +11,8 @@ type OtpDigitInputProps = {
   disabled?: boolean;
   autoFocus?: boolean;
   hasError?: boolean;
+  id?: string;
+  "aria-describedby"?: string;
 };
 
 export default function OtpDigitInput({
@@ -20,93 +23,75 @@ export default function OtpDigitInput({
   disabled = false,
   autoFocus = true,
   hasError = false,
+  id,
+  "aria-describedby": describedBy,
 }: OtpDigitInputProps) {
-  const inputsRef = useRef<Array<HTMLInputElement | null>>([]);
-  const digits = Array.from({ length }, (_, i) => value[i] ?? "");
+  const inputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
-    if (autoFocus) {
-      const target = inputsRef.current[Math.min(value.length, length - 1)];
-      target?.focus();
-    }
-  }, [autoFocus, length, value.length]);
+    if (autoFocus) inputRef.current?.focus();
+  }, [autoFocus]);
+
+  const onCompleteRef = useRef(onComplete);
+  const lastFired = useRef<string | null>(null);
+  const wasDisabled = useRef(disabled);
 
   useEffect(() => {
-    if (value.length === length) {
-      onComplete?.(value);
-    }
-  }, [value, length, onComplete]);
+    onCompleteRef.current = onComplete;
+  });
 
-  const updateAt = (index: number, char: string) => {
-    const sanitized = char.replace(/\D/g, "").slice(0, 1);
-    const arr = digits.slice();
-    arr[index] = sanitized;
-    const next = arr.join("").slice(0, length);
-    onChange(next);
-    if (sanitized) {
-      const nextEl = inputsRef.current[index + 1];
-      nextEl?.focus();
-      nextEl?.select();
+  useEffect(() => {
+    if (value.length < length) {
+      lastFired.current = null;
+    } else if (shouldFireComplete(value, length, lastFired.current)) {
+      lastFired.current = value;
+      onCompleteRef.current?.(value);
     }
-  };
+  }, [value, length]);
 
-  const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>, index: number) => {
-    if (e.key === "Backspace") {
-      if (digits[index]) {
-        const arr = digits.slice();
-        arr[index] = "";
-        onChange(arr.join(""));
-        return;
-      }
-      const prev = inputsRef.current[index - 1];
-      prev?.focus();
-      prev?.select();
-      const arr = digits.slice();
-      arr[index - 1] = "";
-      onChange(arr.join(""));
-    } else if (e.key === "ArrowLeft") {
-      inputsRef.current[index - 1]?.focus();
-    } else if (e.key === "ArrowRight") {
-      inputsRef.current[index + 1]?.focus();
-    }
-  };
+  useEffect(() => {
+    if (wasDisabled.current && !disabled && autoFocus) inputRef.current?.focus();
+    wasDisabled.current = disabled;
+  }, [disabled, autoFocus]);
 
   const handlePaste = (e: ClipboardEvent<HTMLInputElement>) => {
     e.preventDefault();
-    const pasted = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, length);
-    if (!pasted) return;
-    onChange(pasted);
-    const focusIndex = Math.min(pasted.length, length - 1);
-    inputsRef.current[focusIndex]?.focus();
+    const digits = normalizeOtp(e.clipboardData.getData("text")).slice(0, length);
+    if (!digits) return;
+    onChange(digits);
   };
 
+  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
+    onChange(normalizeOtp(e.target.value).slice(0, length));
+  };
+
+  const active = disabled ? -1 : Math.min(value.length, length - 1);
+
   return (
-    <div
-      className={`otp-digit-grid${hasError ? " otp-digit-grid--error" : ""}`}
-      role="group"
-      aria-label="One-time code"
-    >
-      {digits.map((digit, index) => (
-        <input
-          key={index}
-          ref={(el) => {
-            inputsRef.current[index] = el;
-          }}
-          type="text"
-          inputMode="numeric"
-          pattern="[0-9]*"
-          maxLength={1}
-          value={digit}
-          onChange={(e) => updateAt(index, e.target.value)}
-          onKeyDown={(e) => handleKeyDown(e, index)}
-          onPaste={handlePaste}
-          onFocus={(e) => e.currentTarget.select()}
-          disabled={disabled}
-          autoComplete={index === 0 ? "one-time-code" : "off"}
-          aria-label={`Digit ${index + 1}`}
-          className="otp-digit-cell"
-        />
-      ))}
+    <div className={`otp-field${hasError ? " otp-field--error" : ""}`} style={{ ["--otp-length" as string]: length }}>
+      <div className="otp-field-cells" aria-hidden="true">
+        {Array.from({ length }, (_, i) => (
+          <span key={i} className={`otp-field-cell${i === active ? " is-active" : ""}`} />
+        ))}
+      </div>
+      <input
+        ref={inputRef}
+        id={id}
+        type="text"
+        inputMode="numeric"
+        autoComplete="one-time-code"
+        pattern={String.raw`\d{${length}}`}
+        maxLength={length}
+        value={value}
+        onChange={handleChange}
+        onPaste={handlePaste}
+        disabled={disabled}
+        aria-label="One-time code"
+        aria-describedby={describedBy}
+        aria-invalid={hasError || undefined}
+        spellCheck={false}
+        className="otp-field-input"
+      />
     </div>
   );
 }

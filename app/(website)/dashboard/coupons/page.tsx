@@ -1,7 +1,7 @@
 import DashboardCoupons from "@/components/dashboard/DashboardCoupons";
 
 export const metadata = {
-  title: "Offers for you | Summerhouses Dashboard",
+  title: "Offers for you | My account",
   description: "Member codes you can apply when you check villa prices.",
 };
 

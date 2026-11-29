@@ -5,7 +5,8 @@ import { FiArrowRight } from "react-icons/fi";
 import type { VillaSearchResult } from "@/lib/lodgify";
 import { WISHLIST_COPY } from "@/lib/notifications/guest-messages";
 import WishlistCard from "@/components/villas/WishlistCard";
-import { coverPhotos, listVillaIds } from "@/components/villas/wishlistCards";
+import { collageCoverPhotos, coverPhotos, listVillaIds } from "@/components/villas/wishlistCards";
+import { PhoneCollageCover } from "./PhoneDashboardUI";
 import { useDashboardWishlist } from "./useDashboardWishlist";
 
 type Props = {
@@ -47,7 +48,7 @@ export default function DashboardSaved({ villas, catalogStatus }: Props) {
           {catalogStatus === "unavailable" ? (
             <p className="dash-collection-note dash-collection-note--above" role="status">Villa photos are temporarily unavailable. Your wishlists are safe.</p>
           ) : null}
-          <div className="dash-villa-grid dash-villa-grid--all dash-wishlist-grid">
+          <div className="dash-desktop-only dash-villa-grid dash-villa-grid--all dash-wishlist-grid">
             {lists.map((list) => (
               <WishlistCard
                 key={list.id}
@@ -57,6 +58,17 @@ export default function DashboardSaved({ villas, catalogStatus }: Props) {
                 compact
                 headingLevel="h3"
               />
+            ))}
+          </div>
+          <div className="dash-phone-only dash-phone-saved-grid">
+            {lists.map((list) => (
+              <article key={list.id} className="dash-phone-saved-card">
+                <Link href={`/saved-villas?list=${list.id}`} className="dash-phone-wishlist-link">
+                  <PhoneCollageCover photos={collageCoverPhotos(listVillaIds(list), villas, 4)} square />
+                  <h3 className="dash-phone-wishlist-name">{list.name}</h3>
+                  <span className="dash-phone-wishlist-meta">{WISHLIST_COPY.villaCount(list.count)}</span>
+                </Link>
+              </article>
             ))}
           </div>
         </section>

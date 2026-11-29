@@ -14,11 +14,7 @@ export default function ForgotPasswordPage() {
     <div className="auth-shell">
       <header className="auth-topbar">
         <Link href="/" className="auth-brand" aria-label="Summerhouses Bali home">
-          <img
-            src="/SUMMERHOUSE_LOGO_PROJECT_1.svg"
-            alt="Summerhouses Bali"
-            className="auth-brand-logo-img"
-          />
+          <i className="auth-wordmark" aria-hidden="true" />
         </Link>
       </header>
 

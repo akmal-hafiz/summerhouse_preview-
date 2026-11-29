@@ -4,7 +4,7 @@ import DashboardSaved from "@/components/dashboard/DashboardSaved";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Saved villas | Summerhouses Dashboard",
+  title: "Saved villas | My account",
 };
 
 export default async function DashboardSavedPage() {

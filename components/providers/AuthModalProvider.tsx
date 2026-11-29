@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense, createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
 
 const AuthModal = dynamic(() => import("@/components/auth/AuthModal"), {
@@ -22,9 +22,14 @@ const AuthModalContext = createContext<AuthModalContextValue | null>(null);
 export function AuthModalProvider({ children }: { children: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
   const [mode, setMode] = useState<Mode>("login");
+  // The page the modal was opened on. The provider lives in the layout and survives client navigation, so a link
+  // inside the modal ("Forgot password?", Terms) would otherwise leave it open on the next page.
+  const [openedOn, setOpenedOn] = useState<string | null>(null);
+  const pathname = usePathname();
 
   const openAuth = useCallback((next: Mode = "login") => {
     setMode(next);
+    setOpenedOn(window.location.pathname);
     setIsOpen(true);
   }, []);
 
@@ -40,6 +45,10 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
     const nextUrl = `${url.pathname}${url.search}${url.hash}`;
     window.history.replaceState(null, "", nextUrl);
   }, []);
+
+  useEffect(() => {
+    if (isOpen && openedOn !== null && openedOn !== pathname) setIsOpen(false);
+  }, [isOpen, openedOn, pathname]);
 
   const value = useMemo<AuthModalContextValue>(
     () => ({ isOpen, mode, openAuth, closeAuth }),

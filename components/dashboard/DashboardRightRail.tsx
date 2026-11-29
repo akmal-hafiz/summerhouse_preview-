@@ -1,13 +1,16 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { FiArrowRight } from "react-icons/fi";
 import { useAuth } from "@/components/providers/AuthProvider";
 import ConciergeCard from "./ConciergeCard";
 import DashboardAvatar from "./DashboardAvatar";
+import { PhoneAccountRows } from "./DashboardPhoneBlocks";
 
 export default function DashboardRightRail() {
   const { user } = useAuth();
+  const pathname = usePathname();
 
   return (
     <aside className="dash-rail" aria-label="Account and concierge">
@@ -20,6 +23,7 @@ export default function DashboardRightRail() {
         </div>
       </div>
       <ConciergeCard />
+      {pathname === "/dashboard" && <PhoneAccountRows />}
     </aside>
   );
 }

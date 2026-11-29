@@ -3,6 +3,7 @@
 import { FiArrowRight } from "react-icons/fi";
 import { useGlobalContactSettings } from "@/hooks/useGlobalContactSettings";
 import { buildEmailHref, buildPhoneHref, buildWhatsAppHref } from "@/lib/contact-settings";
+import { ConciergeIllustration } from "./SpotIllustrations";
 
 export default function ConciergeCard() {
   const contact = useGlobalContactSettings();
@@ -14,7 +15,7 @@ export default function ConciergeCard() {
 
   return (
     <section className="dash-concierge-card" aria-labelledby="dash-concierge-title">
-      <img src="/homepage_villa/villaarta.webp" alt="Villa pool at dusk" loading="lazy" />
+      <ConciergeIllustration />
       <div className="dash-concierge-body">
         <h2 id="dash-concierge-title">Talk to our concierge</h2>
         <p>Need a hand choosing a villa? Our Bali team is here to help.</p>

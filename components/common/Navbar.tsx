@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React, { useState, useEffect, useRef } from "react";
 import { nextNavState, type NavScrollState } from "@/lib/nav-scroll";
-import { FiGrid, FiHeart, FiLogOut, FiShield, FiUser } from "react-icons/fi";
+import { FiHeart, FiLogOut, FiShield, FiUser } from "react-icons/fi";
 import { getSavedVillasCount, subscribeSavedVillas } from "@/components/villas/savedVillas";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useAuthModal } from "@/components/providers/AuthModalProvider";
@@ -158,8 +158,8 @@ export default function Navbar({ alwaysSolid = false }: NavbarProps) {
               </div>
               <div className="global-user-menu__items">
                 {!isAdmin && <Link href="/dashboard" role="menuitem" onClick={() => setUserMenuOpen(false)}>
-                  <FiGrid aria-hidden="true" />
-                  <span>My dashboard</span>
+                  <FiUser aria-hidden="true" />
+                  <span>{language === "id" ? "Akun saya" : "My account"}</span>
                 </Link>}
                 {isAdmin && (
                   <a href={adminUrl} role="menuitem">

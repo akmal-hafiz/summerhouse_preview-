@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { isIP } from "node:net";
+import { logServerError, logServerWarning } from "./logger";
 
 type Bucket = {
   count: number;
@@ -10,10 +11,25 @@ type Bucket = {
 const buckets = new Map<string, Bucket>();
 const MAX_BUCKETS = 10_000;
 
+function trustedClientIpHeader(): string | null {
+  const header = process.env.TRUSTED_CLIENT_IP_HEADER;
+  return header && /^[a-z0-9-]+$/i.test(header) ? header : null;
+}
+
+let warnedNoTrustedClientIp = false;
+/** Once per process: the pilot is on but no valid trusted IP header is set, so per-IP limits fall back to "shared". */
+export function warnIfNoTrustedClientIp(): void {
+  if (warnedNoTrustedClientIp || process.env.CUSTOMER_PILOT_ENABLED !== "1" || trustedClientIpHeader()) return;
+  warnedNoTrustedClientIp = true;
+  const message = "TRUSTED_CLIENT_IP_HEADER is not set to a valid header name; per-IP rate limits are off for password reset.";
+  if (process.env.NODE_ENV === "production") logServerError("[security:trusted-client-ip]", new Error(message));
+  else logServerWarning("[security:trusted-client-ip]", { message });
+}
+
 export function getTrustedClientIp(request: NextRequest): string | null {
   // Only enable when ingress strips and overwrites this header and origin is private.
-  const header = process.env.TRUSTED_CLIENT_IP_HEADER;
-  if (!header || !/^[a-z0-9-]+$/i.test(header)) return null;
+  const header = trustedClientIpHeader();
+  if (!header) return null;
   const value = request.headers.get(header)?.trim();
   if (!value || value.length > 64 || !isIP(value)) return null;
   return value;

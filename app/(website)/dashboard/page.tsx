@@ -4,7 +4,7 @@ import DashboardOverview from "@/components/dashboard/DashboardOverview";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Overview | Summerhouses Dashboard",
+  title: "Overview | My account",
 };
 
 export default async function DashboardPage() {

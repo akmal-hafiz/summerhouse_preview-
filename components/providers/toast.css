@@ -241,13 +241,6 @@
   .sh-toast__close:hover { background: rgba(250, 250, 249, 0.1); color: var(--sh-toast-ink); }
 }
 
-/* The member dashboard's tab bar is fixed to the bottom below 600px (components/dashboard/dashboard.css). */
-@media (max-width: 600px) {
-  :root:has(.dash-nav) {
-    --sh-toast-offset: 64px;
-  }
-}
-
 /* The villa detail page fixes a compact booking bar to the bottom on phones. */
 @media (max-width: 767px) {
   :root:has(.villa-booking-bar) {
