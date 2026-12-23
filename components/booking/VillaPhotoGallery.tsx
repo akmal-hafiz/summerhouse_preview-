@@ -3,7 +3,9 @@
 import Image from "next/image";
 import { useState, useCallback, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
+import { AnimatePresence, motion } from "motion/react";
 import ModalLayer from "@/components/common/ModalLayer";
+import VillaInfoSheet from "@/components/booking/VillaInfoSheet";
 
 type VillaPhoto = {
   url: string;
@@ -19,6 +21,10 @@ const getPhotoKey = (photo: VillaPhoto, index: number, scope: string) => {
   const source = `${photo.url || "missing-url"}-${photo.caption || "uncaptioned"}`;
   return `${scope}-${index}-${source}`;
 };
+
+/** Lodgify fills empty captions with the villa's own name, which the title already shows. */
+const ownCaption = (photo: { caption?: string }, villaName: string) =>
+  Boolean(photo.caption) && photo.caption!.trim().toLowerCase() !== villaName.trim().toLowerCase();
 
 export default function VillaPhotoGallery({ villaName, photos }: VillaPhotoGalleryProps) {
   const [isOpen, setIsOpen] = useState(false);
@@ -38,12 +44,13 @@ export default function VillaPhotoGallery({ villaName, photos }: VillaPhotoGalle
     setLightboxIndex(null);
   }, []);
 
+  // A slanted swipe down closes the viewer first; the sideways part must not open it again.
   const goPrev = useCallback(() => {
-    setLightboxIndex((prev) => (prev !== null && prev > 0 ? prev - 1 : photos.length - 1));
+    setLightboxIndex((prev) => (prev === null ? null : prev > 0 ? prev - 1 : photos.length - 1));
   }, [photos.length]);
 
   const goNext = useCallback(() => {
-    setLightboxIndex((prev) => (prev !== null && prev < photos.length - 1 ? prev + 1 : 0));
+    setLightboxIndex((prev) => (prev === null ? null : prev < photos.length - 1 ? prev + 1 : 0));
   }, [photos.length]);
 
   const resetTouch = useCallback(() => {
@@ -149,19 +156,9 @@ export default function VillaPhotoGallery({ villaName, photos }: VillaPhotoGalle
         )}
       </div>
 
-      {/* All Photos Modal (portaled to body) */}
-      {isOpen && createPortal(
-        <ModalLayer lockScroll onClose={() => setIsOpen(false)} aria-label={`${villaName} photos`}>
-          <div className="villa-modal" data-lenis-prevent>
-            {/* Backdrop click to close */}
-            <div className="villa-modal__backdrop" onClick={() => setIsOpen(false)} />
-            {/* Scrollable panel */}
-            <div className="villa-modal__scroll" data-lenis-prevent>
-              <div className="villa-modal__panel villa-modal__panel--photos">
-                <div className="villa-modal__header">
-                  <h2>{villaName}</h2>
-                  <button type="button" onClick={() => setIsOpen(false)} aria-label="Close photos">Close</button>
-                </div>
+      <AnimatePresence>
+        {isOpen ? (
+          <VillaInfoSheet key="photos" kind="photos" title={villaName} onClose={() => setIsOpen(false)}>
                 <div className="villa-photo-modal__grid">
                   {photos.map((photo, index) => (
                     <figure key={getPhotoKey(photo, index, "modal-photo")}>
@@ -179,29 +176,29 @@ export default function VillaPhotoGallery({ villaName, photos }: VillaPhotoGalle
                           className="villa-detail-image"
                         />
                       </button>
-                      {photo.caption && <figcaption>{photo.caption}</figcaption>}
+                      {ownCaption(photo, villaName) && <figcaption>{photo.caption}</figcaption>}
                     </figure>
                   ))}
                 </div>
-              </div>
-            </div>
-          </div>
-        </ModalLayer>,
-        document.body
-      )}
+          </VillaInfoSheet>
+        ) : null}
+      </AnimatePresence>
 
       {/* Lightbox (portaled to body) */}
-      {lightboxIndex !== null && createPortal(
-        <ModalLayer lockScroll onClose={closeLightbox} aria-label="Photo detail">
-          <div
+      {typeof document === "undefined" ? null : createPortal(
+        <AnimatePresence>
+        {lightboxIndex !== null ? <ModalLayer key="lightbox" lockScroll onClose={closeLightbox} aria-label="Photo detail">
+          <motion.div
             className="villa-lightbox"
-            data-lenis-prevent
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1, transition: { duration: 0.18 } }}
+            exit={{ opacity: 0, transition: { duration: 0.16 } }}
             onTouchStart={handleTouchStart}
             onTouchMove={handleTouchMove}
             onTouchEnd={handleTouchEnd}
             onTouchCancel={resetTouch}
           >
-            <div className="villa-lightbox__backdrop" onClick={closeLightbox} />
+            <div className="villa-lightbox__backdrop" data-sheet-backdrop onClick={closeLightbox} />
   
             <button type="button" className="villa-lightbox__close" onClick={closeLightbox} aria-label="Close">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 6L6 18M6 6l12 12" /></svg>
@@ -218,7 +215,7 @@ export default function VillaPhotoGallery({ villaName, photos }: VillaPhotoGalle
               </>
             )}
   
-            <div className="villa-lightbox__stage">
+            <div className="villa-lightbox__stage" data-sheet="free">
               <Image
                 src={photos[lightboxIndex].url}
                 alt={photos[lightboxIndex].caption || `${villaName} image ${lightboxIndex + 1}`}
@@ -229,11 +226,12 @@ export default function VillaPhotoGallery({ villaName, photos }: VillaPhotoGalle
             </div>
   
             <div className="villa-lightbox__info">
-              {photos[lightboxIndex].caption && <p>{photos[lightboxIndex].caption}</p>}
+              {ownCaption(photos[lightboxIndex], villaName) && <p>{photos[lightboxIndex].caption}</p>}
               <span>{lightboxIndex + 1} / {photos.length}</span>
             </div>
-          </div>
-        </ModalLayer>,
+          </motion.div>
+        </ModalLayer> : null}
+        </AnimatePresence>,
         document.body
       )}
     </>

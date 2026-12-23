@@ -5,12 +5,14 @@ import Image from "next/image";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { FiChevronDown } from "react-icons/fi";
+import { FiArrowUpRight, FiChevronDown } from "react-icons/fi";
 import { useToast } from "@/components/providers/ToastProvider";
 import { describeFailure, failureFromError } from "@/lib/notifications/guest-messages";
 import { LiquidDropdownSurface } from "@/components/ui/liquid-dropdown-surface";
 import styles from "./Contact.module.css";
 import EditorialPageIntro from "@/components/common/EditorialPageIntro";
+import introStyles from "@/components/common/EditorialPageIntro.module.css";
+import { formatPhoneForDisplay } from "@/lib/contact-settings";
 import { isShowcasePreview } from "@/lib/showcase-preview";
 import { useMotionSettings } from "@/components/providers/MotionPreferenceProvider";
 
@@ -331,11 +333,23 @@ export default function Contact({ faqs: faqsProp, settings }: ContactProps = {})
         title="Share your Bali vision with us"
         titleLines={["Share your", "Bali vision", "with us"]}
         summary="Tell us about your dates, preferred area, and the kind of stay you have in mind. Our Bali team will make the next step feel simple."
+        actions={contactWhatsappHref || contactEmailHref ? (
+          <>
+            {/* The fastest way to a person, before the form (the FAQ says WhatsApp is quickest). */}
+            {contactWhatsappHref ? (
+              <a className={introStyles.primaryAction} href={contactWhatsappHref} target="_blank" rel="noreferrer">
+                Start on WhatsApp
+                <FiArrowUpRight aria-hidden="true" />
+              </a>
+            ) : null}
+            {contactEmailHref ? <a className={introStyles.textAction} href={contactEmailHref}>Email the team</a> : null}
+          </>
+        ) : null}
       />
       <section className={styles.contactHero} aria-label="Contact the Summerhouse team">
         <div className={styles.contactGrid} aria-label="Contact form">
           <figure className={`${styles.heroImage} ${styles.scrollReveal}`}>
-            <Image src="/Hero_Section.png" alt="A calm Summerhouse villa pool in Bali" fill priority sizes="(min-width: 901px) 46vw, 100vw" />
+            <Image src="/contact/contact-lounge.jpg" alt="A Summerhouse lounge: a green sofa with mustard cushions, a leather ottoman and a large portrait painting" fill priority sizes="(min-width: 901px) 46vw, 100vw" />
             <span className={styles.imageCutTop} aria-hidden="true" />
             <span className={styles.imageCutBottom} aria-hidden="true" />
           </figure>
@@ -372,7 +386,7 @@ export default function Contact({ faqs: faqsProp, settings }: ContactProps = {})
           {submittedOk && <p className={styles.formSuccess}>Thanks. The Summerhouse team will reach out soon.</p>}
 
           <button type="submit" disabled={submitting}>
-            {submitting ? "Saving inquiry..." : "Send message"}
+            {submitting ? "Sending…" : "Send message"}
           </button>
           </form>
         </div>
@@ -380,7 +394,7 @@ export default function Contact({ faqs: faqsProp, settings }: ContactProps = {})
 
       <section className={styles.connected} aria-labelledby="connected-title">
         <div className={`${styles.connectedIntro} ${styles.scrollReveal}`}>
-          <h2 id="connected-title">Stay <em>Connected</em></h2>
+          <h2 id="connected-title">Stay connected</h2>
           <dl>
             <div><dt>General inquiries</dt><dd><a href={contactEmailHref}>{contact.generalEmail}</a></dd></div>
             <div><dt>Bookings & stay planning</dt><dd><a href={reservationEmailHref}>{contact.reservationEmail}</a></dd></div>
@@ -390,7 +404,7 @@ export default function Contact({ faqs: faqsProp, settings }: ContactProps = {})
 
         <div className={`${styles.connectedChannels} ${styles.scrollReveal}`}>
           <dl>
-            <div><dt>Phone</dt><dd><a href={contactPhoneHref}>{contact.phone}</a></dd></div>
+            <div><dt>Phone</dt><dd><a href={contactPhoneHref}>{formatPhoneForDisplay(contact.phone)}</a></dd></div>
             <div><dt>Response time</dt><dd>{contact.responseTime}</dd></div>
             <div><dt>Socials</dt><dd><a href="https://www.instagram.com/summerhouse.bali/" target="_blank" rel="noreferrer">Instagram</a><a href="https://pin.it/3CgvbgIq5" target="_blank" rel="noreferrer">Pinterest</a></dd></div>
           </dl>
@@ -398,12 +412,8 @@ export default function Contact({ faqs: faqsProp, settings }: ContactProps = {})
         </div>
 
         <div className={`${styles.connectedVisual} ${styles.scrollReveal}`}>
-          <span className={styles.yearMark}>Bali</span>
-          <div className={styles.photoStack}>
-            <figure><Image src="/Found_myself..jpg" alt="A quiet Summerhouse interior moment" fill sizes="(min-width: 901px) 30vw, 90vw" /></figure>
-            <i aria-hidden="true" /><i aria-hidden="true" />
-          </div>
-          {contactWhatsappHref && <a href={contactWhatsappHref} target="_blank" rel="noreferrer">Start on WhatsApp <span>↗</span></a>}
+          <figure><Image src="/Found_myself..jpg" alt="A quiet Summerhouse interior with a rattan pendant lamp" fill sizes="(min-width: 901px) 28vw, (min-width: 641px) 28rem, 92vw" /></figure>
+          {contactWhatsappHref && <a href={contactWhatsappHref} target="_blank" rel="noreferrer">Start on WhatsApp <FiArrowUpRight aria-hidden="true" /></a>}
         </div>
       </section>
 
@@ -417,11 +427,11 @@ export default function Contact({ faqs: faqsProp, settings }: ContactProps = {})
             const isOpen = activeFaq === index;
             return (
               <article className={styles.faqItem} key={item.question}>
-                <button type="button" onClick={() => setActiveFaq(isOpen ? null : index)} aria-expanded={isOpen}>
+                <button type="button" onClick={() => setActiveFaq(isOpen ? null : index)} aria-expanded={isOpen} aria-controls={`contact-faq-${index}`}>
                   <span>{item.question}</span>
-                  <span aria-hidden="true">{isOpen ? "-" : "+"}</span>
+                  <span className={styles.plus} aria-hidden="true" />
                 </button>
-                <div className={styles.faqAnswer} data-open={isOpen}>
+                <div id={`contact-faq-${index}`} className={styles.faqAnswer} data-open={isOpen} inert={!isOpen}>
                   <p>{item.answer}</p>
                 </div>
               </article>

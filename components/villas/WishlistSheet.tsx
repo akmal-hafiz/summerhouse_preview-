@@ -5,16 +5,17 @@
  * wishlist" (ticks, the two most used wishlists first). A bottom sheet on phones, a centred dialog from 768 px,
  * following the mobile search sheet. Mounted once in the website layout; hearts open it with openWishlistSheet().
  */
-import { useEffect, useId, useState, type FormEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { AnimatePresence, motion, useDragControls } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { FiCheck, FiPlus, FiX } from "react-icons/fi";
 import ModalLayer from "@/components/common/ModalLayer";
 import { useToast } from "@/components/providers/ToastProvider";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
-import { WISHLIST_COPY as COPY } from "@/lib/notifications/guest-messages";
-import { normalizeWishlistName, sheetLists, WISHLIST_NAME_MAX, wishlistNameProblem, type WishlistSummary } from "@/lib/wishlist-rules";
-import { createWishlist, readSavedVillaIds, readWishlistMeta, removeFromLists, saveToList, subscribeSavedVillas } from "./savedVillas";
+import { useSheetMotion } from "@/hooks/useSheetMotion";
+import { SAVE_TOASTS, WISHLIST_COPY as COPY } from "@/lib/notifications/guest-messages";
+import { normalizeWishlistName, sheetLists, sheetOutcome, WISHLIST_NAME_MAX, wishlistNameProblem, type SheetOutcome, type WishlistSummary } from "@/lib/wishlist-rules";
+import { createWishlist, readSavedVillaIds, readWishlistMeta, removeFromLists, saveToList, subscribeSavedVillas, undoSheetChange } from "./savedVillas";
 
 export type WishlistSheetRequest = {
   villa: { id: string; name: string };
@@ -24,7 +25,6 @@ export type WishlistSheetRequest = {
 };
 
 const OPEN_EVENT = "summerhouses:wishlist-sheet";
-const MODAL_QUERY = "(min-width: 768px) and (min-height: 600px)";
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 let sheetOpen = false;
 const villaImages = new Map<string, string>();
@@ -74,6 +74,37 @@ function WishlistSheet({ request, onClose }: { request: WishlistSheetRequest; on
   const [swapped, setSwapped] = useState(false);
   const villaId = request.villa.id;
   const goTo = (next: "create" | "save") => { setSwapped(true); setView(next); setError(""); };
+  // The villa's wishlists when the sheet opened, and the save still on its way: the closing toast compares the first
+  // with the server's answer once the second has landed.
+  const opened = useRef(state.holding[villaId] ?? []);
+  const pending = useRef<Promise<unknown>>(Promise.resolve());
+  const track = <T,>(call: Promise<T>) => { pending.current = call; return call; };
+
+  // Every way out (Done, the close button, Esc, the overlay, a swipe, a new wishlist) ends here: one toast for the
+  // session's net change, with Undo back to how it opened. Nothing changed, nothing said.
+  const finish = () => {
+    onClose();
+    const image = villaImages.get(villaId);
+    void pending.current.then(() => {
+      const meta = readWishlistMeta();
+      const outcome = sheetOutcome(opened.current, meta.holding[villaId] ?? [], meta.lists);
+      if (!outcome) return;
+      toast.success({
+        ...outcomeTitle(outcome),
+        message: request.villa.name,
+        image,
+        action: {
+          label: COPY.undo,
+          onClick: () => {
+            void undoSheetChange(villaId, outcome.added, outcome.removed).then((ok) => {
+              if (ok) toast.success({ ...COPY.undone, message: request.villa.name, image });
+              else toast.error({ ...SAVE_TOASTS.undoFailed });
+            });
+          },
+        },
+      });
+    });
+  };
 
   useEffect(() => subscribeSavedVillas((change) => setState({ ids: change.ids, lists: change.lists ?? [], holding: change.holding ?? {} })), []);
 
@@ -88,12 +119,10 @@ function WishlistSheet({ request, onClose }: { request: WishlistSheetRequest; on
     if (nameProblem || busy) return;
     setBusy("create");
     setError("");
-    const answer = await createWishlist(name, villaId, request.moveFrom);
+    const answer = await track(createWishlist(name, villaId, request.moveFrom));
     setBusy(null);
-    if (!answer) return onClose();
-    if ("error" in answer) return setError(answer.error);
-    toast.success({ ...COPY.savedTo(answer.created?.name ?? normalizeWishlistName(name).name), message: request.villa.name, image: villaImages.get(villaId) });
-    onClose();
+    if (answer && "error" in answer) return setError(answer.error);
+    finish();
   };
 
   const toggle = async (list: WishlistSummary) => {
@@ -101,7 +130,7 @@ function WishlistSheet({ request, onClose }: { request: WishlistSheetRequest; on
     setBusy(list.id);
     setError("");
     const removing = holding.includes(list.id);
-    const answer = removing ? await removeFromLists(villaId, list.id) : await saveToList(villaId, list.id);
+    const answer = await track(removing ? removeFromLists(villaId, list.id) : saveToList(villaId, list.id));
     setBusy(null);
     if (answer && "error" in answer) setError(answer.error);
     else if (answer) setAnnounce((removing ? COPY.removedFrom(list.name) : COPY.savedTo(list.name)).title);
@@ -114,13 +143,11 @@ function WishlistSheet({ request, onClose }: { request: WishlistSheetRequest; on
   } as const;
 
   return (
-    <WishlistSheetFrame titleId={titleId} onClose={onClose}>
-      {(startDrag) => (
-        <>
+    <WishlistSheetFrame titleId={titleId} onClose={finish}>
           <p className="wishlist-sheet__sr" role="status">{announce}</p>
           {view === "create" ? (
             <motion.form key="create" className="wishlist-sheet__form" onSubmit={create} noValidate {...viewMotion}>
-              <h2 id={titleId} className="wishlist-sheet__title" onPointerDown={startDrag}>{COPY.createTitle}</h2>
+              <h2 id={titleId} className="wishlist-sheet__title" data-sheet-grip>{COPY.createTitle}</h2>
               <div className="wishlist-sheet__body">
                 <label className="wishlist-sheet__field">
                   <span className="wishlist-sheet__sr">{COPY.nameLabel}</span>
@@ -143,7 +170,7 @@ function WishlistSheet({ request, onClose }: { request: WishlistSheetRequest; on
               </div>
               <div className="wishlist-sheet__footer">
                 <button type="button" className="wishlist-sheet__text-button"
-                  onClick={() => (request.view === "save" ? goTo("save") : onClose())}>
+                  onClick={() => (request.view === "save" ? goTo("save") : finish())}>
                   {COPY.cancel}
                 </button>
                 <button type="submit" className="wishlist-sheet__primary" disabled={Boolean(nameProblem) || busy === "create"}>
@@ -153,10 +180,10 @@ function WishlistSheet({ request, onClose }: { request: WishlistSheetRequest; on
             </motion.form>
           ) : (
             <motion.div key="save" className="wishlist-sheet__form" {...viewMotion}>
-              <div className="wishlist-sheet__head" onPointerDown={startDrag}>
+              <div className="wishlist-sheet__head" data-sheet-grip>
                 <h2 id={titleId} className="wishlist-sheet__title">{COPY.saveTitle}</h2>
                 <p className="wishlist-sheet__villa">{request.villa.name}</p>
-                <button type="button" className="wishlist-sheet__close" aria-label={COPY.close} onClick={onClose}>
+                <button type="button" className="wishlist-sheet__close" aria-label={COPY.close} onClick={finish}>
                   <FiX aria-hidden="true" />
                 </button>
               </div>
@@ -191,64 +218,40 @@ function WishlistSheet({ request, onClose }: { request: WishlistSheetRequest; on
                   <FiPlus aria-hidden="true" />
                   {COPY.createNew}
                 </button>
-                <button type="button" className="wishlist-sheet__primary" onClick={onClose}>{COPY.done}</button>
+                <button type="button" className="wishlist-sheet__primary" onClick={finish}>{COPY.done}</button>
               </div>
             </motion.div>
           )}
-        </>
-      )}
     </WishlistSheetFrame>
   );
 }
 
+/** The closing toast's title: where the villa went (or left), by name for one wishlist, by count for several. */
+function outcomeTitle(outcome: SheetOutcome) {
+  if (outcome.kind === "saved") return outcome.name ? COPY.savedTo(outcome.name) : COPY.savedToMany(outcome.count);
+  if (outcome.kind === "moved") return outcome.name ? COPY.movedTo(outcome.name) : COPY.movedToMany(outcome.count);
+  return outcome.name ? COPY.removedFrom(outcome.name) : COPY.removedFromMany(outcome.count);
+}
+
 /**
  * The sheet's frame, shared by every wishlist dialog (save, create, rename, delete): the native modal layer, the
- * overlay that closes on a tap, a bottom sheet that closes on a swipe of its header on phones, and a centred dialog
- * from 768 px. Mount it inside AnimatePresence so it can play its exit. The header calls `startDrag` on pointer down.
+ * overlay that closes on a tap, a bottom sheet that closes on a swipe down on phones, and a centred dialog from
+ * 768 px. Mount it inside AnimatePresence so it can play its exit. The header carries `data-sheet-grip`.
  */
 export function WishlistSheetFrame({ titleId, onClose, children }: {
   titleId: string;
   onClose: () => void;
-  children: (startDrag: (event: ReactPointerEvent) => void) => ReactNode;
+  children: ReactNode;
 }) {
-  const reduce = usePrefersReducedMotion();
-  const [modal] = useState(() => window.matchMedia(MODAL_QUERY).matches);
-  const dragControls = useDragControls();
-  // A swipe down on the header closes the bottom sheet; Esc, Cancel and the close button stay the other ways out.
-  const startDrag = (event: ReactPointerEvent) => { if (!modal) dragControls.start(event); };
-
-  const panelMotion = reduce
-    ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: { duration: 0.16 } }
-    : modal
-      ? {
-        initial: { opacity: 0, transform: "translateY(12px) scale(0.97)" },
-        animate: { opacity: 1, transform: "translateY(0px) scale(1)", transition: { duration: 0.28, ease: EASE_OUT } },
-        exit: { opacity: 0, transform: "translateY(6px) scale(0.985)", transition: { duration: 0.16, ease: EASE_OUT } },
-      }
-      : {
-        initial: { transform: "translateY(100%)" },
-        animate: { transform: "translateY(0%)", transition: { duration: 0.32, ease: EASE_OUT } },
-        exit: { transform: "translateY(100%)", transition: { duration: 0.2, ease: EASE_OUT } },
-      };
+  const sheet = useSheetMotion();
 
   return createPortal(
     <ModalLayer lockScroll onClose={onClose} aria-labelledby={titleId}>
       <div className="wishlist-sheet-layer">
-        <motion.div aria-hidden className="wishlist-sheet-overlay" initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }} transition={{ duration: 0.2 }} onClick={onClose} />
-        <motion.div
-          className="wishlist-sheet-drag"
-          drag={modal ? false : "y"}
-          dragControls={dragControls}
-          dragListener={false}
-          dragConstraints={{ top: 0, bottom: 0 }}
-          dragElastic={{ top: 0.04, bottom: 0.7 }}
-          dragMomentum={false}
-          onDragEnd={(_, info) => { if (info.offset.y > 100 || info.velocity.y > 400) onClose(); }}
-        >
-          <motion.div className={`wishlist-sheet ${modal ? "is-modal" : "is-sheet"}`} {...panelMotion}>
-            {children(startDrag)}
-          </motion.div>
+        <motion.div aria-hidden data-sheet-backdrop className="wishlist-sheet-overlay" {...sheet.backdrop} onClick={onClose} />
+        <motion.div data-sheet className={`wishlist-sheet ${sheet.modal ? "is-modal" : "is-sheet"}`} {...sheet.panel}>
+          <span className="sheet-handle" aria-hidden="true" />
+          {children}
         </motion.div>
       </div>
     </ModalLayer>,

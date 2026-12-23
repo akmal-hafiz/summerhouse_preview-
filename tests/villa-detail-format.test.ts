@@ -80,10 +80,10 @@ test("formatAmenityName splits camelCase and trims whitespace", () => {
   assert.equal(formatAmenityName("  Pool "), "Pool");
 });
 
-test("formatBedroomLabel handles singular and plural bed counts", () => {
-  assert.equal(formatBedroomLabel(1), "1 bed");
-  assert.equal(formatBedroomLabel(0), "0 beds");
-  assert.equal(formatBedroomLabel(3), "3 beds");
+test("formatBedroomLabel handles singular and plural bedroom counts", () => {
+  assert.equal(formatBedroomLabel(1), "1 bedroom");
+  assert.equal(formatBedroomLabel(0), null);
+  assert.equal(formatBedroomLabel(3), "3 bedrooms");
 });
 
 test("buildGoogleMapsExternalUrl encodes coordinates and addresses safely", () => {

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getAvailabilityMap, getRangeAvailabilityStatus, isRangeAvailable } from "@/lib/lodgify";
+import { findNextFreeStay, getAvailabilityMap, getRangeAvailabilityStatus, isRangeAvailable } from "@/lib/lodgify";
 import { logServerError } from "@/lib/security/logger";
 import { rateLimitRequest } from "@/lib/security/rateLimit";
 import { isValidPublicId, validateDateWindow, validateStayRange } from "@/lib/security/validation";
@@ -39,6 +39,12 @@ export async function GET(request: NextRequest) {
 
   try {
     const map = await getAvailabilityMap(safePropertyId, safeStart, safeEnd);
+
+    // `next=1`: only the first free stay in the window. A window Lodgify did not fully answer gives no claim at all.
+    if (searchParams.get("next") === "1") {
+      const isComplete = Object.values(map).every((day) => day.status !== "unknown");
+      return NextResponse.json({ success: true, ...(isComplete ? { nextFreeStay: findNextFreeStay(map, 2) } : {}) });
+    }
 
     return NextResponse.json({
       success: true,

@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { FiArrowUpRight } from "react-icons/fi";
 import type { SignatureVilla } from "@/lib/lodgify/types";
+import { formatBedroomLabel } from "@/lib/villa-detail-format";
 import AwardCredential from "./AwardCredential";
 import styles from "./SignatureVillaSpotlight.module.css";
 
@@ -40,8 +41,8 @@ function getFeatures(villa: SignatureVilla) {
   const amenities = villa.amenitiesPreview.filter(Boolean).map(humanizeFeature);
   const facts = [
     villa.guests ? `${villa.guests} guests` : null,
-    villa.bedrooms ? `${villa.bedrooms} bedrooms` : null,
-    villa.bathrooms ? `${villa.bathrooms} bathrooms` : null,
+    formatBedroomLabel(villa.bedrooms, villa.beds),
+    villa.bathrooms ? `${villa.bathrooms} ${villa.bathrooms === 1 ? "bathroom" : "bathrooms"}` : null,
   ].filter(Boolean) as string[];
 
   return Array.from(new Set([...amenities, ...facts])).slice(0, 6);

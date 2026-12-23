@@ -5,6 +5,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import StickyBookingBar, { type StickyBookingBarProps } from "./StickyBookingBar";
 import { usePublishBooking } from "./VillaBookingContext";
 import {
+  addDays,
   addMonths,
   buildMonthCells,
   dayNames,
@@ -98,6 +99,11 @@ function formatPrice(amount: number, currency: string) {
   }
 }
 
+function formatLongDate(iso: string) {
+  const date = parseISODate(iso);
+  return `${date.getDate()} ${monthNames[date.getMonth()]} ${date.getFullYear()}`;
+}
+
 /** Lodgify's breakdown rows, shown only when they add up to its total (otherwise the total alone is the truth). */
 function QuoteLines({ parts, total, currency, discountLabel = "Discount" }: { parts: QuoteParts; total: number; currency: string; discountLabel?: string }) {
   const sum = parts.rent - parts.discount + parts.fees.reduce((acc, fee) => acc + fee.amount, 0) + parts.taxes;
@@ -137,6 +143,9 @@ export default function AvailabilityCalendar({
   const hasLinkedStay = Boolean(linkedStay);
   // Where the prefilled dates came from, so the note under the calendar says the truth.
   const [staySource, setStaySource] = useState<keyof typeof STAY_NOTES>(linkedStay ? "link" : "villa");
+  // First check-in day with two free nights in the coming year; null when there is none, undefined while unknown.
+  const [nextFreeStay, setNextFreeStay] = useState<string | null | undefined>(undefined);
+  const hasBrowsedMonths = useRef(false);
   const [prefill, setPrefill] = useState<"pending" | "applied" | "unavailable" | "off">("pending");
   const [checkIn, setCheckIn] = useState("");
   const [checkOut, setCheckOut] = useState("");
@@ -182,6 +191,8 @@ export default function AvailabilityCalendar({
 
   const rangeStart = formatISODate(startOfMonth(visibleMonth));
   const rangeEnd = formatISODate(endOfMonth(addMonths(visibleMonth, 1)));
+  // Phones show only the first of the two months, so "in view" is measured on that one.
+  const firstMonthEnd = formatISODate(endOfMonth(visibleMonth));
   const nights = nightsBetween(checkIn, checkOut);
 
   const isRangeValid = useMemo(() => {
@@ -191,7 +202,7 @@ export default function AvailabilityCalendar({
   // Lodgify's total for exactly the stay on screen; a quote for any other stay (a fast date or guest change) never shows.
   const officialQuote = rateQuote && rateQuote.key === `${checkIn}|${checkOut}|${guests}` && typeof rateQuote.total === "number"
     && typeof rateQuote.currency === "string" && !isQuoteLoading ? rateQuote as RateQuote & QuoteParts & { total: number; currency: string } : null;
-  // A bookable stay the guest has here goes into the URL, so "Other Summerhouses nearby" carries it to the next villa.
+  // A bookable stay the guest has here goes into the URL, so "More stays" carries it to the next villa.
   // Dates that are dropped as taken never clear it: villa A full on 1-3 Dec still sends 1-3 Dec on to villa B.
   useEffect(() => {
     if (!isRangeValid) return;
@@ -260,6 +271,24 @@ export default function AvailabilityCalendar({
 
     return () => controller.abort();
   }, [propertyId, rangeStart, rangeEnd, availabilityRetryKey]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const start = formatISODate(new Date());
+    const params = new URLSearchParams({ propertyId: String(propertyId), start, end: formatISODate(addDays(new Date(), 364)), next: "1" });
+    fetch(`/api/lodgify/availability?${params.toString()}`, { signal: controller.signal })
+      .then((response) => response.ok ? response.json() : null)
+      .then((data) => { if (data?.success) setNextFreeStay(data.nextFreeStay); })
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, [propertyId]);
+
+  // Open on the month that can be booked, unless the guest has dates already or is paging through the months.
+  useEffect(() => {
+    if (!nextFreeStay || checkIn || hasBrowsedMonths.current || nextFreeStay <= firstMonthEnd) return;
+    hasBrowsedMonths.current = true;
+    setVisibleMonth(startOfMonth(parseISODate(nextFreeStay)));
+  }, [checkIn, firstMonthEnd, nextFreeStay]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -453,6 +482,7 @@ export default function AvailabilityCalendar({
   };
 
   const handleDateClick = (date: string) => {
+    hasBrowsedMonths.current = true;
     const day = availabilityMap[date];
     if (availabilityError) {
       setError("Availability is not loaded yet. Please retry before selecting dates.");
@@ -526,6 +556,13 @@ export default function AvailabilityCalendar({
     setBookingError("");
     setGuests(clampGuestCount(value, guestLimit));
   };
+
+  const goToMonth = (month: Date) => {
+    hasBrowsedMonths.current = true;
+    setVisibleMonth(month);
+  };
+  const showsNextFreeStay = Boolean(nextFreeStay) && !checkIn && nextFreeStay !== formatISODate(new Date());
+  const isNextFreeStayInView = Boolean(nextFreeStay) && nextFreeStay! >= rangeStart && nextFreeStay! <= firstMonthEnd;
 
   const canGoPrevMonth = !isMonthBeforeToday(addMonths(visibleMonth, -1), today);
 
@@ -809,17 +846,30 @@ export default function AvailabilityCalendar({
     <section ref={sectionRef} className="villa-calendar-section" id="availability">
       <div className="villa-calendar-section__header">
         <div>
-          <p className="villa-detail-section-label">Availability</p>
-          <h2>Choose your island dates.</h2>
-          <span>
+          <h2>Select your dates</h2>
+          {(nextFreeStay !== null || checkIn) && <span>
             {checkIn && checkOut
               ? `${checkIn} - ${checkOut}`
               : checkIn
                 ? "Select check-out date"
                 : "Select check-in date"}
-          </span>
+          </span>}
           {showsLastStay && <p className="villa-calendar__note" role="status">{STAY_NOTES[staySource].shown}</p>}
           {prefill === "unavailable" && !checkIn && <p className="villa-calendar__note" role="status">{STAY_NOTES[staySource].taken}</p>}
+          {showsNextFreeStay && (
+            <p className="villa-calendar__note" role="status">
+              The next free dates for 2 nights or more start on {formatLongDate(nextFreeStay!)}.
+              {!isNextFreeStayInView && (
+                <>{" "}<button type="button" className="villa-calendar__note-action" onClick={() => goToMonth(startOfMonth(parseISODate(nextFreeStay!)))}>Show these dates</button></>
+              )}
+            </p>
+          )}
+          {nextFreeStay === null && !checkIn && (
+            <p className="villa-calendar__note" role="status">
+              This villa has no free stay of 2 nights or more in the next 12 months.
+              {whatsAppFallbackUrl && <>{" "}<a href={whatsAppFallbackUrl} target="_blank" rel="noopener noreferrer" className="villa-calendar__note-action">Ask us on WhatsApp</a></>}
+            </p>
+          )}
         </div>
         <div className="villa-calendar-section__actions">
           {(checkIn || checkOut) && (
@@ -877,7 +927,7 @@ export default function AvailabilityCalendar({
             type="button"
             className="villa-calendar__month-nav"
             disabled={isLoading || !canGoPrevMonth}
-            onClick={() => setVisibleMonth(addMonths(visibleMonth, -1))}
+            onClick={() => goToMonth(addMonths(visibleMonth, -1))}
             aria-label="Previous month"
           >
             &#8592;
@@ -887,7 +937,7 @@ export default function AvailabilityCalendar({
             type="button"
             className="villa-calendar__month-nav"
             disabled={isLoading}
-            onClick={() => setVisibleMonth(addMonths(visibleMonth, 1))}
+            onClick={() => goToMonth(addMonths(visibleMonth, 1))}
             aria-label="Next month"
           >
             &#8594;
@@ -897,7 +947,7 @@ export default function AvailabilityCalendar({
           type="button"
           className="villa-calendar__nav villa-calendar__nav--prev"
           disabled={isLoading || !canGoPrevMonth}
-          onClick={() => setVisibleMonth(addMonths(visibleMonth, -1))}
+          onClick={() => goToMonth(addMonths(visibleMonth, -1))}
           aria-label="Previous month"
         >
           &#8592;
@@ -916,7 +966,7 @@ export default function AvailabilityCalendar({
           type="button"
           className="villa-calendar__nav villa-calendar__nav--next"
           disabled={isLoading}
-          onClick={() => setVisibleMonth(addMonths(visibleMonth, 1))}
+          onClick={() => goToMonth(addMonths(visibleMonth, 1))}
           aria-label="Next month"
         >
           &#8594;
@@ -979,7 +1029,7 @@ export default function AvailabilityCalendar({
           </button>
         </div>
       )}
-      <p className="villa-calendar__note">See the current rate and any applicable fees before you confirm your stay.</p>
+      <p className="villa-calendar__note villa-calendar__note--rate">See the current rate and any applicable fees before you confirm your stay.</p>
 
       {!isAuthLoading && !isAuthenticated && !membershipDismissed && isRangeValid && guests > 0 && (
         <div className="villa-membership-note">

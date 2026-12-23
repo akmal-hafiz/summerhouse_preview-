@@ -1183,17 +1183,6 @@ img {
   display: block;
 }
 
-.villa-collection-eyebrow,
-.villa-detail-eyebrow,
-.villa-detail-section-label {
-  margin: 0 0 1rem;
-  color: var(--villa-green);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0;
-  text-transform: uppercase;
-}
-
 .villa-collection-hero-copy h1,
 .villa-detail-hero-copy h1 {
   max-width: 880px;
@@ -2114,6 +2103,7 @@ img {
   color: color-mix(in srgb, var(--color-text) 28%, transparent);
 }
 
+.villa-calendar__day.is-past,
 .villa-calendar__day.is-booked,
 .villa-calendar__day.is-blocked {
   text-decoration: line-through;
@@ -2288,6 +2278,26 @@ img {
   line-height: 1.7;
 }
 
+.villa-calendar__note-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-block: -10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.villa-calendar__note-action:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 4px;
+}
+
 .villa-membership-note {
   display: flex;
   align-items: flex-start;
@@ -2354,8 +2364,7 @@ img {
 }
 
 .villa-promotion {
-  width: min(100%, 38rem);
-  margin-top: 1.75rem;
+  margin: 1.75rem 0 2.5rem;
   border-top: 1px solid var(--color-border-strong);
   padding-top: 1rem;
 }
@@ -3101,13 +3110,6 @@ img {
 .villa-detail-section-heading {
   display: block;
   margin-bottom: 1.25rem;
-}
-
-.villa-detail-amenities-preview {
-  margin: -0.3rem 0 1.2rem;
-  color: var(--color-text-muted);
-  font-size: 1rem;
-  line-height: 1.5;
 }
 
 .villa-detail-amenities {
@@ -5375,17 +5377,6 @@ img {
   margin-bottom: 0.9rem !important;
 }
 
-.villa-detail-page--preview .villa-detail-section-label {
-  margin: 0 0 0.4rem !important;
-  color: var(--color-text-muted) !important;
-  font-family: var(--font-dm-sans), var(--font-sans), sans-serif !important;
-  font-size: 0.75rem !important;
-  font-weight: 600 !important;
-  letter-spacing: 0.14em !important;
-  line-height: 1.25 !important;
-  text-transform: uppercase !important;
-}
-
 .villa-detail-page--preview .villa-detail-section-heading h2,
 .villa-detail-page--preview .villa-calendar-section__header h2 {
   color: var(--villa-preview-ink) !important;
@@ -5451,8 +5442,51 @@ img {
   }
 }
 
+.villa-detail-description-wrap.is-collapsible:not(.is-expanded) .villa-detail-description {
+  position: relative;
+  max-height: 15.5rem;
+  overflow: hidden;
+}
+
+.villa-detail-description-wrap.is-collapsible:not(.is-expanded) .villa-detail-description::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4.5rem;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgb(250 250 249 / 0), var(--color-surface));
+}
+
 .villa-detail-description-toggle {
-  display: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-top: 0.65rem;
+  padding: 0 1.15rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--sh-radius-control);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color var(--dur-fast) var(--ease-out-strong),
+    border-color var(--dur-fast) var(--ease-out-strong),
+    transform var(--dur-press) var(--ease-out-strong);
+}
+
+.villa-detail-description-toggle:active {
+  transform: scale(0.97);
+}
+
+.villa-detail-description-toggle:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
 }
 
 .villa-detail-page--preview .villa-detail-description {
@@ -5655,6 +5689,17 @@ img {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+/* Four villas fill the two-column grid; three fill this one. The booking card already carries the rate note. */
+@media (min-width: 1024px) {
+  .villa-calendar__note--rate {
+    display: none;
+  }
+
+  .villa-detail-page--preview .villa-detail-related > :nth-child(4) {
+    display: none;
+  }
+}
+
 .villa-detail-page--preview .villa-detail-frame > .villa-detail-section {
   margin: 0;
 }
@@ -5787,7 +5832,9 @@ img {
     aspect-ratio: 1.45 / 1 !important;
   }
 
+  /* Room for the booking bar, in the footer's own colour. */
   .villa-detail-route-shell:has(.villa-booking-bar) {
+    background: var(--color-footer-bg);
     padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
   }
 
@@ -5883,53 +5930,6 @@ img {
 
   .villa-detail-page--preview .villa-detail-frame > .villa-detail-section {
     margin-inline: 1rem;
-  }
-
-  .villa-detail-description-wrap.is-collapsible:not(.is-expanded) .villa-detail-description {
-    position: relative;
-    max-height: 15.5rem;
-    overflow: hidden;
-  }
-
-  .villa-detail-description-wrap.is-collapsible:not(.is-expanded) .villa-detail-description::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 4.5rem;
-    pointer-events: none;
-    background: linear-gradient(to bottom, rgb(250 250 249 / 0), var(--color-surface));
-  }
-
-  .villa-detail-description-toggle {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    margin-top: 0.65rem;
-    padding: 0 1.15rem;
-    border: 1px solid var(--color-border-strong);
-    border-radius: var(--sh-radius-control);
-    background: var(--color-surface-raised);
-    color: var(--color-text);
-    font: inherit;
-    font-size: 0.875rem;
-    font-weight: 600;
-    cursor: pointer;
-    touch-action: manipulation;
-    transition: background-color var(--dur-fast) var(--ease-out-strong),
-      border-color var(--dur-fast) var(--ease-out-strong),
-      transform var(--dur-press) var(--ease-out-strong);
-  }
-
-  .villa-detail-description-toggle:active {
-    transform: scale(0.97);
-  }
-
-  .villa-detail-description-toggle:focus-visible {
-    outline: 2px solid var(--color-brand);
-    outline-offset: 2px;
   }
 
   .villa-detail-page--preview .villa-detail-amenities {
@@ -10206,6 +10206,20 @@ a.desktop-bawa-large-img-wrapper {
   }
 }
 
+@keyframes villa-heart-pop {
+  0% {
+    transform: scale(0.84);
+  }
+  55% {
+    transform: scale(1.16);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Save heart: hollow/empty outline when unsaved so the affordance invites a tap,
+   and fills warm red (--color-state-error) once saved. */
 .villa-catalog-card__save {
   position: absolute;
   top: 0.78rem;
@@ -10215,15 +10229,29 @@ a.desktop-bawa-large-img-wrapper {
   width: 2.35rem;
   height: 2.35rem;
   place-items: center;
+  padding: 0;
   border: 1px solid rgba(255, 255, 255, 0.72);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.78);
+  background: rgba(255, 255, 255, 0.82);
   color: #1f1f1d;
   cursor: pointer;
   box-shadow: 0 0.7rem 1.6rem rgba(0, 0, 0, 0.14);
   backdrop-filter: blur(16px) saturate(150%);
   -webkit-backdrop-filter: blur(16px) saturate(150%);
-  transition: transform 180ms var(--ease-editorial), background 180ms var(--ease-editorial), color 180ms var(--ease-editorial), box-shadow 180ms var(--ease-editorial);
+  transition: transform 180ms var(--ease-editorial), background 180ms var(--ease-editorial), border-color 180ms var(--ease-editorial), color 180ms var(--ease-editorial), box-shadow 180ms var(--ease-editorial);
+}
+
+.villa-catalog-card__save::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+
+.villa-catalog-card__save svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  transition: transform 180ms var(--ease-editorial), fill 180ms ease, stroke 180ms ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -10244,12 +10272,18 @@ a.desktop-bawa-large-img-wrapper {
 }
 
 .villa-catalog-card__save.is-saved {
-  background: var(--color-button-primary-bg);
-  color: #fff;
+  border-color: var(--color-state-error-border);
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--color-state-error);
 }
 
 .villa-catalog-card__save.is-saved svg {
   fill: currentColor;
+  stroke: currentColor;
+}
+
+.villa-catalog-card__save.is-saved[data-just-saved="true"] svg {
+  animation: villa-heart-pop 280ms var(--ease-editorial);
 }
 
 /* Guest save prompt: a decision, so a small non-modal panel by the heart (docs/design/notifications.md).
@@ -10273,11 +10307,18 @@ a.desktop-bawa-large-img-wrapper {
   width: 32px;
   height: 32px;
   place-items: center;
+  padding: 0;
   border: 0;
   border-radius: 999px;
   background: transparent;
   color: rgba(46, 46, 44, 0.68);
   cursor: pointer;
+}
+
+.wishlist-auth-prompt__close::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
 }
 
 .wishlist-auth-prompt__close svg {
@@ -10363,13 +10404,18 @@ a.desktop-bawa-large-img-wrapper {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :where(html:not([data-motion="full"])) .villa-catalog-card__save {
+  :where(html:not([data-motion="full"])) .villa-catalog-card__save,
+  :where(html:not([data-motion="full"])) .villa-catalog-card__save svg,
+  :where(html:not([data-motion="full"])) .villa-catalog-card__save.is-saved[data-just-saved="true"] svg {
+    animation: none;
     transition: none;
   }
 }
 
 .villa-catalog-card__body {
-  display: grid;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   gap: clamp(0.48rem, 0.85vw, 0.72rem);
   padding: clamp(0.8rem, 1.3vw, 1.15rem);
 }
@@ -10436,7 +10482,8 @@ a.desktop-bawa-large-img-wrapper {
   align-items: center;
   justify-content: space-between;
   gap: 0.8rem;
-  margin-top: 0.1rem;
+  /* Neighbours in a row keep their prices level, whatever the length of the name. */
+  margin-top: auto;
 }
 
 .villa-catalog-card__price {
@@ -10493,8 +10540,10 @@ a.desktop-bawa-large-img-wrapper {
 .villa-collection-empty,
 .villa-saved-empty {
   display: grid;
-  place-items: center;
-  min-height: 22rem;
+  place-content: center;
+  justify-items: center;
+  gap: 24px;
+  min-height: 18rem;
   border: 1px solid rgba(31, 31, 29, 0.08);
   border-radius: 1.5rem;
   background: rgba(255, 255, 255, 0.72);
@@ -10506,31 +10555,67 @@ a.desktop-bawa-large-img-wrapper {
 .villa-saved-empty p {
   max-width: 38rem;
   margin: 0;
-  color: rgba(31, 31, 29, 0.62);
-  font-size: clamp(1rem, 1.4vw, 1.18rem);
-  line-height: 1.7;
+  color: var(--color-text-muted);
+  font-size: clamp(0.95rem, 1.3vw, 1.08rem);
+  line-height: 1.65;
 }
 
+.villa-collection-empty__actions,
+.villa-saved-empty__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.villa-collection-empty a,
 .villa-saved-empty :is(a, button) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 2.85rem;
-  margin-top: 1.3rem;
-  border: 0;
+  min-height: 46px;
+  border: 1px solid var(--color-button-primary-bg);
   border-radius: 999px;
   background: var(--color-button-primary-bg);
-  color: #fff;
-  padding: 0 1.25rem;
-  font-size: 0.82rem;
-  font-weight: 820;
+  color: var(--color-button-primary-text);
+  padding: 0 22px;
+  font-size: 0.875rem;
+  font-weight: 500;
   text-decoration: none;
   cursor: pointer;
+  transition: background-color 160ms var(--ease-editorial), color 160ms var(--ease-editorial);
+}
+
+.villa-collection-empty a.villa-collection-empty__secondary {
+  border-color: var(--color-button-secondary-border);
+  background: transparent;
+  color: var(--color-button-secondary-text);
+}
+
+/* Two choices side by side: the second one is the quieter outline pill. */
+.villa-saved-empty__actions > :is(a, button) + :is(a, button) {
+  border: 1px solid var(--color-button-secondary-border);
+  background: var(--color-button-secondary-bg);
+  color: var(--color-button-secondary-text);
 }
 
 /* No search band here, so the cards keep the same breathing room below the opener's rule as on /villas. */
 .villa-saved-list {
   padding-top: clamp(2rem, 3.5vw, 3rem) !important;
+}
+
+/* The page opens with the editorial intro, so the cards line up with its rule (the intro's side padding), as on Gallery. */
+.villa-saved-list .villa-collection-shell {
+  width: auto !important;
+  max-width: none !important;
+  margin-inline: 0 !important;
+  padding-inline: clamp(24px, 2vw, 36px) !important;
+}
+
+@media (max-width: 700px) {
+  .villa-saved-list .villa-collection-shell {
+    padding-inline: 20px !important;
+  }
 }
 
 /* Each saved card sits in a wrapper that animates its removal; the card still fills its grid row. */
@@ -10595,6 +10680,7 @@ a.desktop-bawa-large-img-wrapper {
   .villa-collection-hero-copy h1 {
     max-width: 13ch !important;
     font-size: clamp(2.15rem, 11vw, 3.2rem) !important;
+    text-wrap: balance;
   }
 
   .villa-collection-hero-copy p:not(.villa-collection-eyebrow) {
@@ -10639,7 +10725,6 @@ a.desktop-bawa-large-img-wrapper {
 
   .villa-catalog-card__title-link :is(h2, h3) {
     display: -webkit-box;
-    min-height: 2.05em;
     overflow: hidden;
     font-size: 0.86rem;
     line-height: 1.05;
@@ -11224,31 +11309,68 @@ a.desktop-bawa-large-img-wrapper {
   }
 
   .villa-catalog-card__title-link :is(h2, h3) {
-    font-size: 0.8rem !important;
+    font-size: 0.9375rem !important;
     line-height: 1.12 !important;
+    -webkit-line-clamp: 3;
+  }
+
+  /* The facts read as one group; the price stands apart from them. */
+  .villa-catalog-card__location,
+  .villa-catalog-card__facts span {
+    gap: 0.35rem !important;
+  }
+
+  .villa-catalog-card__price {
+    padding-top: 0.4rem;
   }
 
   .villa-catalog-card__location,
   .villa-catalog-card__facts {
-    font-size: 0.58rem !important;
+    font-size: 0.8125rem !important;
+  }
+
+  .villa-catalog-card__facts svg,
+  .villa-catalog-card__location svg {
+    width: 0.85rem;
+    height: 0.85rem;
   }
 
   .villa-catalog-card__save {
-    width: 2rem !important;
-    height: 2rem !important;
+    width: 2.75rem !important;
+    height: 2.75rem !important;
   }
 
   .villa-catalog-card__footer {
-    gap: 0.46rem !important;
+    gap: 0.75rem !important;
   }
 
   .villa-catalog-card__book {
-    min-height: 1.95rem !important;
-    font-size: 0.6rem !important;
+    min-height: 2.75rem !important;
+    font-size: 0.8125rem !important;
+  }
+
+  .villa-catalog-card__price {
+    font-size: 0.75rem;
   }
 
   .villa-catalog-card__price strong {
-    font-size: 0.8rem !important;
+    font-size: 0.9375rem !important;
+  }
+}
+
+/* Two-up cards are about 140px wide here: one step down keeps the price and area on one line. */
+@media (max-width: 359px) {
+  .villa-catalog-card__location,
+  .villa-catalog-card__facts {
+    font-size: 0.75rem !important;
+  }
+
+  .villa-catalog-card__location {
+    gap: 0.2rem;
+  }
+
+  .villa-catalog-card__price strong {
+    font-size: 0.8125rem !important;
   }
 }
 
@@ -11324,8 +11446,7 @@ a.desktop-bawa-large-img-wrapper {
   gap: 0.8rem;
 }
 
-.villa-calendar__error--retry button,
-.villa-collection-empty a {
+.villa-calendar__error--retry button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -11340,10 +11461,6 @@ a.desktop-bawa-large-img-wrapper {
   font-weight: 820;
   text-decoration: none;
   cursor: pointer;
-}
-
-.villa-collection-empty {
-  gap: 1.1rem;
 }
 
 .villa-collection-empty--error {
@@ -12060,7 +12177,8 @@ a.desktop-bawa-large-img-wrapper {
 
 /* Compact Villas introduction: keep the booking search in the first viewport. */
 .villa-collection-hero {
-  padding: clamp(6.6rem, 8.2vw, 8.5rem) 0 clamp(1.35rem, 2.4vw, 2.2rem) !important;
+  padding: clamp(6.6rem, 8.2vw, 8.5rem) 0 1.25rem !important;
+  border-bottom: 0;
 }
 
 .villa-collection-hero .villa-collection-shell {
@@ -12085,17 +12203,10 @@ a.desktop-bawa-large-img-wrapper {
   line-height: 1.55 !important;
 }
 
-.villa-collection-saved-link {
-  color: var(--color-button-primary-bg);
-  font-size: 0.84rem;
-  font-weight: 750;
-  text-underline-offset: 0.3rem;
-}
-
 @media (max-width: 760px) {
   .villa-collection-hero {
     padding-top: 5.75rem !important;
-    padding-bottom: 1.15rem !important;
+    padding-bottom: 0.75rem !important;
   }
 
   .villa-collection-hero .villa-collection-shell {
@@ -12106,11 +12217,6 @@ a.desktop-bawa-large-img-wrapper {
   .villa-collection-hero-copy h1 {
     max-width: 12ch !important;
     font-size: clamp(2rem, 9.5vw, 2.7rem) !important;
-  }
-
-  .villa-collection-saved-link {
-    width: fit-content;
-    font-size: 0.76rem;
   }
 }
 
@@ -12538,30 +12644,26 @@ a.desktop-bawa-large-img-wrapper {
   inset: 0;
   z-index: 10000;
   display: grid;
+  place-items: center;
   font-family: var(--font-dm-sans), sans-serif;
 }
 
 .villa-modal__backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(10, 10, 8, 0.7);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  z-index: -1;
+  background: rgb(31 31 29 / 0.52);
 }
 
-.villa-modal__scroll {
-  position: relative;
+.villa-modal__body {
+  min-height: 0;
   overflow-y: auto;
-  overflow-x: hidden;
   overscroll-behavior: contain;
-  padding: clamp(1rem, 4vw, 3rem) 0;
 }
 
 .villa-modal__panel {
   position: relative;
   width: min(92vw, 1200px);
-  margin: 0 auto;
+  max-height: calc(100dvh - 4rem);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: 1.5rem;
@@ -12572,45 +12674,46 @@ a.desktop-bawa-large-img-wrapper {
 }
 
 .villa-modal__header {
-  position: sticky;
-  top: 0;
-  z-index: 10;
+  position: relative;
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 1.25rem 1.75rem;
-  background: var(--color-surface);
+  padding: 1rem 1.75rem;
   border-bottom: 1px solid var(--color-border);
 }
 
 .villa-modal__header h2 {
   margin: 0;
   font-family: var(--font-dm-sans), sans-serif;
-  font-size: clamp(1.2rem, 3vw, 1.8rem);
-  font-weight: 750;
+  font-size: clamp(1.25rem, 2.4vw, 1.5rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
   color: var(--color-text);
 }
 
 .villa-modal__header button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0 1.4rem;
-  border-radius: var(--sh-radius-control);
-  background: var(--color-button-primary-bg);
-  border: 1px solid var(--color-button-primary-bg);
-  color: var(--color-button-primary-text);
-  font-family: var(--font-dm-sans), sans-serif;
-  font-weight: 700;
-  font-size: 0.85rem;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -0.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text-muted);
   cursor: pointer;
   touch-action: manipulation;
-  transition: background-color var(--dur-fast) var(--ease-out-strong),
-    border-color var(--dur-fast) var(--ease-out-strong),
-    transform var(--dur-press) var(--ease-out-strong);
-  letter-spacing: 0.03em;
+  transition: background-color var(--dur-fast) var(--ease-out-strong), transform var(--dur-press) var(--ease-out-strong);
+}
+
+.villa-modal__header button svg {
+  width: 20px;
+  height: 20px;
 }
 
 .villa-modal__header button:focus-visible {
@@ -12624,8 +12727,8 @@ a.desktop-bawa-large-img-wrapper {
 
 @media (hover: hover) and (pointer: fine) {
   .villa-modal__header button:hover {
-    background: var(--color-button-primary-bg-hover);
-    border-color: var(--color-button-primary-bg-hover);
+    background: rgb(46 46 44 / 0.06);
+    color: var(--color-text);
   }
 }
 
@@ -12698,7 +12801,7 @@ a.desktop-bawa-large-img-wrapper {
   justify-content: center;
   color: #fff;
   font-family: var(--font-dm-sans), sans-serif;
-  touch-action: pan-y;
+  touch-action: pinch-zoom;
 }
 
 .villa-lightbox__backdrop {
@@ -12897,6 +13000,25 @@ a.desktop-bawa-large-img-wrapper {
   background: var(--color-surface);
 }
 
+@media not all and (min-width: 768px) and (min-height: 600px) {
+  .villa-modal { place-items: end center; }
+
+  .villa-modal__panel,
+  .villa-modal__panel--amenities {
+    width: 100%;
+    max-width: 640px;
+    max-height: calc(100dvh - 3rem);
+    border-width: 1px 0 0;
+    border-radius: 24px 24px 0 0;
+  }
+
+  .villa-modal__header { padding: 1.25rem 1.25rem 0.75rem; }
+
+  .villa-modal__header .sheet-handle { position: absolute; inset: 0 0 auto; }
+
+  .villa-modal__body { padding-bottom: env(safe-area-inset-bottom, 0px); }
+}
+
 .villa-amenities-modal__groups {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -12957,22 +13079,10 @@ a.desktop-bawa-large-img-wrapper {
 }
 
 @media (max-width: 767px) {
-  .villa-modal__panel {
-    width: 92vw;
-    border-radius: 1.5rem;
-    background: var(--color-surface);
-  }
-  .villa-modal__panel--amenities {
-    max-width: 92vw;
-    background: var(--color-surface);
-  }
-  .villa-modal__scroll {
-    padding: calc(1rem + env(safe-area-inset-top, 0px)) env(safe-area-inset-right, 0px) calc(1.5rem + env(safe-area-inset-bottom, 0px)) env(safe-area-inset-left, 0px);
-  }
   .villa-amenities-modal__groups {
     grid-template-columns: 1fr;
-    gap: 1.85rem;
-    padding: 1.75rem;
+    gap: 1.5rem;
+    padding: 1.25rem 1.25rem 1.5rem;
   }
   .villa-photo-modal__grid {
     grid-template-columns: repeat(2, 1fr);
@@ -13197,11 +13307,20 @@ a.desktop-bawa-large-img-wrapper {
   display: flex;
   flex-direction: column;
   width: 100%;
-  height: 100vh;
-  height: 100dvh;
+  /* A strip of the page stays visible above it, so it reads as a sheet that can be pulled down. */
+  height: calc(100vh - 12px - env(safe-area-inset-top, 0px));
+  height: calc(100dvh - 12px - env(safe-area-inset-top, 0px));
   background: var(--color-surface-warm);
+  border-radius: 24px 24px 0 0;
   overflow: hidden;
-  padding-top: env(safe-area-inset-top);
+}
+
+/* The whole top strip is the grip; the close button sits above it. */
+.mobile-booking-search__grip {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: 56px;
 }
 
 .mobile-booking-search__sheet:focus {
@@ -13212,13 +13331,13 @@ a.desktop-bawa-large-img-wrapper {
    ModalLayer publishes. Tablet and desktop modals keep their own heights. */
 @media (max-width: 767px) {
   dialog[data-keyboard="open"] .mobile-booking-search__sheet {
-    height: var(--vv-height, 100dvh);
+    height: calc(var(--vv-height, 100dvh) - 12px);
   }
 }
 
 .mobile-booking-search__close {
   position: absolute;
-  top: calc(10px + env(safe-area-inset-top));
+  top: 8px;
   left: max(12px, env(safe-area-inset-left, 0px));
   z-index: 2;
   display: inline-flex;
@@ -13249,7 +13368,7 @@ a.desktop-bawa-large-img-wrapper {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: calc(56px + env(safe-area-inset-top)) max(12px, env(safe-area-inset-right, 0px)) 12px max(12px, env(safe-area-inset-left, 0px));
+  padding: 60px max(12px, env(safe-area-inset-right, 0px)) 12px max(12px, env(safe-area-inset-left, 0px));
   overflow: hidden;
 }
 
@@ -13955,7 +14074,7 @@ a.desktop-bawa-large-img-wrapper {
 
   .mobile-booking-search__stack {
     gap: 12px;
-    padding: calc(60px + env(safe-area-inset-top)) 24px 20px;
+    padding: 60px 24px 20px;
   }
 
   .mobile-booking-search__card {
@@ -14523,7 +14642,10 @@ body .global-mini-header--refined.is-scrolled .global-mini-link {
     opacity: 1 !important;
   }
 
-:where(html[data-motion="reduced"]) .villa-catalog-card__save {
+:where(html[data-motion="reduced"]) .villa-catalog-card__save,
+:where(html[data-motion="reduced"]) .villa-catalog-card__save svg,
+:where(html[data-motion="reduced"]) .villa-catalog-card__save.is-saved[data-just-saved="true"] svg {
+    animation: none;
     transition: none;
   }
 
@@ -14802,6 +14924,8 @@ body .global-mini-header--refined[data-over-hero="true"] .global-mini-link {
 
 .wishlist-sheet__head { position: relative; }
 
+.wishlist-sheet.is-sheet .wishlist-sheet__title { padding-top: 14px; }
+
 .wishlist-sheet__title {
   margin: 0;
   padding: 26px 64px 18px;
@@ -14812,16 +14936,6 @@ body .global-mini-header--refined[data-over-hero="true"] .global-mini-link {
   line-height: 1.3;
   text-wrap: balance;
 }
-
-.wishlist-sheet-drag {
-  display: flex;
-  justify-content: center;
-  width: 100%;
-}
-
-/* The header is the swipe handle on phones, so the browser must not take the vertical pan for scrolling. */
-.wishlist-sheet.is-sheet .wishlist-sheet__head,
-.wishlist-sheet.is-sheet .wishlist-sheet__title { touch-action: none; }
 
 .wishlist-sheet__head .wishlist-sheet__title { padding-bottom: 4px; }
 

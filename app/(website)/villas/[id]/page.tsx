@@ -11,7 +11,7 @@ import NearbyVillasGrid from "@/components/villas/NearbyVillasGrid";
 import VillaReviews from "@/components/villas/VillaReviews";
 import VillaSaveButton from "@/components/villas/VillaSaveButton";
 import VillaDescriptionBody from "@/components/villas/VillaDescriptionBody";
-import { getVillaDetail, getVillaSummaries } from "@/lib/lodgify";
+import { getVillaDetail, getVillaSummaries, hydrateVillaRoomFacts } from "@/lib/lodgify";
 import { getCmsVillaReviews } from "@/lib/cms";
 import {
   buildGoogleMapsExternalUrl,
@@ -68,11 +68,14 @@ export default async function VillaDetailPage({ params, searchParams }: VillaDet
     );
   }
 
-  const related = selectNearbyVillas(summaries, villa.id, villa.city || villa.address || "", 3);
+  const related = await hydrateVillaRoomFacts(
+    selectNearbyVillas(summaries, villa.id, villa.city || villa.address || "", 4),
+  );
   const amenitiesPreview = Array.isArray(villa.amenitiesPreview) ? villa.amenitiesPreview.filter(Boolean).slice(0, 6) : [];
   const photos = Array.isArray(villa.imageGallery) && villa.imageGallery.length > 0
     ? villa.imageGallery
     : [{ url: villa.imageUrl, caption: villa.name }];
+  const bedroomLabel = formatBedroomLabel(villa.bedrooms, villa.beds);
   const mapQuery = villa.latitude && villa.longitude
     ? `${villa.latitude},${villa.longitude}`
     : `${villa.address || villa.city}, Indonesia`;
@@ -99,12 +102,10 @@ export default async function VillaDetailPage({ params, searchParams }: VillaDet
               />
             </div>
             <h1>{villa.name}</h1>
-            <p className="villa-detail-location-line">{villa.address || `${villa.city}, ${villa.country}`}</p>
+            <p className="villa-detail-location-line">{villa.city ? `${villa.city}, Bali` : "Bali"}</p>
             <div className="villa-detail-facts" aria-label="Villa quick facts">
-              <span>{villa.city || "Bali"}</span>
-              <span>Private villa</span>
               <span>Max {villa.guests} guests</span>
-              <span>{formatBedroomLabel(villa.bedrooms)}</span>
+              {bedroomLabel && <span>{bedroomLabel}</span>}
             </div>
           </div>
 
@@ -118,7 +119,6 @@ export default async function VillaDetailPage({ params, searchParams }: VillaDet
               <article className="villa-detail-content">
                 <section className="villa-detail-section villa-detail-intro">
                   <div className="villa-detail-section-heading">
-                    <p className="villa-detail-section-label">Description</p>
                     <h2>Entire villa in {villa.city || "Bali"}</h2>
                   </div>
                   <VillaDescriptionBody html={formatVillaDescriptionHtml(villa.descriptionHtml)} />
@@ -126,18 +126,16 @@ export default async function VillaDetailPage({ params, searchParams }: VillaDet
 
                 <section className="villa-detail-section">
                   <div className="villa-detail-section-heading">
-                    <p className="villa-detail-section-label">What this place offers</p>
-                    <h2>Considered comforts for your stay.</h2>
+                    <h2>What this place offers</h2>
                   </div>
                   <VillaAmenities groups={villa.amenityGroups || []} preview={amenitiesPreview} />
                 </section>
 
                 <section className="villa-detail-section">
                   <div className="villa-detail-section-heading">
-                    <p className="villa-detail-section-label">Location</p>
                     <h2>Where you'll be</h2>
                     <div className="villa-detail-location-row">
-                      <span>{villa.address || `${villa.city}, ${villa.country}`}</span>
+                      <span>{villa.address || `${villa.city}, ${villa.country}`}{villa.isLocationApproximate ? " (approximate location)" : ""}</span>
                       <a
                         href={buildGoogleMapsExternalUrl(mapQuery)}
                         target="_blank"
@@ -153,7 +151,7 @@ export default async function VillaDetailPage({ params, searchParams }: VillaDet
                       title={`${villa.name} map`}
                       loading="lazy"
                       referrerPolicy="no-referrer-when-downgrade"
-                      src={`https://www.google.com/maps?q=${encodeURIComponent(mapQuery)}&output=embed`}
+                      src={`https://www.google.com/maps?q=${encodeURIComponent(mapQuery)}${villa.isLocationApproximate ? "&z=14" : ""}&output=embed`}
                     />
                   </div>
                 </section>
@@ -162,7 +160,6 @@ export default async function VillaDetailPage({ params, searchParams }: VillaDet
                   <section className="villa-calendar-section" id="availability" aria-label="Availability preview notice">
                     <div className="villa-calendar-section__header">
                       <div>
-                        <p className="villa-detail-section-label">Availability</p>
                         <h2>Live dates and rates are not available in this visual preview.</h2>
                         <p>Contact our team for current availability and a confirmed quote.</p>
                       </div>
@@ -196,8 +193,7 @@ export default async function VillaDetailPage({ params, searchParams }: VillaDet
             {related.length > 0 && (
               <section className="villa-detail-section">
                 <div className="villa-detail-section-heading">
-                  <p className="villa-detail-section-label">More stays</p>
-                  <h2>Other Summerhouses nearby.</h2>
+                  <h2>More stays</h2>
                 </div>
                 <NearbyVillasGrid villas={related} promo={promo} />
               </section>

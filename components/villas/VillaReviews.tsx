@@ -37,7 +37,6 @@ export default function VillaReviews({ lodgifyId, villaName, summary, reviews }:
     <section className="villa-detail-section" id="reviews" aria-labelledby="villa-reviews-heading">
       <div className={styles.sectionHeaderRow}>
         <div className="villa-detail-section-heading">
-          <p className="villa-detail-section-label">Reviews</p>
           {hasReviews && average !== null ? (
             <h2 id="villa-reviews-heading" className={styles.headline}>
               <span className={styles.headlineScore}>
@@ -49,7 +48,7 @@ export default function VillaReviews({ lodgifyId, villaName, summary, reviews }:
               </span>
             </h2>
           ) : (
-            <h2 id="villa-reviews-heading">What guests remember.</h2>
+            <h2 id="villa-reviews-heading">Guest reviews</h2>
           )}
         </div>
 

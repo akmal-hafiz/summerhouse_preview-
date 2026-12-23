@@ -3,6 +3,7 @@
 import type { FormEvent } from "react";
 import { useEffect, useId, useLayoutEffect, useMemo, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
+import { announceNavigation } from "@/components/common/NavigationProgress";
 import { FiChevronDown, FiSearch } from "react-icons/fi";
 import HierarchicalLocationPicker, { getSelectedLocationLabel } from "./HierarchicalLocationPicker";
 import {
@@ -24,6 +25,7 @@ type VillaSearchFormProps = {
   variant?: "hero" | "listing" | "cinematic";
   initialValues?: {
     location?: string;
+    match?: "exact" | "fuzzy";
     checkIn?: string;
     checkOut?: string;
     adults?: number;
@@ -32,6 +34,8 @@ type VillaSearchFormProps = {
     pets?: number;
     minPrice?: number;
     maxPrice?: number;
+    bedrooms?: number;
+    sort?: "recommended" | "price-asc" | "price-desc";
   };
   locations?: string[];
   /** A validated member code from `?promo=`, kept on the search this form submits. */
@@ -110,8 +114,27 @@ export default function VillaSearchForm({
   const [children, setChildren] = useState(initialValues?.children || 0);
   const [infants, setInfants] = useState(initialValues?.infants || 0);
   const [pets, setPets] = useState(initialValues?.pets || 0);
-  const [minPrice, setMinPrice] = useState(initialValues?.minPrice ? String(initialValues.minPrice) : "");
-  const [maxPrice, setMaxPrice] = useState(initialValues?.maxPrice ? String(initialValues.maxPrice) : "");
+
+  // Keep listing search fields synced when URL changes via Back, Clear filters, or mobile sheet.
+  useEffect(() => {
+    if (variant !== "listing" || !initialValues) return;
+    setLocation(initialValues.location || "");
+    setCheckIn(initialValues.checkIn || "");
+    setCheckOut(initialValues.checkOut || "");
+    setAdults(initialValues.adults || 1);
+    setChildren(initialValues.children || 0);
+    setInfants(initialValues.infants || 0);
+    setPets(initialValues.pets || 0);
+  }, [
+    variant,
+    initialValues?.location,
+    initialValues?.checkIn,
+    initialValues?.checkOut,
+    initialValues?.adults,
+    initialValues?.children,
+    initialValues?.infants,
+    initialValues?.pets,
+  ]);
 
   useEffect(() => {
     if (hasProvidedLocations) {
@@ -178,6 +201,9 @@ export default function VillaSearchForm({
     const hasCompleteDateRange = checkIn && checkOut && parseISODate(checkOut) > parseISODate(checkIn);
 
     if (location) params.set("location", location);
+    if (initialValues?.match === "exact" && location && location === initialValues.location) {
+      params.set("match", "exact");
+    }
     if (hasCompleteDateRange) {
       params.set("checkIn", checkIn);
       params.set("checkOut", checkOut);
@@ -186,14 +212,23 @@ export default function VillaSearchForm({
     if (safeChildren) params.set("children", String(safeChildren));
     if (safeInfants) params.set("infants", String(safeInfants));
     if (safePets) params.set("pets", String(safePets));
-    setPriceParams(params, minPrice, maxPrice);
+    setPriceParams(params, initialValues?.minPrice, initialValues?.maxPrice);
+    if (initialValues?.bedrooms && initialValues.bedrooms > 0) {
+      params.set("bedrooms", String(initialValues.bedrooms));
+    }
+    if (initialValues?.sort && initialValues.sort !== "recommended") {
+      params.set("sort", initialValues.sort);
+    }
 
     // Signed-in members only: for guests this is a no-op that sends and stores nothing.
     const historyEntry = searchEntryFromParams({ location, checkIn, checkOut, guests: safeAdults + safeChildren });
     if (historyEntry) void recordSearch(historyEntry, isAuthenticated && !isAdmin);
 
+    setActivePanel(null);
     // The prop wins (the /villas page validates it); the hero has no prop, so it reads the page's own `?promo=`.
-    router.push(`/villas?${withPromo(params, promo || promoFromSearch(window.location.search)).toString()}`);
+    const href = `/villas?${withPromo(params, promo || promoFromSearch(window.location.search)).toString()}`;
+    announceNavigation(href);
+    router.push(href);
   };
 
   const handleDateClick = (date: string) => {

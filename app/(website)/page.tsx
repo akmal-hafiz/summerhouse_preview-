@@ -21,6 +21,12 @@ import {
   getHomepageStayGroups,
 } from "@/lib/lodgify";
 
+/** Whether the visible recognition section names this award. Without copy of its own it falls back to Honeycombers. */
+function mentionsAward(content: WhyStayContent | null, issuer: string | null) {
+  if (!issuer || content?.is_visible === false || content?.recognition?.is_visible === false) return false;
+  return (content?.supporting_copy?.trim() || "honeycombers").toLowerCase().includes(issuer.toLowerCase());
+}
+
 export default async function Home() {
   const [
     stayGroups,
@@ -47,6 +53,11 @@ export default async function Home() {
     }>("home", "explore_bali"),
   ]);
 
+  // The recognition section right below tells the same award in full, so the spotlight leaves it out.
+  const spotlight = signatureVilla?.award && mentionsAward(whyStayCms, signatureVilla.award.issuer)
+    ? { ...signatureVilla, award: null }
+    : signatureVilla;
+
   return (
     <div className="summerhouses-main-layout">
       <Navbar />
@@ -54,10 +65,10 @@ export default async function Home() {
         <Hero cms={(heroCms || undefined) as HeroProps["cms"]} />
         <StayStylesShowcase groups={stayGroups} content={stayStylesCms || undefined} />
         <div className="desktop-only">
-          <SignatureVillaSpotlight villa={signatureVilla} variant="desktop" />
+          <SignatureVillaSpotlight villa={spotlight} variant="desktop" />
         </div>
         <div className="mobile-only">
-          <SignatureVillaSpotlight villa={signatureVilla} variant="mobile" />
+          <SignatureVillaSpotlight villa={spotlight} variant="mobile" />
         </div>
         <WhyStaySection content={whyStayCms || undefined} />
         <GuestStoriesSection placement="homepage" />

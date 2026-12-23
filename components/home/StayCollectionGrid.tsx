@@ -23,6 +23,7 @@ function toCardVilla(villa: HomepageStayVilla): VillaSearchResult {
     isFeatured: false,
     guests: villa.guests,
     bedrooms: villa.bedrooms,
+    beds: villa.beds,
     bathrooms: villa.bathrooms,
     capacity: villa.guests || 0,
     amenitiesPreview: villa.amenitiesPreview,

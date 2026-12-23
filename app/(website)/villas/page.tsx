@@ -1,16 +1,24 @@
-import React, { Suspense } from "react";
+/// <reference types="react/canary" />
+import React, { Suspense, ViewTransition } from "react";
 import Link from "next/link";
 import Navbar from "@/components/common/Navbar";
 import Footer from "@/components/common/Footer";
 import VillaGridLoading from "@/components/villas/VillaGridLoading";
-import VillaSearchForm from "@/components/booking/VillaSearchForm";
+import VillaCollectionControls from "@/components/villas/VillaCollectionControls";
 import PremiumVillaCard from "@/components/villas/PremiumVillaCard";
 import { getVillaSearchOptions, searchAvailableVillas } from "@/lib/lodgify";
-import { isISODate, isValidDateRange } from "@/lib/date";
-import { clampInteger, safeString } from "@/lib/security/validation";
+import { isValidDateRange } from "@/lib/date";
 import { logServerError } from "@/lib/security/logger";
 import { getCmsPageSections } from "@/lib/cms";
 import { collectionHref, promoCodeFromParam } from "@/lib/promo-param";
+import {
+  buildEmptyStateMessage,
+  buildVillasQuery,
+  countActiveFilters,
+  filterAndSortVillas,
+  parseVillaFilters,
+  type VillaListingFilters,
+} from "@/lib/villas-filters";
 
 export const metadata = {
   title: "Villa Collection",
@@ -22,138 +30,189 @@ type VillasPageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-const firstParam = (value: string | string[] | undefined) => Array.isArray(value) ? value[0] : value;
-const numberParam = (value: string | string[] | undefined, min = 0, max = 40) => {
-  const numeric = Number(firstParam(value));
-  if (!Number.isFinite(numeric)) return undefined;
-  return clampInteger(numeric, min, max, min);
-};
-
-async function VillaList({ filters, promo }: { filters: Awaited<ReturnType<typeof getFilters>>; promo: string }) {
-  let villas: Awaited<ReturnType<typeof searchAvailableVillas>> = [];
+async function VillaCollectionBody({
+  filters,
+  locations,
+  catalogPrices,
+  promo,
+}: {
+  filters: VillaListingFilters;
+  locations: string[];
+  catalogPrices: number[];
+  promo: string;
+}) {
+  let searchMatched: Awaited<ReturnType<typeof searchAvailableVillas>> = [];
 
   try {
-    villas = await searchAvailableVillas(filters);
+    // Fetch villas matching location, dates, and guests first so Filters can display live "Show N villas" counts.
+    searchMatched = await searchAvailableVillas({
+      location: filters.location,
+      match: filters.match,
+      checkIn: filters.checkIn,
+      checkOut: filters.checkOut,
+      adults: filters.adults,
+      children: filters.children,
+    });
   } catch (error) {
     logServerError("[villas:list]", error);
 
     return (
-      <div className="villa-collection-empty villa-collection-empty--error">
-        <p>We could not refresh live villa availability right now. Please try again in a moment.</p>
-        <Link href={collectionHref(promo)}>Reload villa collection</Link>
-      </div>
+      <>
+        <VillaCollectionControls
+          filters={filters}
+          locations={locations}
+          catalogPrices={catalogPrices}
+          searchMatchedItems={[]}
+          totalCount={0}
+          promo={promo}
+        />
+        <section className="villa-collection-list">
+          <div className="villa-collection-shell">
+            <div className="villa-collection-empty villa-collection-empty--error">
+              <p>We could not refresh live villa availability right now. Please try again in a moment.</p>
+              <div className="villa-collection-empty__actions">
+                <Link href={collectionHref(promo)}>Reload villa collection</Link>
+              </div>
+            </div>
+          </div>
+        </section>
+      </>
     );
   }
 
-  if (villas.length === 0) {
-    return (
-      <div className="villa-collection-empty">
-        <p>No villas match those dates yet. Try another stay window or location.</p>
-        <Link href={collectionHref(promo)}>Clear filters</Link>
-      </div>
-    );
-  }
+  const villas = filterAndSortVillas(searchMatched, filters);
+  const searchMatchedItems = searchMatched.map((villa) => ({
+    priceValue: villa.priceValue,
+    bedrooms: villa.bedrooms,
+    name: villa.name,
+  }));
+  const activeFilterCount = countActiveFilters(filters);
+  const hasSearchScope = Boolean(
+    filters.location
+      || isValidDateRange(filters.checkIn, filters.checkOut)
+      || filters.adults > 1
+      || filters.children > 0,
+  );
 
   // Every listed villa is free for the searched dates, so they travel to the villa page with the guests.
   const stay = isValidDateRange(filters.checkIn, filters.checkOut)
     ? { checkIn: filters.checkIn, checkOut: filters.checkOut, guests: filters.adults + filters.children }
     : null;
 
+  const clearFiltersOnlyQuery = buildVillasQuery(
+    { ...filters, minPrice: undefined, maxPrice: undefined, bedrooms: undefined },
+    promo,
+  );
+  const clearFiltersHref = clearFiltersOnlyQuery ? `/villas?${clearFiltersOnlyQuery}` : "/villas";
+
   return (
-    <div className="villa-collection-grid">
-      {villas.map((villa, index) => (
-        <PremiumVillaCard key={villa.id} villa={villa} priority={index < 3} promo={promo} stay={stay} />
-      ))}
-    </div>
+    <>
+      <VillaCollectionControls
+        filters={filters}
+        locations={locations}
+        catalogPrices={catalogPrices}
+        searchMatchedItems={searchMatchedItems}
+        totalCount={villas.length}
+        promo={promo}
+      />
+
+      <ViewTransition key={buildVillasQuery(filters, promo)} enter="results" exit="results" default="none">
+      <section className="villa-collection-list">
+        <div className="villa-collection-shell">
+          {promo ? (
+            <p className="villa-collection-promo">
+              Code <strong>{promo}</strong> is applied when you pick dates on a villa, and goes with you to checkout.
+            </p>
+          ) : null}
+
+          {villas.length === 0 ? (
+            <div className="villa-collection-empty" role="status">
+              {/* A price never breaks after its "Rp". */}
+              <p>{buildEmptyStateMessage(filters).replaceAll("Rp ", "Rp\u00a0")}</p>
+              <div className="villa-collection-empty__actions">
+                {activeFilterCount > 0 ? (
+                  <Link href={clearFiltersHref}>Clear filters</Link>
+                ) : (
+                  <Link href={collectionHref(promo)}>Show all villas</Link>
+                )}
+                {activeFilterCount > 0 && hasSearchScope ? (
+                  <Link href={collectionHref(promo)} className="villa-collection-empty__secondary">
+                    Show all villas
+                  </Link>
+                ) : null}
+              </div>
+            </div>
+          ) : (
+            <div className="villa-collection-grid">
+              {villas.map((villa, index) => (
+                <PremiumVillaCard key={villa.id} villa={villa} priority={index < 2} promo={promo} stay={stay} />
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+      </ViewTransition>
+    </>
   );
 }
 
-async function getFilters(searchParams: Promise<Record<string, string | string[] | undefined>>) {
-  const params = await searchParams;
-  const checkIn = firstParam(params.checkIn) || "";
-  const checkOut = firstParam(params.checkOut) || "";
-  const hasValidRange = isValidDateRange(checkIn, checkOut);
-
-  return {
-    location: safeString(firstParam(params.location), 80),
-    match: firstParam(params.match) === "exact" ? "exact" as const : "fuzzy" as const,
-    checkIn: hasValidRange || isISODate(checkIn) ? checkIn : "",
-    checkOut: hasValidRange ? checkOut : "",
-    adults: numberParam(params.adults, 1, 40) || 1,
-    children: numberParam(params.children, 0, 20) || 0,
-    infants: numberParam(params.infants, 0, 10) || 0,
-    pets: numberParam(params.pets, 0, 10) || 0,
-    minPrice: numberParam(params.minPrice, 0, 1_000_000_000),
-    maxPrice: numberParam(params.maxPrice, 0, 1_000_000_000),
-  };
-}
-
 export default async function VillasPage({ searchParams }: VillasPageProps) {
-  const [filters, optionsResult, pageContentResult] = await Promise.allSettled([
-    getFilters(searchParams),
+  const params = await searchParams;
+  const resolvedFilters = parseVillaFilters(params);
+  const promo = promoCodeFromParam(params.promo);
+
+  const [optionsResult, pageContentResult] = await Promise.allSettled([
     getVillaSearchOptions(),
     getCmsPageSections("villas"),
   ]);
-  const promo = promoCodeFromParam((await searchParams).promo);
-  const resolvedFilters = filters.status === "fulfilled" ? filters.value : {
-    location: "",
-    match: "fuzzy" as const,
-    checkIn: "",
-    checkOut: "",
-    adults: 1,
-    children: 0,
-    infants: 0,
-    pets: 0,
-    minPrice: undefined,
-    maxPrice: undefined,
-  };
-  const options = optionsResult.status === "fulfilled" ? optionsResult.value : { locations: [], priceRange: { min: null, max: null } };
+
+  const options =
+    optionsResult.status === "fulfilled"
+      ? optionsResult.value
+      : { locations: [], prices: [], priceRange: { min: null, max: null } };
   const pageContent = pageContentResult.status === "fulfilled" ? pageContentResult.value : null;
   const hero = pageContent?.hero ?? {};
-  const heroHeading = typeof hero.heading === "string" && hero.heading.trim()
-    ? hero.heading
-    : "Find your place in Bali.";
-  const heroDescription = typeof hero.description === "string" && hero.description.trim()
-    ? hero.description
-    : "Private villas and apartments, selected across Bali.";
-  const savedLabel = typeof hero.saved_label === "string" && hero.saved_label.trim()
-    ? hero.saved_label
-    : "Saved Villas";
+  const heroHeading =
+    typeof hero.heading === "string" && hero.heading.trim()
+      ? hero.heading
+      : "Find your place in Bali.";
+  const heroDescription =
+    typeof hero.description === "string" && hero.description.trim()
+      ? hero.description
+      : "Private villas and apartments, selected across Bali.";
 
   return (
     <div className="villa-collection-page">
       <Navbar />
 
       <main>
-        {hero.is_visible !== false ? <header className="villa-collection-hero">
-          <div className="villa-collection-shell">
-            <div className="villa-collection-hero-copy">
-              <h1>{heroHeading}</h1>
-              <p>{heroDescription}</p>
+        {hero.is_visible !== false ? (
+          <header className="villa-collection-hero">
+            <div className="villa-collection-shell">
+              <div className="villa-collection-hero-copy">
+                <h1>{heroHeading}</h1>
+                <p>{heroDescription}</p>
+              </div>
             </div>
-            <Link className="villa-collection-saved-link" href="/saved-villas">{savedLabel}</Link>
-          </div>
-        </header> : null}
+          </header>
+        ) : null}
 
-        <section className="villa-collection-search">
-          <div className="villa-collection-shell">
-            <VillaSearchForm
-              variant="listing"
-              initialValues={resolvedFilters}
-              locations={options.locations}
-              promo={promo}
-            />
-          </div>
-        </section>
-
-        <section className="villa-collection-list">
-          <div className="villa-collection-shell">
-            {promo && <p className="villa-collection-promo">Code <strong>{promo}</strong> is applied when you pick dates on a villa, and goes with you to checkout.</p>}
-            <Suspense fallback={<VillaGridLoading />}>
-              <VillaList filters={resolvedFilters} promo={promo} />
-            </Suspense>
-          </div>
-        </section>
+        <Suspense
+          fallback={
+            <section className="villa-collection-list">
+              <div className="villa-collection-shell">
+                <VillaGridLoading />
+              </div>
+            </section>
+          }
+        >
+          <VillaCollectionBody
+            filters={resolvedFilters}
+            locations={options.locations}
+            catalogPrices={options.prices}
+            promo={promo}
+          />
+        </Suspense>
       </main>
 
       <Footer />

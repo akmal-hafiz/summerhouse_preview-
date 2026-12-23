@@ -155,8 +155,11 @@ export function formatAmenityName(name: string): string {
     .trim();
 }
 
-export function formatBedroomLabel(bedrooms: number): string {
-  return `${bedrooms} ${bedrooms === 1 ? "bed" : "beds"}`;
+/** "3 bedrooms"; "2 beds" for an open-plan home without bedrooms; null when Lodgify gives neither, so the fact is left out. */
+export function formatBedroomLabel(bedrooms: number | null | undefined, beds?: number | null): string | null {
+  if (bedrooms) return `${bedrooms} ${bedrooms === 1 ? "bedroom" : "bedrooms"}`;
+  if (beds) return `${beds} ${beds === 1 ? "bed" : "beds"}`;
+  return null;
 }
 
 export function buildGoogleMapsExternalUrl(mapQuery: string): string {
@@ -275,6 +278,28 @@ function areaParts(value: string): string[] {
     .split(/[-,]/)
     .map((part) => part.trim().toLowerCase())
     .filter((part) => part && !SHARED_PLACE_NAMES.has(part));
+}
+
+/** One amenity list: the villa's own highlights first, then the grouped ones that do not repeat them. */
+export function mergeAmenityHighlights(
+  groups: Parameters<typeof selectAmenityHighlights>[0],
+  preview: ReadonlyArray<string>,
+  limit = 10,
+): Pick<AmenityHighlight, "groupKey" | "item">[] {
+  const plain = (name: string) => {
+    const key = formatAmenityName(name).toLowerCase().replace(/[^a-z]/g, "");
+    return /wifi|wireless|internet/.test(key) ? "wifi" : key;
+  };
+  const seen = new Set<string>();
+  return [
+    ...preview.map((item) => ({ groupKey: plain(item), item })),
+    ...selectAmenityHighlights(groups, limit * 2),
+  ].filter(({ item }) => {
+    const key = plain(item);
+    if (!key || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  }).slice(0, limit);
 }
 
 export function selectNearbyVillas(

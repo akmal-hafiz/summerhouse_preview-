@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { FiHeart, FiX } from "react-icons/fi";
 import ModalLayer from "@/components/common/ModalLayer";
-import { useMotionSettings } from "@/components/providers/MotionPreferenceProvider";
+import { useSheetMotion } from "@/hooks/useSheetMotion";
 import { COPY_FAILED } from "./copyCode";
 import type { CopyState } from "./OfferRow";
 import {
@@ -16,70 +16,35 @@ import {
   type MemberStay,
 } from "./dashboardFormat";
 
-const DRAWER_EASE: [number, number, number, number] = [0.32, 0.72, 0, 1];
 const FALLBACK_STAY_PHOTO = "/homepage_villa/curated-6-exterior.webp";
 
-/** Reusable phone bottom sheet built on native ModalLayer (Esc, focus trap, focus return, scroll lock). */
-export function PhoneBottomSheet({
-  open,
-  onClose,
-  title,
-  titleId,
-  children,
-}: {
-  open: boolean;
-  onClose: () => void;
-  title: string;
-  titleId: string;
-  children: ReactNode;
-}) {
-  const { reduced } = useMotionSettings();
+/** Reusable phone bottom sheet built on native ModalLayer (Esc, swipe down, focus trap, focus return, scroll lock). */
+export function PhoneBottomSheet({ open, ...sheet }: SheetProps & { open: boolean }) {
+  return <AnimatePresence>{open ? <OpenSheet key={sheet.titleId} {...sheet} /> : null}</AnimatePresence>;
+}
 
+type SheetProps = { onClose: () => void; title: string; titleId: string; children: ReactNode };
+
+function OpenSheet({ onClose, title, titleId, children }: SheetProps) {
+  const sheet = useSheetMotion();
   return (
-    <AnimatePresence>
-      {open ? (
-        <ModalLayer key={titleId} lockScroll onClose={onClose} aria-labelledby={titleId}>
-          <motion.div
-            className="dash-sheet-backdrop"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1, transition: { duration: reduced ? 0.14 : 0.2 } }}
-            exit={{ opacity: 0, transition: { duration: 0.16 } }}
-            onClick={(event) => {
-              if (event.target === event.currentTarget) onClose();
-            }}
-          >
-            <motion.div
-              className="dash-sheet-panel"
-              initial={reduced ? { opacity: 0 } : { y: "100%" }}
-              animate={
-                reduced
-                  ? { opacity: 1, transition: { duration: 0.16 } }
-                  : { y: 0, transition: { duration: 0.32, ease: DRAWER_EASE } }
-              }
-              exit={
-                reduced
-                  ? { opacity: 0, transition: { duration: 0.12 } }
-                  : { y: "100%", transition: { duration: 0.2, ease: DRAWER_EASE } }
-              }
-            >
-              <span className="dash-sheet-handle" aria-hidden="true" />
-              <div className="dash-sheet-head">
-                <h2 id={titleId} className="dash-sheet-title">{title}</h2>
-                <button
-                  type="button"
-                  className="dash-sheet-close"
-                  onClick={onClose}
-                  aria-label="Close"
-                >
-                  <FiX aria-hidden="true" />
-                </button>
-              </div>
-              <div className="dash-sheet-body">{children}</div>
-            </motion.div>
-          </motion.div>
-        </ModalLayer>
-      ) : null}
-    </AnimatePresence>
+    <ModalLayer lockScroll onClose={onClose} aria-labelledby={titleId}>
+      <div className="dash-sheet-layer">
+        <motion.div className="dash-sheet-backdrop" data-sheet-backdrop aria-hidden="true" {...sheet.backdrop} onClick={onClose} />
+        <motion.div className="dash-sheet-panel" data-sheet {...sheet.panel}>
+          <div className="dash-sheet-grip" data-sheet-grip>
+            <span className="sheet-handle" aria-hidden="true" />
+            <div className="dash-sheet-head">
+              <h2 id={titleId} className="dash-sheet-title">{title}</h2>
+              <button type="button" className="dash-sheet-close" onClick={onClose} aria-label="Close">
+                <FiX aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+          <div className="dash-sheet-body">{children}</div>
+        </motion.div>
+      </div>
+    </ModalLayer>
   );
 }
 

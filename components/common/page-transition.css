@@ -1,0 +1,43 @@
+/* Page changes (PageTransition.tsx), the villa list after a search, and the line that shows a page is on its way. */
+.global-mini-header { view-transition-name: site-header; }
+
+/* Taps during the short fade reach the new page. */
+::view-transition { pointer-events: none; }
+
+::view-transition-group(site-header) { z-index: 1; animation-duration: var(--dur-base); }
+
+::view-transition-old(.page),
+::view-transition-old(.results) { animation: page-leave 120ms ease-out both; }
+
+::view-transition-new(.page) { animation: page-arrive var(--dur-modal) var(--ease-out-strong) 60ms both; }
+::view-transition-new(.results) { animation: page-arrive var(--dur-base) var(--ease-out-strong) 60ms both; }
+
+@keyframes page-leave { to { opacity: 0; } }
+@keyframes page-arrive { from { opacity: 0; transform: translateY(8px); } }
+
+/* Only slow pages show it: it waits 150ms, then creeps towards the end and never claims to arrive. */
+.navigation-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1300;
+  height: 3px;
+  background: var(--brand-primary);
+  box-shadow: 0 0 0 1px var(--color-page);
+  transform-origin: left;
+  pointer-events: none;
+  animation: navigation-progress 9s cubic-bezier(0.08, 0.7, 0.2, 1) 150ms both;
+}
+
+@keyframes navigation-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(0.92); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion="full"])::view-transition-group(*),
+  html:not([data-motion="full"])::view-transition-old(*),
+  html:not([data-motion="full"])::view-transition-new(*) { animation: none; }
+}
+html[data-motion="reduced"]::view-transition-group(*),
+html[data-motion="reduced"]::view-transition-old(*),
+html[data-motion="reduced"]::view-transition-new(*) { animation: none; }

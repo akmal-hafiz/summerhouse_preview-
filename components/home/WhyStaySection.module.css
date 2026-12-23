@@ -104,11 +104,6 @@ a.source:focus-visible {
   line-height: 1.35;
 }
 
-.facts .factTitle {
-  color: #446b4a;
-  font-weight: 600;
-}
-
 @media (max-width: 960px) {
   .header {
     grid-template-columns: 1fr;

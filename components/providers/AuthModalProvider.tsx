@@ -42,6 +42,7 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
     if (!url.searchParams.has("auth")) return;
 
     url.searchParams.delete("auth");
+    url.searchParams.delete("redirect");
     const nextUrl = `${url.pathname}${url.search}${url.hash}`;
     window.history.replaceState(null, "", nextUrl);
   }, []);

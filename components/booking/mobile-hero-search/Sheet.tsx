@@ -1,11 +1,11 @@
 "use client";
-import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion } from "motion/react";
 import { FiX } from "react-icons/fi";
 import ModalLayer from "@/components/common/ModalLayer";
+import { useSheetMotion } from "@/hooks/useSheetMotion";
 import CollapsedRow from "./CollapsedRow";
 import WhereCard from "./WhereCard";
 import WhenCard from "./WhenCard";
@@ -34,10 +34,6 @@ type SheetProps = {
   onSubmit: () => void;
 };
 
-// Same query as the CSS that turns the sheet into a centred modal (globals.css, "Tablet and desktop").
-const MODAL_QUERY = "(min-width: 768px) and (min-height: 600px)";
-const EASE_OUT = [0.23, 1, 0.32, 1] as const;
-
 export default function Sheet({
   state,
   step,
@@ -52,10 +48,7 @@ export default function Sheet({
   onClose,
   onSubmit,
 }: SheetProps) {
-  const reduce = usePrefersReducedMotion();
-  // The sheet only mounts after a click, so reading the viewport here is safe and stable for its lifetime.
-  const [modal] = useState(() => window.matchMedia(MODAL_QUERY).matches);
-  const dialogRef = useRef<HTMLDivElement>(null);
+  const motionProps = useSheetMotion();
   const [locations, setLocations] = useState<string[]>([]);
   const [locationsStatus, setLocationsStatus] = useState<LocationsStatus>("loading");
 
@@ -92,27 +85,17 @@ export default function Sheet({
         <motion.div
           aria-hidden
           className="mobile-booking-search__overlay"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
+          data-sheet-backdrop
+          {...motionProps.backdrop}
           onClick={onClose}
         />
         <motion.div
-          ref={dialogRef}
           tabIndex={-1}
-          {...(reduce
-            ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: { duration: 0.18 } }
-            : modal
-              // Centred modal: rises a little and settles; leaving is quicker than arriving.
-              ? {
-                initial: { opacity: 0, transform: "translateY(16px) scale(0.97)" },
-                animate: { opacity: 1, transform: "translateY(0px) scale(1)", transition: { duration: 0.34, ease: EASE_OUT } },
-                exit: { opacity: 0, transform: "translateY(8px) scale(0.985)", transition: { duration: 0.18, ease: EASE_OUT } },
-              }
-              : { initial: { y: "100%", opacity: 0.6 }, animate: { y: 0, opacity: 1 }, exit: { y: "100%", opacity: 0 }, transition: { type: "spring", stiffness: 340, damping: 34 } })}
+          {...motionProps.panel}
+          data-sheet
           className="mobile-booking-search__sheet"
         >
+          <div className="mobile-booking-search__grip" data-sheet-grip aria-hidden="true"><span className="sheet-handle" /></div>
           <button
             type="button"
             onClick={onClose}

@@ -1,4 +1,4 @@
-import { eachDateInclusive, eachNightInRange, isValidDateRange } from "@/lib/date";
+import { addDays, eachDateInclusive, eachNightInRange, formatISODate, isValidDateRange, parseISODate } from "@/lib/date";
 import { asNumber, asRecordArray, asString, isRecord, type UnknownRecord } from "./runtime";
 import { fetchAvailabilityItems } from "./client";
 import type { LodgifyId } from "./types";
@@ -79,6 +79,17 @@ export function buildAvailabilityMapFromItems(
     });
 
   return map;
+}
+
+/**
+ * First check-in day with `minNights` free nights in a row, or null when the map has none.
+ * shortcut: callers pass 2, the longest minimum stay of any villa (checked 2026-12-23); read min_stay from the rate calendar if that grows.
+ */
+export function findNextFreeStay(map: Record<string, AvailabilityDay>, minNights: number): string | null {
+  return Object.keys(map).sort().find((start) => {
+    const nights = eachNightInRange(start, formatISODate(addDays(parseISODate(start), minNights)));
+    return nights.every((date) => map[date]?.available === true);
+  }) ?? null;
 }
 
 export async function getAvailability(propertyId: number, startDate: string, endDate: string) {

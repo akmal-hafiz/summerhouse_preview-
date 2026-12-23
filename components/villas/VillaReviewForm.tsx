@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { FiCheck, FiX } from "react-icons/fi";
 import ModalLayer from "@/components/common/ModalLayer";
-import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { useSheetMotion } from "@/hooks/useSheetMotion";
 import { submitVillaReview } from "@/lib/cms";
 import { describeFailure, friendlyFieldMessage } from "@/lib/notifications/guest-messages";
 import styles from "./VillaReviews.module.css";
@@ -18,7 +18,7 @@ type VillaReviewFormProps = {
 type FieldErrors = Record<string, string[] | undefined>;
 
 /** Fields that show their own message under the input. */
-const MARKED_FIELDS = ["author", "reviewer_email", "text"];
+const MARKED_FIELDS = ["stars", "author", "reviewer_email", "text"];
 /** Fields kept as a draft when the dialog closes before the review is sent. */
 const DRAFT_FIELDS = ["author", "location", "reviewer_email", "stay_date", "title", "text"] as const;
 type Draft = Partial<Record<(typeof DRAFT_FIELDS)[number], string>>;
@@ -29,7 +29,6 @@ const RATING_LABELS: Record<number, string> = {
   4: "Great",
   5: "Wonderful",
 };
-const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 
 type Status =
   | { kind: "idle" }
@@ -47,9 +46,8 @@ function localTodayIso(): string {
 export default function VillaReviewForm({ lodgifyId, villaName }: VillaReviewFormProps) {
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
-  const [rating, setRating] = useState<number>(5);
+  const [rating, setRating] = useState<number>(0);
   const [pending, startTransition] = useTransition();
-  const [isDesktop, setIsDesktop] = useState(true);
   const [draft, setDraft] = useState<Draft>({});
   const starRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const formRef = useRef<HTMLFormElement>(null);
@@ -58,17 +56,18 @@ export default function VillaReviewForm({ lodgifyId, villaName }: VillaReviewFor
   const titleId = useId();
   const ratingLabelId = useId();
   const textHintId = useId();
-  const reduce = usePrefersReducedMotion();
 
   const errorAttempt = status.kind === "error" && status.fieldErrors ? status.attempt : 0;
+  const isRatingMissing = status.kind === "error" && Boolean(status.fieldErrors?.stars?.length);
 
   useEffect(() => {
     if (!errorAttempt) return;
-    formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
-  }, [errorAttempt]);
+    // The stars come first in the form and carry no aria-invalid of their own.
+    const target = isRatingMissing ? starRefs.current[0] : formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
+    target?.focus();
+  }, [errorAttempt, isRatingMissing]);
 
   function openDialog() {
-    setIsDesktop(typeof window !== "undefined" ? window.matchMedia("(min-width: 768px)").matches : true);
     setStatus({ kind: "idle" });
     setOpen(true);
   }
@@ -97,6 +96,11 @@ export default function VillaReviewForm({ lodgifyId, villaName }: VillaReviewFor
     });
   }
 
+  function chooseRating(next: number) {
+    setRating(next);
+    clearFieldError("stars");
+  }
+
   function handleStarKeyDown(event: React.KeyboardEvent<HTMLButtonElement>, currentValue: number) {
     let nextValue: number | null = null;
     if (event.key === "ArrowRight" || event.key === "ArrowUp") {
@@ -110,7 +114,7 @@ export default function VillaReviewForm({ lodgifyId, villaName }: VillaReviewFor
     }
     if (nextValue === null) return;
     event.preventDefault();
-    setRating(nextValue);
+    chooseRating(nextValue);
     starRefs.current[nextValue - 1]?.focus();
   }
 
@@ -142,7 +146,7 @@ export default function VillaReviewForm({ lodgifyId, villaName }: VillaReviewFor
         setStatus({ kind: "success", message: "We read every review before it appears on this page." });
         form.reset();
         setDraft({});
-        setRating(5);
+        setRating(0);
       } else {
         const fieldErrors = "fieldErrors" in result ? result.fieldErrors : undefined;
         const flagged = Object.keys(fieldErrors ?? {});
@@ -161,23 +165,10 @@ export default function VillaReviewForm({ lodgifyId, villaName }: VillaReviewFor
     });
   }
 
+  const ratingError = fieldError("stars");
   const authorError = fieldError("author");
   const emailError = fieldError("reviewer_email");
   const textError = fieldError("text");
-
-  const panelMotion = reduce
-    ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: { duration: 0.16 } }
-    : isDesktop
-      ? {
-          initial: { opacity: 0, transform: "translateY(12px) scale(0.98)" },
-          animate: { opacity: 1, transform: "translateY(0px) scale(1)", transition: { duration: 0.26, ease: EASE_OUT } },
-          exit: { opacity: 0, transform: "translateY(6px) scale(0.985)", transition: { duration: 0.16, ease: EASE_OUT } },
-        }
-      : {
-          initial: { transform: "translateY(100%)" },
-          animate: { transform: "translateY(0%)", transition: { duration: 0.3, ease: EASE_OUT } },
-          exit: { transform: "translateY(100%)", transition: { duration: 0.18, ease: EASE_OUT } },
-        };
 
   return (
     <>
@@ -199,18 +190,17 @@ export default function VillaReviewForm({ lodgifyId, villaName }: VillaReviewFor
             ratingLabelId={ratingLabelId}
             textHintId={textHintId}
             rating={rating}
-            setRating={setRating}
+            setRating={chooseRating}
             draft={draft}
             status={status}
             pending={pending}
-            reduce={reduce}
+            ratingError={ratingError}
             authorError={authorError}
             emailError={emailError}
             textError={textError}
             starRefs={starRefs}
             formRef={formRef}
             backdropPressedRef={backdropPressedRef}
-            panelMotion={panelMotion}
             onClose={closeDialog}
             onClearFieldError={clearFieldError}
             onStarKeyDown={handleStarKeyDown}
@@ -232,14 +222,13 @@ type ReviewDialogPortalProps = {
   draft: Draft;
   status: Status;
   pending: boolean;
-  reduce: boolean;
+  ratingError?: string;
   authorError?: string;
   emailError?: string;
   textError?: string;
   starRefs: React.MutableRefObject<(HTMLButtonElement | null)[]>;
   formRef: React.RefObject<HTMLFormElement | null>;
   backdropPressedRef: React.MutableRefObject<boolean>;
-  panelMotion: Record<string, unknown>;
   onClose: () => void;
   onClearFieldError: (name: string) => void;
   onStarKeyDown: (event: React.KeyboardEvent<HTMLButtonElement>, currentValue: number) => void;
@@ -256,24 +245,23 @@ function ReviewDialogPortal({
   draft,
   status,
   pending,
-  reduce,
+  ratingError,
   authorError,
   emailError,
   textError,
   starRefs,
   formRef,
   backdropPressedRef,
-  panelMotion,
   onClose,
   onClearFieldError,
   onStarKeyDown,
   onSubmit,
 }: ReviewDialogPortalProps) {
+  const sheet = useSheetMotion();
   return createPortal(
     <ModalLayer lockScroll onClose={onClose} aria-labelledby={titleId}>
       <div
         className={styles.modalLayer}
-        data-lenis-prevent
         onPointerDown={(event) => {
           backdropPressedRef.current = event.target === event.currentTarget;
         }}
@@ -285,17 +273,16 @@ function ReviewDialogPortal({
       >
         <motion.div
           aria-hidden="true"
+          data-sheet-backdrop
           className={styles.modalBackdrop}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: reduce ? 0.12 : 0.2 }}
+          {...sheet.backdrop}
         />
 
-        <motion.div className={styles.modalPanel} {...panelMotion}>
-          <header className={styles.modalHeader}>
+        {/* While a review is sending the dialog must stay, so the swipe is off too. */}
+        <motion.div className={styles.modalPanel} data-sheet={pending ? undefined : ""} {...sheet.panel}>
+          <span className={`sheet-handle ${styles.handle}`} aria-hidden="true" />
+          <header className={styles.modalHeader} data-sheet-grip>
             <div className={styles.modalHeading}>
-              <p className={styles.modalEyebrow}>Guest review</p>
               <h2 id={titleId} className={styles.modalTitle}>
                 Share your stay at {villaName}
               </h2>
@@ -343,6 +330,7 @@ function ReviewDialogPortal({
                     className={styles.starPicker}
                     role="radiogroup"
                     aria-labelledby={ratingLabelId}
+                    aria-describedby={ratingError ? "review-stars-error" : undefined}
                   >
                     {[1, 2, 3, 4, 5].map((value) => (
                       <button
@@ -352,7 +340,7 @@ function ReviewDialogPortal({
                         }}
                         type="button"
                         role="radio"
-                        tabIndex={rating === value ? 0 : -1}
+                        tabIndex={(rating || 1) === value ? 0 : -1}
                         aria-checked={rating === value}
                         aria-label={`${value} star${value === 1 ? "" : "s"}, ${RATING_LABELS[value]}`}
                         onClick={() => setRating(value)}
@@ -364,9 +352,10 @@ function ReviewDialogPortal({
                     ))}
                   </div>
                   <span className={styles.ratingDescriptor} aria-hidden="true">
-                    {rating} / 5 · {RATING_LABELS[rating]}
+                    {rating ? `${rating} / 5 · ${RATING_LABELS[rating]}` : "Tap to rate"}
                   </span>
                 </div>
+                {ratingError ? <span id="review-stars-error" className={styles.fieldError}>{ratingError}</span> : null}
               </div>
 
               <div className={styles.formRow}>

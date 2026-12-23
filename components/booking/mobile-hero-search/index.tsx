@@ -1,26 +1,24 @@
 "use client";
 
 /**
- * Mobile + tablet hero search.
+ * Mobile + tablet hero and /villas search.
  *
  * Airbnb-style accordion sheet: one section (Where / When / Who) expanded
  * at a time, the other two collapsed into summary rows, sticky Clear all /
  * Search bar always visible. Business logic (destinations endpoint, query
  * param shape) matches VillaSearchForm exactly so /villas keeps consuming
  * the same query string.
- *
- * State (including which section is active) lives here, at the root, so
- * closing and reopening the sheet preserves the user's progress instead of
- * resetting to "Where" every time.
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence } from "motion/react";
 import { useRouter } from "next/navigation";
+import { announceNavigation } from "@/components/common/NavigationProgress";
 import { parseISODate } from "@/lib/date";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { loadHistory, recordSearch, searchEntryFromParams, stayHabit } from "@/lib/search-history-client";
 import { promoFromSearch, withPromo } from "@/lib/promo-param";
+import { normalizePriceRange, type VillaSort } from "@/lib/villas-filters";
 import Trigger from "./Trigger";
 import Sheet from "./Sheet";
 import { INITIAL_GUESTS, INITIAL_STATE } from "./constants";
@@ -28,12 +26,70 @@ import { formatDateRange, guestsLabel } from "./format";
 import type { Guests, SearchState, Step } from "./types";
 import type { DateRange } from "./pickDay";
 
-export default function MobileHeroSearch() {
+type MobileHeroSearchProps = {
+  /** Initial values from the /villas URL query so the pill reflects the active search. */
+  initialValues?: {
+    location?: string;
+    match?: "exact" | "fuzzy";
+    checkIn?: string;
+    checkOut?: string;
+    adults?: number;
+    children?: number;
+    infants?: number;
+    pets?: number;
+  };
+  /** Active /villas filters & sort kept intact when the guest updates location, dates, or guests. */
+  preserveFilters?: {
+    minPrice?: number;
+    maxPrice?: number;
+    bedrooms?: number;
+    sort?: VillaSort;
+  };
+  promo?: string;
+  /** Called when the guest taps the pill's clear (x) button on /villas to reset location/dates/guests. */
+  onClearSearch?: () => void;
+};
+
+function buildStateFromInitial(initial?: MobileHeroSearchProps["initialValues"]): SearchState {
+  if (!initial) return INITIAL_STATE;
+  return {
+    location: initial.location || "",
+    checkIn: initial.checkIn || "",
+    checkOut: initial.checkOut || "",
+    autoCheckOut: false,
+    guests: {
+      adults: Math.max(1, initial.adults || 1),
+      children: Math.max(0, initial.children || 0),
+      infants: Math.max(0, initial.infants || 0),
+      pets: Math.max(0, initial.pets || 0),
+    },
+  };
+}
+
+export default function MobileHeroSearch({
+  initialValues,
+  preserveFilters,
+  promo = "",
+  onClearSearch,
+}: MobileHeroSearchProps = {}) {
   const router = useRouter();
   const { isAuthenticated, isAdmin } = useAuth();
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<Step>("where");
-  const [state, setState] = useState<SearchState>(INITIAL_STATE);
+  const [state, setState] = useState<SearchState>(() => buildStateFromInitial(initialValues));
+
+  useEffect(() => {
+    if (!initialValues) return;
+    setState(buildStateFromInitial(initialValues));
+  }, [
+    initialValues?.location,
+    initialValues?.checkIn,
+    initialValues?.checkOut,
+    initialValues?.adults,
+    initialValues?.children,
+    initialValues?.infants,
+    initialValues?.pets,
+  ]);
 
   const onLocationInput = useCallback((value: string) => {
     setState((s) => ({ ...s, location: value }));
@@ -55,11 +111,11 @@ export default function MobileHeroSearch() {
     void loadHistory().then((items) => {
       const usual = stayHabit(items);
       setHabit(usual);
-      if (usual.guests) {
+      if (usual.guests && !initialValues?.adults) {
         setState((s) => (s.guests === INITIAL_GUESTS ? { ...s, guests: { ...s.guests, adults: Math.min(40, usual.guests!) } } : s));
       }
     });
-  }, [isMember, open]);
+  }, [initialValues?.adults, isMember, open]);
 
   const onDatesChange = useCallback((range: DateRange) => {
     setState((s) => ({ ...s, ...range }));
@@ -76,9 +132,18 @@ export default function MobileHeroSearch() {
     setStep("where");
   }, []);
 
+  const onPillClear = useCallback(() => {
+    setState(INITIAL_STATE);
+    setStep("where");
+    onClearSearch?.();
+  }, [onClearSearch]);
+
   const onSubmit = useCallback(() => {
     const params = new URLSearchParams();
     if (state.location) params.set("location", state.location);
+    if (initialValues?.match === "exact" && state.location && state.location === initialValues.location) {
+      params.set("match", "exact");
+    }
     if (
       state.checkIn &&
       state.checkOut &&
@@ -91,6 +156,19 @@ export default function MobileHeroSearch() {
     if (state.guests.children) params.set("children", String(state.guests.children));
     if (state.guests.infants) params.set("infants", String(state.guests.infants));
     if (state.guests.pets) params.set("pets", String(state.guests.pets));
+
+    if (preserveFilters) {
+      const { minPrice, maxPrice } = normalizePriceRange(preserveFilters.minPrice, preserveFilters.maxPrice);
+      if (minPrice !== undefined) params.set("minPrice", String(minPrice));
+      if (maxPrice !== undefined) params.set("maxPrice", String(maxPrice));
+      if (preserveFilters.bedrooms && preserveFilters.bedrooms > 0) {
+        params.set("bedrooms", String(preserveFilters.bedrooms));
+      }
+      if (preserveFilters.sort && preserveFilters.sort !== "recommended") {
+        params.set("sort", preserveFilters.sort);
+      }
+    }
+
     // Signed-in members only: for guests this is a no-op that sends and stores nothing.
     const historyEntry = searchEntryFromParams({
       location: state.location,
@@ -100,9 +178,12 @@ export default function MobileHeroSearch() {
     });
     if (historyEntry) void recordSearch(historyEntry, isAuthenticated && !isAdmin);
     // Same rule as the desktop form: a valid `?promo=` on this page travels with the search.
-    router.push(`/villas?${withPromo(params, promoFromSearch(window.location.search)).toString()}`);
+    const activePromo = promo || promoFromSearch(window.location.search);
+    const href = `/villas?${withPromo(params, activePromo).toString()}`;
+    announceNavigation(href);
+    router.push(href);
     setOpen(false);
-  }, [isAdmin, isAuthenticated, router, state]);
+  }, [isAdmin, isAuthenticated, preserveFilters, promo, router, state]);
 
   // The pill reads back what the guest chose, so closing the sheet never loses their place.
   const touched = Boolean(state.location || state.checkIn)
@@ -114,7 +195,7 @@ export default function MobileHeroSearch() {
 
   return (
     <>
-      <Trigger summary={summary} expanded={open} onOpen={() => setOpen(true)} onClear={onClearAll} />
+      <Trigger summary={summary} expanded={open} onOpen={() => setOpen(true)} onClear={onPillClear} />
       <AnimatePresence>
         {open ? (
           <Sheet

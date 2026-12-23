@@ -13,6 +13,7 @@ import { savePromptCopy } from "@/lib/notifications/guest-messages";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useAuthModal } from "@/components/providers/AuthModalProvider";
 import { villaHref } from "@/lib/promo-param";
+import { formatBedroomLabel } from "@/lib/villa-detail-format";
 import type { LastStay } from "@/lib/search-history-client";
 
 type PremiumVillaCardProps = {
@@ -50,9 +51,12 @@ export default function PremiumVillaCard({
 }: PremiumVillaCardProps) {
   const villaId = String(villa.id);
   const [showAuthPrompt, setShowAuthPrompt] = useState(false);
+  const [justSaved, setJustSaved] = useState(false);
   const [promptPosition, setPromptPosition] = useState({ top: 0, left: 0 });
   const saveButtonRef = useRef<HTMLButtonElement>(null);
   const promptRef = useRef<HTMLDivElement>(null);
+  const wasSavedRef = useRef(initialSaved);
+  const userTappedRef = useRef(false);
   const { isAuthenticated } = useAuth();
   const { openAuth } = useAuthModal();
   const promptCopy = savePromptCopy(villa.name);
@@ -72,6 +76,21 @@ export default function PremiumVillaCard({
       },
     },
   );
+
+  useEffect(() => {
+    if (!wasSavedRef.current && isSaved && userTappedRef.current) {
+      setJustSaved(true);
+    } else if (!isSaved) {
+      setJustSaved(false);
+    }
+    wasSavedRef.current = isSaved;
+    userTappedRef.current = false;
+  }, [isSaved]);
+
+  const handleSaveClick = () => {
+    userTappedRef.current = true;
+    toggleSaved();
+  };
 
   useEffect(() => {
     if (isAuthenticated) setShowAuthPrompt(false);
@@ -124,11 +143,12 @@ export default function PremiumVillaCard({
 
   const facts = useMemo(() => ([
     { icon: FiUsers, label: formatCount(villa.guests || villa.capacity, "guest", "guests") },
-    { icon: FiHome, label: formatCount(villa.bedrooms, "bedroom", "bedrooms") },
+    { icon: FiHome, label: formatBedroomLabel(villa.bedrooms, villa.beds) },
     { icon: FiDroplet, label: formatCount(villa.bathrooms, "bathroom", "bathrooms") },
   ].filter((item): item is { icon: IconType; label: string } => Boolean(item.label))), [
     villa.bathrooms,
     villa.bedrooms,
+    villa.beds,
     villa.capacity,
     villa.guests,
   ]);
@@ -142,6 +162,7 @@ export default function PremiumVillaCard({
             alt={villa.name}
             fill
             priority={priority}
+            fetchPriority={priority ? "high" : undefined}
             sizes={sizes}
             className="villa-catalog-card__image"
           />
@@ -154,9 +175,13 @@ export default function PremiumVillaCard({
           aria-expanded={showAuthPrompt || undefined}
           aria-controls={showAuthPrompt ? `wishlist-auth-${villaId}` : undefined}
           className={`villa-catalog-card__save ${isSaved ? "is-saved" : ""}`}
-          onClick={toggleSaved}
+          data-just-saved={justSaved ? "true" : undefined}
+          onClick={handleSaveClick}
         >
-          <FiHeart aria-hidden="true" />
+          <FiHeart
+            aria-hidden="true"
+            onAnimationEnd={() => setJustSaved(false)}
+          />
         </button>
       </div>
 

@@ -1,13 +1,24 @@
+/* Contact: the editorial opener, the form beside one framed photo, the ways to reach the team, and the FAQ.
+   One type voice with the rest of the site (Outfit, weight 400 headings, tight tracking, no italic), hairline rules,
+   charcoal pills, and only the tokens in app/(website)/globals.css. */
 .contactPage {
-  --ink: var(--color-text, #292d2a);
-  --muted: var(--color-text-muted, #747871);
-  --line: var(--color-border-strong, #cfd2cb);
-  --green: var(--color-brand, #446b4a);
   min-height: 100dvh;
   overflow: clip;
-  background: #fafaf9;
-  color: var(--ink);
-  font-family: var(--font-dm-sans), system-ui, sans-serif;
+  background: var(--color-page);
+  color: var(--color-text);
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+/* Section headings: the Services voice (weight 400, -0.03em), never bold, never italic. */
+.connected h2,
+.faqIntro h2 {
+  margin: 0;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: clamp(32px, 3vw, 48px);
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
 }
 
 .contactHero {
@@ -16,16 +27,6 @@
   padding: 64px 0 clamp(5rem, 6.7vw, 6rem);
 }
 
-.connected h2,
-.faqIntro h2 {
-  margin: 0;
-  font-family: var(--font-dm-sans), system-ui, sans-serif;
-  font-weight: 780;
-  letter-spacing: -0.065em;
-}
-
-.connected h2 em { font-weight: 420; }
-
 .contactGrid {
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(25rem, 0.95fr);
@@ -33,16 +34,19 @@
   align-items: center;
 }
 
+/* The photo sits in a frame with two corners cut out of it: top left and bottom right, the quiet parts of the picture
+   (the wall and the rug), so the painting and the sofa stay whole. */
 .heroImage {
   position: relative;
   min-height: clamp(28rem, 48vw, 48rem);
   margin: 0;
   overflow: hidden;
-  background: #e5e7e1;
+  background: var(--color-surface-warm);
 }
 
 .heroImage img {
   object-fit: cover;
+  object-position: 60% 30%;
 }
 
 .imageCutTop,
@@ -51,22 +55,22 @@
   z-index: 2;
   width: clamp(4rem, 7vw, 7.5rem);
   height: clamp(3.2rem, 5vw, 5.2rem);
-  background: #fafaf9;
+  background: var(--color-page);
 }
 
 .imageCutTop {
   top: 0;
-  right: 0;
+  left: 0;
 }
 
 .imageCutBottom {
+  right: 0;
   bottom: 0;
-  left: 0;
 }
 
 .form {
   display: grid;
-  gap: 1.15rem;
+  gap: 1.25rem;
 }
 
 .fieldPair {
@@ -79,47 +83,52 @@
 .subjectField {
   position: relative;
   display: grid;
-  gap: 0.55rem;
+  gap: 0.5rem;
 }
 
 .form label > span,
 .subjectField > span {
-  color: var(--ink);
-  font-size: 0.63rem;
-  font-weight: 800;
-  letter-spacing: 0.09em;
+  color: var(--color-text);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1.3;
   text-transform: uppercase;
 }
 
+/* 16px text: phones do not zoom the page when a field takes focus. */
 .form input,
 .form textarea,
 .subjectTrigger {
   width: 100%;
   box-sizing: border-box;
-  border: 1px solid var(--line);
+  border: 1px solid var(--color-border-strong);
   border-radius: 0;
   outline: 0;
   background: transparent;
-  color: var(--ink);
-  font: 520 0.88rem/1.5 var(--font-dm-sans), system-ui, sans-serif;
-  transition: border-color 220ms ease, background-color 220ms ease;
+  color: var(--color-text);
+  font: 400 16px/1.5 var(--font-sans), system-ui, sans-serif;
+  transition: border-color var(--dur-fast) ease, background-color var(--dur-fast) ease;
 }
 
 .form input {
-  min-height: 3.3rem;
-  padding: 0.85rem 1rem;
+  min-height: 52px;
+  padding: 0.8rem 1rem;
 }
 
+/* The message box grows with what is written, between these bounds. */
 .form textarea {
   min-height: 9rem;
-  padding: 0.9rem 1rem;
+  max-height: 22rem;
+  padding: 0.85rem 1rem;
+  field-sizing: content;
   resize: vertical;
 }
 
 .form input::placeholder,
 .form textarea::placeholder,
 .subjectTrigger[data-placeholder="true"] {
-  color: #9a9d97;
+  color: var(--color-text-muted); /* 4.5:1 on the page, readable as a hint */
 }
 
 .form input:focus,
@@ -127,19 +136,27 @@
 .subjectTrigger:focus-visible,
 .subjectField[data-open="true"] .subjectTrigger {
   border-color: var(--color-button-primary-bg);
-  background: rgba(46, 46, 44, 0.025);
+  background: var(--color-surface-raised);
+}
+
+/* A field the guest has left wrong (only after they touched it, never on load). */
+.form input:user-invalid,
+.form textarea:user-invalid {
+  border-color: var(--color-state-error);
+  background: var(--color-state-error-bg);
 }
 
 .subjectTrigger {
   all: unset;
   display: flex;
   width: 100%;
-  min-height: 3.3rem;
+  min-height: 52px;
   box-sizing: border-box;
   align-items: center;
   justify-content: space-between;
   padding: 0.8rem 1rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--color-border-strong);
+  font: 400 16px/1.5 var(--font-sans), system-ui, sans-serif;
   cursor: pointer;
 }
 
@@ -169,81 +186,85 @@
 .subjectMenu li {
   padding: 0.7rem 0.85rem;
   border-radius: 0.55rem;
-  color: var(--ink);
-  font-size: 0.86rem;
+  color: var(--color-text);
+  font-size: 15px;
   cursor: pointer;
 }
 
 .subjectMenu li[data-highlighted],
 .subjectMenu li:focus-visible {
-  background: rgba(68, 107, 74, 0.09);
+  background: var(--color-surface-sage);
 }
 
 .subjectMenu li[aria-selected="true"] {
-  color: var(--green);
-  font-weight: 700;
+  color: var(--color-brand);
+  font-weight: 500;
 }
 
+/* Send: the site's charcoal pill. */
 .form > button {
+  display: inline-flex;
   width: fit-content;
   min-width: 10.5rem;
-  min-height: 3.45rem;
-  margin-top: 0.15rem;
-  padding: 0.8rem 1.8rem;
-  border: 1px solid var(--color-button-primary-bg);
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0.25rem;
+  padding: 12px 24px;
+  border: 0;
   border-radius: 999px;
-  background: transparent;
-  color: var(--color-button-primary-bg);
-  font: 750 0.78rem/1 var(--font-dm-sans), system-ui, sans-serif;
+  background: var(--color-button-primary-bg);
+  color: var(--color-button-primary-text);
+  font: 500 14px/1 var(--font-sans), system-ui, sans-serif;
   cursor: pointer;
-  transition: background-color 220ms ease, color 220ms ease, transform 220ms ease;
+  transition: background-color var(--dur-fast) ease, transform var(--dur-press) var(--ease-out-strong);
 }
 
-.form > button:hover,
+.form > button:active:not(:disabled) {
+  transform: scale(0.97);
+  background: var(--color-button-primary-bg-pressed);
+}
+
 .form > button:focus-visible {
-  background: var(--color-button-primary-bg);
-  color: #fff;
-  transform: translateY(-1px);
+  outline: 2px solid var(--color-button-primary-bg);
+  outline-offset: 4px;
 }
 
 .form > button:disabled {
   cursor: progress;
-  opacity: 0.55;
+  opacity: 0.6;
 }
 
 .formError,
 .formSuccess {
   margin: 0;
-  font-size: 0.78rem;
-  font-weight: 650;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.45;
 }
 
-.formError { color: var(--color-state-error, #a63d32); }
-.formSuccess { color: var(--green); }
+.formError { color: var(--color-state-error); }
+.formSuccess { color: var(--color-state-success); }
 
+/* Ways to reach the team: three columns between hairlines, like the opener's rules. */
 .connected {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  min-height: 42rem;
-  border-block: 1px dashed var(--line);
+  border-block: 1px solid var(--color-border);
 }
 
 .connected > div {
   min-width: 0;
-  padding: clamp(4rem, 5.6vw, 5rem) clamp(2rem, 5vw, 5rem);
+  padding: clamp(4rem, 5.6vw, 5rem) clamp(2rem, 4vw, 4rem);
 }
 
 .connected > div + div {
-  border-left: 1px dashed var(--line);
+  border-left: 1px solid var(--color-border);
 }
 
 .connectedIntro h2 {
-  margin-bottom: 3.5rem;
-  font-size: clamp(3.2rem, 5vw, 5.7rem);
-  line-height: 0.9;
+  margin-bottom: 3rem;
 }
-
-.connectedIntro h2 em { display: block; }
 
 .connected dl,
 .connected dd {
@@ -252,113 +273,89 @@
 
 .connected dl {
   display: grid;
-  gap: 1.55rem;
+  gap: 1.5rem;
 }
 
 .connected dt {
-  margin-bottom: 0.28rem;
-  color: var(--muted);
-  font-size: 0.63rem;
-  font-weight: 750;
+  margin-bottom: 0.3rem;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 .connected dd,
-.connected a {
-  color: var(--ink);
-  font-size: 0.84rem;
-  font-weight: 580;
+.connected dd a {
+  color: var(--color-text);
+  font-size: 16px;
+  font-weight: 400;
   line-height: 1.5;
   overflow-wrap: anywhere;
   text-decoration: none;
 }
 
+.connected dd a {
+  text-decoration: underline;
+  text-decoration-color: var(--color-border-strong);
+  text-underline-offset: 5px;
+  transition: text-decoration-color var(--dur-fast) ease;
+}
+
 .connectedChannels {
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
+  gap: 3rem;
 }
 
 .connectedChannels dd {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.35rem 0.9rem;
+  gap: 0.35rem 1.25rem;
 }
 
 .connectedChannels > p {
   max-width: 24rem;
   margin: auto 0 0;
-  color: var(--ink);
-  font-size: clamp(1.15rem, 1.7vw, 1.65rem);
-  font-weight: 540;
-  line-height: 1.2;
-  letter-spacing: -0.035em;
+  color: var(--color-text);
+  font-size: clamp(20px, 1.7vw, 26px);
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
 }
 
+/* One calm photo, upright and unframed, with WhatsApp under it. */
 .connectedVisual {
-  position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
-  overflow: hidden;
+  gap: 1.5rem;
 }
 
-.yearMark {
-  position: absolute;
-  top: clamp(3rem, 5vw, 5rem);
-  right: clamp(2rem, 4vw, 4rem);
-  color: var(--green);
-  font-size: clamp(2.8rem, 5vw, 5.5rem);
-  font-weight: 420;
-  letter-spacing: -0.08em;
-}
-
-.photoStack {
+.connectedVisual figure {
   position: relative;
-  width: min(100%, 24rem);
-  margin: 5rem auto 2rem;
-  isolation: isolate;
-}
-
-.photoStack figure {
-  position: relative;
-  z-index: 3;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 4 / 5;
   margin: 0;
-  border: 0.7rem solid #fff;
-  transform: rotate(2deg);
-  box-shadow: 0 1.2rem 2.5rem rgba(24, 34, 25, 0.08);
+  overflow: hidden;
+  background: var(--color-surface-warm);
 }
 
-.photoStack figure img { object-fit: cover; }
-
-.photoStack i {
-  position: absolute;
-  inset: 4% -3% -3% 3%;
-  z-index: 2;
-  border: 0.7rem solid #fff;
-  background: #dde2d9;
-  transform: rotate(-5deg);
-}
-
-.photoStack i:last-child {
-  inset: -4% 4% 5% -5%;
-  z-index: 1;
-  background: #cbd5c9;
-  transform: rotate(5deg);
+.connectedVisual figure img {
+  object-fit: cover;
 }
 
 .connectedVisual > a {
-  display: flex;
+  display: inline-flex;
   width: fit-content;
+  min-height: 44px;
   align-items: center;
-  gap: 0.6rem;
-  border-bottom: 1px solid var(--green);
-  color: var(--green);
-  font-size: 0.78rem;
-  font-weight: 750;
+  gap: 8px;
+  color: var(--color-button-primary-bg);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 5px;
 }
+
+.connectedVisual > a svg { width: 16px; height: 16px; }
 
 .faqSection {
   display: grid;
@@ -370,46 +367,54 @@
 }
 
 .faqIntro h2 {
-  max-width: 30rem;
-  font-size: clamp(3rem, 4.5vw, 5rem);
-  line-height: 0.92;
+  max-width: 14ch;
 }
 
 .faqIntro > p:last-child {
   max-width: 24rem;
   margin: 1.5rem 0 0;
-  color: var(--muted);
-  font-size: 0.9rem;
+  color: var(--color-text-muted);
+  font-size: 16px;
   line-height: 1.6;
 }
 
+/* The FAQ rows follow the Services FAQ: 20px questions, a hairline plus that turns into a minus. */
 .faqList { display: grid; align-content: start; }
-.faqItem { border-top: 1px solid var(--line); }
-.faqItem:last-child { border-bottom: 1px solid var(--line); }
+.faqItem { border-bottom: 1px solid var(--color-border); }
+.faqItem:first-child { border-top: 1px solid var(--color-border); }
 
 .faqItem button {
-  display: grid;
+  display: flex;
   width: 100%;
-  min-height: 5.2rem;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 1rem;
+  min-height: 72px;
   align-items: center;
-  padding: 1.2rem 0;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 24px 0;
   border: 0;
   background: transparent;
-  color: var(--ink);
-  font: 680 0.95rem/1.4 var(--font-dm-sans), system-ui, sans-serif;
+  color: var(--color-text);
+  font: 400 20px/1.3 var(--font-sans), system-ui, sans-serif;
   text-align: left;
   cursor: pointer;
 }
 
-.faqItem button span:last-child { color: var(--color-button-primary-bg); font-size: 1.35rem; }
+.faqItem button:focus-visible {
+  outline: 2px solid var(--color-button-primary-bg);
+  outline-offset: 4px;
+}
+
+.plus { position: relative; flex: none; width: 16px; height: 16px; }
+.plus::before,
+.plus::after { content: ""; position: absolute; inset: 50% 0 auto; height: 1px; background: currentColor; }
+.plus::after { transform: rotate(90deg); transition: transform var(--dur-base) var(--ease-out-strong); }
+.faqItem button[aria-expanded="true"] .plus::after { transform: rotate(0deg); }
 
 .faqAnswer {
   display: grid;
   grid-template-rows: 0fr;
   opacity: 0;
-  transition: grid-template-rows 300ms ease, opacity 220ms ease;
+  transition: grid-template-rows var(--dur-base) var(--ease-out-strong), opacity var(--dur-fast) ease;
 }
 
 .faqAnswer[data-open="true"] { grid-template-rows: 1fr; opacity: 1; }
@@ -418,13 +423,19 @@
   min-height: 0;
   overflow: hidden;
   margin: 0;
-  padding: 0 3rem 1.3rem 0;
-  color: var(--muted);
-  font-size: 0.9rem;
-  line-height: 1.65;
+  padding: 0 40px 24px 0;
+  color: var(--color-text-muted);
+  font-size: 16px;
+  line-height: 1.6;
 }
 
 .scrollReveal { visibility: visible; }
+
+@media (hover: hover) and (pointer: fine) {
+  .form > button:hover:not(:disabled) { background: var(--color-button-primary-bg-hover); }
+  .connected dd a:hover { text-decoration-color: currentColor; }
+  .connectedVisual > a:hover { text-decoration-thickness: 2px; }
+}
 
 @media (max-width: 900px) {
   .contactHero,
@@ -437,24 +448,20 @@
   .contactGrid { gap: 3rem; }
 
   .connected { grid-template-columns: 1fr; }
-  .connected > div + div { border-top: 1px dashed var(--line); border-left: 0; }
-  .connectedChannels { min-height: 28rem; }
-  .connectedVisual { min-height: 38rem; }
-  .photoStack { width: min(82vw, 28rem); }
+  .connected > div + div { border-top: 1px solid var(--color-border); border-left: 0; }
+  .connectedVisual figure { width: min(100%, 28rem); }
 }
 
 @media (max-width: 640px) {
-  .contactHero { padding: 64px 0 4rem; }
-  .heroImage { min-height: 25rem; order: 0; }
-  .form { order: 1; }
+  .contactHero { padding: 48px 0 4rem; }
+  .heroImage { min-height: 25rem; }
   .fieldPair { grid-template-columns: 1fr; }
   .form > button { width: 100%; }
-  .connected > div { padding: 4rem 1rem; }
-  .connectedIntro h2 { font-size: 3.7rem; }
-  .connectedChannels { min-height: 25rem; }
-  .connectedVisual { min-height: 34rem; }
+  .connected > div { padding: 3.5rem 1rem; }
+  .connectedIntro h2 { margin-bottom: 2rem; }
+  .connectedChannels > p { margin-top: 0; }
   .faqSection { gap: 2rem; padding-block: 4rem 4.5rem; }
-  .faqIntro h2 { font-size: 3.35rem; }
+  .faqItem button { font-size: 18px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -464,5 +471,5 @@
 }
 
 :global(html[data-motion="reduced"]) .contactPage *,
-  :global(html[data-motion="reduced"]) .contactPage *::before,
-  :global(html[data-motion="reduced"]) .contactPage *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+:global(html[data-motion="reduced"]) .contactPage *::before,
+:global(html[data-motion="reduced"]) .contactPage *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }

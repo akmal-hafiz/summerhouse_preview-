@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { AnimatePresence, motion } from "motion/react";
 import ModalLayer from "@/components/common/ModalLayer";
 import { useScrollLock } from "@/hooks/useScrollLock";
 import type { GalleryEntry } from "./useGalleryEntries";
@@ -18,19 +19,26 @@ type GalleryLightboxProps = {
   returnFocusRef: React.MutableRefObject<HTMLElement | null>;
 };
 
-export default function GalleryLightbox({
+export default function GalleryLightbox({ index, ...viewer }: GalleryLightboxProps) {
+  return (
+    <AnimatePresence>
+      {index !== null && viewer.entries[index] ? <GalleryViewer key="viewer" index={index} {...viewer} /> : null}
+    </AnimatePresence>
+  );
+}
+
+function GalleryViewer({
   entries,
   index,
   onClose,
   onNavigate,
   returnFocusRef,
-}: GalleryLightboxProps) {
-  const open = index !== null && entries[index] !== undefined;
-  const entry = open ? entries[index] : null;
+}: GalleryLightboxProps & { index: number }) {
+  const entry = entries[index];
   const closeRef = useRef<HTMLButtonElement>(null);
   const [failedMediaId, setFailedMediaId] = useState<string | null>(null);
 
-  useScrollLock(open);
+  useScrollLock(true);
 
   const handleClose = useCallback(() => {
     onClose();
@@ -39,21 +47,18 @@ export default function GalleryLightbox({
   }, [onClose, returnFocusRef]);
 
   useEffect(() => {
-    if (!open) return;
     setFailedMediaId(null);
     closeRef.current?.focus();
 
     // Esc, Tab containment and the first focus on open belong to ModalLayer; arrows step through the list.
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "ArrowLeft" && index! > 0) onNavigate(index! - 1);
-      if (event.key === "ArrowRight" && index! < entries.length - 1) onNavigate(index! + 1);
+      if (event.key === "ArrowLeft" && index > 0) onNavigate(index - 1);
+      if (event.key === "ArrowRight" && index < entries.length - 1) onNavigate(index + 1);
     };
 
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, index, entries.length, onNavigate]);
-
-  if (!open || !entry || typeof document === "undefined") return null;
+  }, [index, entries.length, onNavigate]);
 
   const houseTag = entry.houseName
     ? [entry.houseName, entry.houseLocation].filter(Boolean).join(" · ")
@@ -61,7 +66,13 @@ export default function GalleryLightbox({
 
   return createPortal(
     <ModalLayer onClose={handleClose} aria-label={entry.title}>
-      <div className={styles.lightboxRoot} onClick={handleClose}>
+      <motion.div
+        className={styles.lightboxRoot}
+        onClick={handleClose}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1, transition: { duration: 0.18 } }}
+        exit={{ opacity: 0, transition: { duration: 0.16 } }}
+      >
         <button ref={closeRef} type="button" className={styles.lightboxClose} aria-label="Close" onClick={handleClose}>
           &#10005;
         </button>
@@ -93,7 +104,7 @@ export default function GalleryLightbox({
           </button>
         )}
   
-        <div className={styles.lightboxStage} onClick={(e) => e.stopPropagation()}>
+        <div className={styles.lightboxStage} data-sheet="free" onClick={(e) => e.stopPropagation()}>
           <div
             className={styles.lightboxMedia}
             data-video={entry.isVideo ? "true" : "false"}
@@ -147,7 +158,7 @@ export default function GalleryLightbox({
             </div>
           </div>
         </div>
-      </div>
+      </motion.div>
     </ModalLayer>,
     document.body,
   );

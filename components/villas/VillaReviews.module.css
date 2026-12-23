@@ -293,6 +293,11 @@
   box-shadow: var(--sh-shadow-soft);
 }
 
+.handle {
+  position: absolute;
+  inset: 0 0 auto;
+}
+
 .modalHeader {
   display: flex;
   align-items: flex-start;
@@ -306,15 +311,6 @@
   display: grid;
   gap: 0.3rem;
   min-width: 0;
-}
-
-.modalEyebrow {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
 }
 
 .modalTitle {

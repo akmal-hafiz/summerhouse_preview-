@@ -1,5 +1,9 @@
+import Navbar from "@/components/common/Navbar";
+
 export default function VillaDetailLoading() {
   return (
+    <div className="villa-detail-route-shell">
+    <Navbar alwaysSolid={true} />
     <main className="villa-detail-page villa-detail-page--preview">
       <section className="villa-detail-stage">
         <div className="villa-detail-frame">
@@ -23,5 +27,6 @@ export default function VillaDetailLoading() {
         </div>
       </section>
     </main>
+    </div>
   );
 }

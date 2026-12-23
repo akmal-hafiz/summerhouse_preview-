@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { useFooterSettings } from "@/hooks/useFooterSettings";
 import { useGlobalContactSettings } from "@/hooks/useGlobalContactSettings";
-import { buildEmailHref, buildWhatsAppHref, buildPhoneHref } from "@/lib/contact-settings";
+import { buildEmailHref, buildWhatsAppHref, buildPhoneHref, formatPhoneForDisplay } from "@/lib/contact-settings";
 import styles from "./Footer.module.css";
 import { isShowcasePreview } from "@/lib/showcase-preview";
 
@@ -67,7 +67,7 @@ export default function Footer() {
               <div className={styles.address}><h2>Address</h2><p>{contact.address}</p></div>
               <div className={styles.contactStack}>
                 <div className={styles.email}><h2>{footer.inquiriesHeading}</h2><a href={generalEmailHref}><span className={styles.emailPurpose}>Business</span>{contact.generalEmail}</a><a href={reservationEmailHref}><span className={styles.emailPurpose}>Reservations</span>{contact.reservationEmail}</a></div>
-                <div className={styles.phone}><h2>Phone</h2><a href={buildPhoneHref(contact.phone)}>{contact.phone}</a></div>
+                <div className={styles.phone}><h2>Phone</h2><a href={buildPhoneHref(contact.phone)}>{formatPhoneForDisplay(contact.phone)}</a></div>
               </div>
             </div>
             <div className={styles.linkGrid}>

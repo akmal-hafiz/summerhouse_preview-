@@ -177,7 +177,8 @@
 
 .leadMeta {
   display: flex;
-  gap: 0.75rem;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
   font-family: var(--font-dm-sans), system-ui, sans-serif;
   font-size: 0.72rem;
   letter-spacing: 0.22em;
@@ -191,9 +192,9 @@
   align-items: center;
 }
 
-.leadMeta span + span::before {
+.leadMeta span:not(:last-child)::after {
   content: "·";
-  margin: 0 0.75rem;
+  margin-left: 1.5rem;
   color: var(--color-text-disabled);
 }
 

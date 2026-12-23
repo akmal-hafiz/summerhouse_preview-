@@ -3,6 +3,7 @@
 import "./modal-layer.css";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useToastHost } from "@/components/providers/ToastProvider";
+import { useSheetDrag } from "@/hooks/useSheetDrag";
 import { keyboardInset } from "@/lib/visual-viewport";
 
 const FOCUSABLE =
@@ -29,7 +30,8 @@ type ModalLayerProps = {
  * A native modal <dialog> around an overlay's existing markup. Mount it only while the overlay is open:
  * showModal() gives the page behind inertness, focus containment and the top layer, and closing on
  * unmount hands focus back to whatever opened it. The dialog itself is an invisible full-viewport
- * frame, so the overlay keeps its own backdrop, panel and animations.
+ * frame, so the overlay keeps its own backdrop, panel and animations. A panel marked `data-sheet` also closes on a
+ * swipe down (hooks/useSheetDrag.ts).
  */
 export default function ModalLayer({ onClose, lockScroll = false, children, ...label }: ModalLayerProps) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -37,6 +39,7 @@ export default function ModalLayer({ onClose, lockScroll = false, children, ...l
   // closed dialog cannot take focus, so showModal() would otherwise send focus to the first button.
   const [isOpen, setIsOpen] = useState(false);
   useToastHost(ref);
+  useSheetDrag(ref, onClose);
 
   useLayoutEffect(() => {
     const dialog = ref.current;
@@ -97,6 +100,8 @@ export default function ModalLayer({ onClose, lockScroll = false, children, ...l
     <dialog
       ref={ref}
       className="modal-layer"
+      // Smooth scrolling (Lenis) would take the wheel for the page behind.
+      data-lenis-prevent
       {...label}
       onCancel={(event) => {
         // Let React close it, so exit animations still run.

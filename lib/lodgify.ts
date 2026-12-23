@@ -21,6 +21,7 @@ export {
   getAvailability,
   getAvailabilityForProperty,
   getAvailabilityMap,
+  findNextFreeStay,
   isRangeAvailable,
   getRangeAvailabilityStatus,
 } from "./lodgify/availability";
@@ -41,5 +42,6 @@ export {
   getVillaDetail,
   getVillaSearchOptions,
   getVillaSummaries,
+  hydrateVillaRoomFacts,
   searchAvailableVillas,
 } from "./lodgify/villas";

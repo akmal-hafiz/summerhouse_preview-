@@ -49,3 +49,26 @@ export function sheetLists(lists: WishlistSummary[], holding: number[], limit = 
 export function filledHeartAction(holding: number[]): "remove" | "ask" {
   return holding.length > 1 ? "ask" : "remove";
 }
+
+export type SheetOutcome = {
+  kind: "saved" | "removed" | "moved";
+  /** The one wishlist the toast names (where the villa went, or where it left); null for several or a deleted one. */
+  name: string | null;
+  count: number;
+  added: number[];
+  removed: number[];
+};
+
+/**
+ * The net change of one Save-to-wishlist sheet session (the villa's wishlists when it opened vs when it closed):
+ * what its single closing toast says, and what Undo must reverse. Null when nothing changed.
+ */
+export function sheetOutcome(before: number[], after: number[], lists: { id: number; name: string }[]): SheetOutcome | null {
+  const added = after.filter((id) => !before.includes(id));
+  const removed = before.filter((id) => !after.includes(id));
+  if (!added.length && !removed.length) return null;
+  const kind = added.length && removed.length ? "moved" : added.length ? "saved" : "removed";
+  const targets = added.length ? added : removed;
+  const name = targets.length === 1 ? lists.find((list) => list.id === targets[0])?.name ?? null : null;
+  return { kind, name, count: targets.length, added, removed };
+}

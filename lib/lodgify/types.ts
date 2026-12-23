@@ -43,6 +43,7 @@ export type LodgifyProperty = {
   country_code?: string;
   state?: string;
   address?: string;
+  hide_address?: boolean;
   latitude?: number;
   longitude?: number;
   location?: { name?: string };
@@ -68,6 +69,8 @@ export type VillaSearchParams = {
   guests?: number;
   minPrice?: number;
   maxPrice?: number;
+  bedrooms?: number;
+  sort?: "recommended" | "price-asc" | "price-desc";
 };
 
 export type LodgifyRateQuote = {
@@ -123,6 +126,8 @@ export type VillaSummary = {
   isFeatured: boolean;
   guests: number | null;
   bedrooms: number | null;
+  /** Shown in place of bedrooms for an open-plan home that has none. */
+  beds?: number | null;
   bathrooms: number | null;
 };
 
@@ -144,6 +149,7 @@ export type HomepageVillaCard = {
   priceLabel: string | null;
   guests: number | null;
   bedrooms: number | null;
+  beds?: number | null;
   bathrooms: number | null;
   href: string;
   images?: string[];
@@ -184,6 +190,8 @@ export type VillaDetail = {
   descriptionHtml: string;
   descriptionText: string;
   address: string;
+  /** The villa's address is hidden in Lodgify: the map point is only approximate. */
+  isLocationApproximate: boolean;
   city: string;
   country: string;
   latitude?: number;
@@ -203,8 +211,9 @@ export type VillaDetail = {
   roomTypeId: LodgifyId | null;
   rooms: LodgifyRoom[];
   guests: number;
-  bedrooms: number;
-  bathrooms: number;
+  bedrooms: number | null;
+  beds: number | null;
+  bathrooms: number | null;
 };
 
 export type PortfolioStats = {

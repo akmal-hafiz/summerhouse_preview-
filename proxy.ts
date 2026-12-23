@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { cmsSignInPath } from "@/lib/security/cms-entry";
 
 const LANGUAGE_COOKIE = "summerhouse_language";
 const COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 365; // 1 year
@@ -35,6 +36,12 @@ function detectLanguage(request: NextRequest): SiteLanguage {
 }
 
 export function proxy(request: NextRequest) {
+  // One sign-in for the whole site. Without the member service the website cannot sign admins in, so Payload's own form stays.
+  if (process.env.CUSTOMER_PILOT_ENABLED === "1") {
+    const signIn = cmsSignInPath(request.nextUrl, request.cookies.get("payload-token")?.value);
+    if (signIn) return NextResponse.redirect(new URL(signIn, request.url));
+  }
+
   const response = NextResponse.next();
 
   const existing = request.cookies.get(LANGUAGE_COOKIE)?.value;

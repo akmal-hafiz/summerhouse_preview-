@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
+import { AnimatePresence, motion } from "motion/react";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useAuthModal } from "@/components/providers/AuthModalProvider";
 import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
@@ -106,11 +107,12 @@ export default function MobileNavMenu({ language, toggleLanguage }: MobileNavMen
       >
         <MenuIcon open={open} />
       </button>
-      {mounted && open
+      {mounted
         ? createPortal(
-            // ModalLayer (native dialog) owns Esc, focus containment and the inert page behind.
-            <ModalLayer lockScroll onClose={() => closeMenu()} aria-label="Site navigation">
-              <div className="global-mobile-menu__portal">
+            <AnimatePresence>
+            {/* ModalLayer (native dialog) owns Esc, focus containment and the inert page behind. */}
+            {open ? <ModalLayer key="menu" lockScroll onClose={() => closeMenu()} aria-label="Site navigation">
+              <motion.div className="global-mobile-menu__portal" exit={{ opacity: 0, transition: { duration: 0.16 } }}>
                 <button
                   type="button"
                   className="global-mobile-menu__backdrop"
@@ -179,8 +181,9 @@ export default function MobileNavMenu({ language, toggleLanguage }: MobileNavMen
                     {language === "id" ? "English" : "Bahasa Indonesia"}
                   </button>
                 </LiquidDropdownSurface>
-              </div>
-            </ModalLayer>,
+              </motion.div>
+            </ModalLayer> : null}
+            </AnimatePresence>,
             document.body,
           )
         : null}

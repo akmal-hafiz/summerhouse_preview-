@@ -24,3 +24,31 @@ dialog.modal-layer::backdrop {
 dialog.modal-layer:focus-visible {
   outline: none;
 }
+
+/* Bottom sheets (hooks/useSheetDrag.ts, hooks/useSheetMotion.ts): one handle and one grip for all of them. */
+.sheet-handle { display: none; }
+
+@media not all and (min-width: 768px) and (min-height: 600px) {
+  .sheet-handle {
+    display: block;
+    flex: none;
+    width: 36px;
+    height: 4px;
+    margin: 8px auto 4px;
+    border-radius: 999px;
+    background: rgb(46 46 44 / 0.24);
+    transition: transform var(--dur-fast) var(--ease-out-strong), background-color var(--dur-fast) ease;
+  }
+
+  [data-sheet-grip] { touch-action: none; cursor: grab; }
+
+  [data-dragging] .sheet-handle { transform: scaleX(1.3); background: rgb(46 46 44 / 0.42); }
+}
+
+[data-sheet="free"] { touch-action: pan-y pinch-zoom; }
+[data-dragging], [data-dragging] * { cursor: grabbing; user-select: none; -webkit-user-select: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  :where(html:not([data-motion="full"])) .sheet-handle { transition: none; }
+}
+:where(html[data-motion="reduced"]) .sheet-handle { transition: none; }

@@ -4,7 +4,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { FiArrowLeft } from "react-icons/fi";
+import { FiArrowLeft, FiPlus } from "react-icons/fi";
+import EditorialPageIntro from "@/components/common/EditorialPageIntro";
+import introStyles from "@/components/common/EditorialPageIntro.module.css";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import type { VillaSearchResult } from "@/lib/lodgify";
 import { WISHLIST_COPY as COPY } from "@/lib/notifications/guest-messages";
@@ -26,10 +28,60 @@ const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 const EASE_IN_OUT = [0.77, 0, 0.175, 1] as const;
 
 /**
- * Saved villas: the member's wishlists as cards, and one wishlist's villas at `?list=<id>` (so Back returns to the
- * grid). Inside a wishlist the heart removes a villa from that wishlist only.
+ * Saved villas: the editorial opener (with "New wishlist"), the member's wishlists as cards, and one wishlist's villas
+ * at `?list=<id>` (so Back returns to the grid). Inside a wishlist the heart removes a villa from that wishlist only.
  */
 export default function SavedVillasClient({ villas }: SavedVillasClientProps) {
+  const { isAuthenticated, isLoading } = useAuth();
+  const { openAuth } = useAuthModal();
+  const router = useRouter();
+  const [creating, setCreating] = useState(false);
+  // The button is always there (no shift once the session is known); a guest is asked to sign in first.
+  const startCreate = () => {
+    if (isLoading) return;
+    if (isAuthenticated) setCreating(true);
+    else openAuth("login");
+  };
+
+  return (
+    <>
+      <EditorialPageIntro
+        id="saved-intro"
+        title="Your saved villas."
+        titleLines={["Your saved", "villas."]}
+        summary="Keep promising homes in one calm place, then book when your dates are ready."
+        actions={(
+          <>
+            <button type="button" className={introStyles.primaryAction} onClick={startCreate} aria-haspopup="dialog">
+              <FiPlus aria-hidden="true" />
+              {COPY.newWishlist}
+            </button>
+            <Link className={introStyles.textAction} href="/villas">Villa collection</Link>
+          </>
+        )}
+      />
+      <section className="villa-collection-list villa-saved-list">
+        <div className="villa-collection-shell">
+          <SavedVillasContent villas={villas} onCreate={startCreate} />
+        </div>
+      </section>
+      <AnimatePresence>
+        {creating ? (
+          <WishlistEditDialog
+            mode="create"
+            onClose={() => setCreating(false)}
+            onCreated={(id) => {
+              setCreating(false);
+              router.push(`/saved-villas?list=${id}`);
+            }}
+          />
+        ) : null}
+      </AnimatePresence>
+    </>
+  );
+}
+
+function SavedVillasContent({ villas, onCreate }: SavedVillasClientProps & { onCreate: () => void }) {
   const [state, setState] = useState<WishlistState>({ ids: [], lists: [], holding: {} });
   const [isReady, setIsReady] = useState(false);
   const { isAuthenticated, isLoading, wishlistStatus, refreshWishlist } = useAuth();
@@ -100,7 +152,7 @@ export default function SavedVillasClient({ villas }: SavedVillasClientProps) {
     <>
       <motion.div key={showGrid ? "all" : listId} {...viewMotion}>
         {showGrid ? (
-          <WishlistGrid state={state} villas={villas} />
+          <WishlistGrid state={state} villas={villas} onCreate={onCreate} />
         ) : list ? (
           <WishlistView list={list} villas={villas} onEdit={(mode) => setDialog({ mode, list })} />
         ) : (
@@ -129,13 +181,16 @@ export default function SavedVillasClient({ villas }: SavedVillasClientProps) {
   );
 }
 
-function WishlistGrid({ state, villas }: { state: WishlistState; villas: VillaSearchResult[] }) {
+function WishlistGrid({ state, villas, onCreate }: { state: WishlistState; villas: VillaSearchResult[]; onCreate: () => void }) {
   const { lists } = state;
   if (lists.length === 0) {
     return (
       <div className="villa-saved-empty">
         <p>{COPY.noWishlists}</p>
-        <Link href="/villas">Explore villas</Link>
+        <div className="villa-saved-empty__actions">
+          <button type="button" onClick={onCreate} aria-haspopup="dialog">{COPY.newWishlist}</button>
+          <Link href="/villas">Explore villas</Link>
+        </div>
       </div>
     );
   }

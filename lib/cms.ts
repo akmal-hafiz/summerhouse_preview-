@@ -189,14 +189,12 @@ export type CmsTestimonial = {
   isVerified?: boolean;
   reviewDate?: string | null;
   villaName?: string | null;
-  villaLocation?: string | null;
 };
 
 export type CmsVillaReview = {
   id: string;
   villaLodgifyId?: string | null;
   villaName?: string | null;
-  villaLocation?: string | null;
   reviewerName: string;
   reviewerLocation?: string | null;
   reviewerAvatarUrl?: string | null;

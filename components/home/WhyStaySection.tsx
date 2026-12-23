@@ -82,18 +82,11 @@ function normalizeRecognition(content?: WhyStayContent): WhyStayRecognition {
   return legacyAward ? { ...legacyAward, type: "award", is_visible: true } : fallbackRecognition;
 }
 
-// The facts of the recognition as a ruled list, in the same hairline language as the villa feature list above.
-function CreditFacts({ recognition }: { recognition: WhyStayRecognition }) {
-  const title = recognition.title || "Best Villa in Bali 2024";
-  return (
-    <ul className={styles.facts}>
-      <li>{recognition.type === "publication" ? "Publication" : "Award"}</li>
-      {recognition.issuer ? <li>{recognition.issuer}</li> : null}
-      <li className={styles.factTitle}>{title}</li>
-      {recognition.villa_name ? <li>{recognition.villa_name}</li> : null}
-      {recognition.year && !title.includes(recognition.year) ? <li>{recognition.year}</li> : null}
-    </ul>
-  );
+/** The recognition's facts the paragraph beside them does not already give, so nothing is read twice. */
+function creditFacts(recognition: WhyStayRecognition, copy: string) {
+  const said = copy.toLowerCase();
+  return [recognition.issuer, recognition.title, recognition.villa_name, recognition.year]
+    .filter((fact): fact is string => Boolean(fact?.trim()) && !said.includes(fact!.trim().toLowerCase()));
 }
 
 export default function WhyStaySection({ content }: { content?: WhyStayContent }) {
@@ -104,6 +97,8 @@ export default function WhyStaySection({ content }: { content?: WhyStayContent }
   const contextTitle = content?.context_title?.trim() || fallbackContextTitle;
   const supportingCopy = content?.supporting_copy?.trim() || fallbackSupportingCopy;
   const sourceName = recognition.name || "Honeycombers";
+  const facts = creditFacts(recognition, supportingCopy);
+  const showSource = Boolean(href) || facts.length > 0;
 
   useGSAP(
     () => {
@@ -142,7 +137,7 @@ export default function WhyStaySection({ content }: { content?: WhyStayContent }
           <h2 id="recognition-title" data-recognition-reveal>{contextTitle}</h2>
           <div className={styles.aside}>
             <p data-recognition-reveal>{supportingCopy}</p>
-            <div className={styles.credit} data-recognition-reveal>
+            {showSource ? <div className={styles.credit} data-recognition-reveal>
               {href ? (
                 <Link
                   className={styles.source}
@@ -157,8 +152,10 @@ export default function WhyStaySection({ content }: { content?: WhyStayContent }
               ) : (
                 <p className={styles.source}>{sourceName}</p>
               )}
-              <CreditFacts recognition={recognition} />
-            </div>
+              {facts.length > 0 ? (
+                <ul className={styles.facts}>{facts.map((fact) => <li key={fact}>{fact}</li>)}</ul>
+              ) : null}
+            </div> : null}
           </div>
         </header>
       </div>

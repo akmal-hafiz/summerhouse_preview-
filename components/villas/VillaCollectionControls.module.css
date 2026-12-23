@@ -1,0 +1,777 @@
+/* /villas search bar, Filters trigger, inline Sort control, active filter chips, and Filters ModalLayer sheet.
+   Uses Summerhouse :root design tokens, Outfit typography, and zero literal brand overrides. */
+
+.stickyBand {
+  position: sticky;
+  top: 76px;
+  z-index: 35;
+  padding: 12px 0;
+  background: var(--color-page);
+}
+
+.searchBarRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.desktopSearch {
+  min-width: 0;
+}
+
+/* Refine desktop /villas listing search bar into a calm porcelain capsule with >= 4.5:1 label contrast
+   and zero rounded side-border warnings (scoped strictly to .desktopSearch on /villas). */
+.desktopSearch :global(.villa-search-form--listing) {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.45fr) minmax(0, 0.9fr) auto;
+  align-items: center;
+  gap: 4px;
+  min-height: 54px;
+  padding: 4px 5px 4px 8px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 999px;
+  background: var(--color-surface-raised);
+  box-shadow: 0 10px 26px -14px rgba(46, 46, 44, 0.18);
+}
+
+.desktopSearch :global(.villa-search-form__group) {
+  position: relative;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.desktopSearch :global(.villa-search-form__group + .villa-search-form__group) {
+  border-left: 1px solid var(--color-border);
+}
+
+.desktopSearch :global(.villa-search-form__group > button) {
+  min-height: 44px;
+  padding: 0.35rem 2.15rem 0.35rem 1.05rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: none;
+}
+
+.desktopSearch :global(.villa-search-form__group--dates) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px;
+  border: 0;
+  border-left: 1px solid var(--color-border);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.desktopSearch :global(.villa-search-form__group--dates > button) {
+  position: relative;
+  min-height: 44px;
+  padding: 0.35rem 0.95rem;
+  border: 0;
+  border-radius: 999px;
+  box-shadow: none;
+}
+
+.desktopSearch :global(.villa-search-form__group--dates > button:first-child) {
+  border-right: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .desktopSearch :global(.villa-search-form__group > button:hover),
+  .desktopSearch :global(.villa-search-form__group--dates > button:hover) {
+    background: rgba(46, 46, 44, 0.045);
+  }
+}
+
+.desktopSearch :global(.villa-search-form__group span) {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.15;
+}
+
+.desktopSearch :global(.villa-search-form__group strong) {
+  margin-top: 1px;
+  color: var(--color-text);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.desktopSearch :global(.villa-search-form__group strong.is-empty) {
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.desktopSearch :global(.villa-search-form__chevron) {
+  right: 0.85rem;
+  width: 1rem;
+  height: 1rem;
+  color: var(--color-text-muted);
+}
+
+.desktopSearch :global(.villa-search-form__submit) {
+  min-height: 44px;
+  padding: 0 1.25rem;
+  border-radius: 999px;
+  background: var(--color-button-primary-bg);
+  color: var(--color-button-primary-text);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.mobileSearch {
+  display: none;
+  min-width: 0;
+}
+
+.filtersButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 54px;
+  padding: 0 1.25rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 999px;
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 10px 26px -14px rgba(46, 46, 44, 0.2);
+  transition: background-color 180ms var(--ease-editorial), border-color 180ms var(--ease-editorial), transform 140ms var(--ease-editorial);
+}
+
+.filtersButtonActive {
+  border-color: var(--color-text);
+}
+
+.filtersIcon {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+}
+
+.filtersBadge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--brand-primary);
+  color: var(--color-text-on-brand);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.filtersButton:active {
+  transform: scale(0.98);
+}
+
+.filtersButton:focus-visible,
+.sortTrigger:focus-visible,
+.sortOption:focus-visible,
+.filterChip:focus-visible,
+.clearFiltersLink:focus-visible,
+.choicePill:focus-visible,
+.clearLink:focus-visible,
+.applyButton:focus-visible,
+.modalClose:focus-visible {
+  outline: 2px solid var(--color-button-primary-bg);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .filtersButton:hover {
+    border-color: rgba(46, 46, 44, 0.34);
+    background: #ffffff;
+  }
+}
+
+/* Results summary + inline Sort control + filter chips */
+.resultsBand {
+  position: relative;
+  z-index: 25;
+  padding: 0 0 16px;
+}
+
+.resultsTopRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 44px;
+}
+
+.resultsCount {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Inline Sort control (lives right beside results count on desktop and phone) */
+.sortWrap {
+  position: relative;
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+.sortTrigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  /* Text only, so Filters stays the one framed control; the end sits on the grid's edge. */
+  margin-right: -4px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.sortPrefix {
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.sortValue {
+  color: var(--color-text);
+  font-weight: 500;
+}
+
+.sortChevron {
+  width: 15px;
+  height: 15px;
+  color: var(--color-text-muted);
+  transition: transform 180ms var(--ease-editorial);
+}
+
+.sortChevronOpen {
+  transform: rotate(180deg);
+}
+
+.sortMenu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 60;
+  display: grid;
+  gap: 4px;
+  min-width: 210px;
+  max-width: calc(100vw - 2rem);
+  padding: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  background: var(--color-surface-raised);
+  box-shadow: 0 18px 40px -12px rgba(46, 46, 44, 0.18);
+  transform-origin: top right;
+  transition: opacity var(--dur-fast) var(--ease-out-strong), transform var(--dur-fast) var(--ease-out-strong);
+}
+
+@starting-style {
+  .sortMenu {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+.sortOption {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 42px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 140ms var(--ease-editorial), color 140ms var(--ease-editorial);
+}
+
+.sortOptionSelected {
+  background: var(--color-button-primary-bg);
+  color: var(--color-button-primary-text);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sortTrigger:hover .sortValue {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .sortOption:not(.sortOptionSelected):hover {
+    background: rgba(46, 46, 44, 0.06);
+  }
+}
+
+/* Filter-only removable chips */
+.chipsRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.filterChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 36px;
+  padding: 0 0.75rem 0 0.9rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 999px;
+  background: var(--color-surface-warm);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color 140ms var(--ease-editorial), border-color 140ms var(--ease-editorial);
+}
+
+.filterChip svg {
+  width: 14px;
+  height: 14px;
+  color: var(--color-text-muted);
+}
+
+.clearFiltersLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 0.5rem;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .filterChip:hover {
+    border-color: rgba(46, 46, 44, 0.32);
+    background: #eae2d4;
+  }
+
+  .clearFiltersLink:hover {
+    color: var(--color-text);
+  }
+}
+
+/* Filters ModalLayer (desktop centered dialog + phone bottom sheet riding --keyboard-inset) */
+.modalShell {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+}
+
+.modalBackdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(31, 31, 29, 0.42);
+}
+
+.modalPanel {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  width: min(520px, 100%);
+  max-height: min(86vh, calc(var(--vv-height, 100vh) - 2rem));
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 24px;
+  background: var(--color-page);
+  color: var(--color-text);
+  box-shadow: 0 28px 64px -18px rgba(26, 27, 25, 0.28);
+}
+
+.handle {
+  position: absolute;
+  inset: 0 0 auto;
+}
+
+.modalHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.modalTitle {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.modalClose {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -0.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.modalClose svg {
+  width: 20px;
+  height: 20px;
+}
+
+.modalForm {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+.modalBody {
+  display: grid;
+  gap: 32px;
+  padding: 24px;
+  overflow-y: auto;
+}
+
+.section {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.sectionLegend {
+  padding: 0;
+  margin-bottom: 12px;
+  color: var(--color-text);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* Three ranges: one row in the dialog, a stack in the sheet, never two and a leftover. */
+.presetRow {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 8px;
+}
+
+.presetRow > button {
+  padding-inline: 8px;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.bedroomRow {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.choicePill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 999px;
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.84375rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color 150ms var(--ease-editorial), border-color 150ms var(--ease-editorial), color 150ms var(--ease-editorial);
+}
+
+.bedroomPill {
+  padding: 0;
+}
+
+.choicePillActive {
+  border-color: var(--color-button-primary-bg);
+  background: var(--color-button-primary-bg);
+  color: var(--color-button-primary-text);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .choicePill:not(.choicePillActive):hover {
+    border-color: rgba(46, 46, 44, 0.38);
+    background: #ffffff;
+  }
+
+  .modalClose:hover {
+    background: rgba(46, 46, 44, 0.06);
+    color: var(--color-text);
+  }
+}
+
+.priceGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.priceField {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.fieldLabel {
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.currencyBox {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 46px;
+  padding: 0 0.85rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 14px;
+  background: var(--color-surface-raised);
+  transition: border-color 150ms var(--ease-editorial), box-shadow 150ms var(--ease-editorial);
+}
+
+.currencyBox:focus-within {
+  border-color: var(--color-button-primary-bg);
+  box-shadow: var(--sh-focus-ring);
+}
+
+.currencyPrefix {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.currencyBox input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.currencyBox input::placeholder {
+  color: var(--color-text-soft);
+}
+
+.modalFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 16px 24px;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-page);
+}
+
+.clearLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.4rem;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.clearLink:disabled {
+  color: var(--color-text-disabled);
+  cursor: default;
+  text-decoration: none;
+}
+
+.applyButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0 1.45rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-button-primary-bg);
+  color: var(--color-button-primary-text);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color 160ms var(--ease-editorial), transform 140ms var(--ease-editorial);
+}
+
+.applyButton:active {
+  transform: scale(0.98);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .applyButton:hover {
+    background: var(--color-button-primary-bg-hover);
+  }
+}
+
+/* Phones: the search pill gets the row, Filters becomes a round button beside it. */
+@media (max-width: 760px) {
+  .stickyBand {
+    top: 68px;
+  }
+
+  .searchBarRow {
+    gap: 8px;
+  }
+
+  .desktopSearch {
+    display: none;
+  }
+
+  .mobileSearch {
+    display: block;
+  }
+
+  .filtersButton {
+    position: relative;
+    width: 56px;
+    min-height: 56px;
+    padding: 0;
+  }
+
+  .filtersIcon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .filtersLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .filtersBadge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    box-shadow: 0 0 0 2px var(--color-page);
+  }
+}
+
+/* The sheet's own size rule, the same as every other sheet (hooks/useSheetMotion.ts). */
+@media not all and (min-width: 768px) and (min-height: 600px) {
+  .modalShell {
+    align-items: end;
+    padding: 0;
+    padding-bottom: var(--keyboard-inset, 0px);
+  }
+
+  .modalPanel {
+    width: min(100%, 568px);
+    max-height: min(88dvh, calc(var(--vv-height, 100dvh) - 1rem));
+    border-width: 1px 0 0;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
+  .modalHeader {
+    padding: 20px 20px 8px;
+  }
+
+  .modalBody {
+    padding: 20px;
+  }
+
+  .presetRow {
+    grid-template-columns: 1fr;
+  }
+
+  .presetRow > button {
+    font-size: 0.875rem;
+  }
+
+  .modalFooter {
+    padding: 12px 20px calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global(html:not([data-motion="full"])) .filtersButton,
+  :global(html:not([data-motion="full"])) .sortMenu,
+  :global(html:not([data-motion="full"])) .sortChevron,
+  :global(html:not([data-motion="full"])) .sortOption,
+  :global(html:not([data-motion="full"])) .filterChip,
+  :global(html:not([data-motion="full"])) .choicePill,
+  :global(html:not([data-motion="full"])) .applyButton {
+    transition: none;
+    transform: none;
+  }
+}
+
+:global(html[data-motion="reduced"]) .filtersButton,
+:global(html[data-motion="reduced"]) .sortMenu,
+:global(html[data-motion="reduced"]) .sortChevron,
+:global(html[data-motion="reduced"]) .sortOption,
+:global(html[data-motion="reduced"]) .filterChip,
+:global(html[data-motion="reduced"]) .choicePill,
+:global(html[data-motion="reduced"]) .applyButton {
+  transition: none;
+  transform: none;
+}

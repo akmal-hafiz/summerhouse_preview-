@@ -48,6 +48,7 @@ export const metadata: Metadata = {
   },
 };
 
+import NavigationProgress from "@/components/common/NavigationProgress";
 import SmoothScrolling from "@/components/common/SmoothScrolling";
 import { MotionPreferenceProvider } from "@/components/providers/MotionPreferenceProvider";
 import { AuthProvider } from "@/components/providers/AuthProvider";
@@ -77,6 +78,7 @@ export default function RootLayout({
         <MotionPreferenceProvider><AuthProvider>
           <LanguageProvider>
             <ToastProvider>
+              <NavigationProgress />
               <SavedVillasNotifier />
               <AuthModalProvider>
                 <SmoothScrolling>

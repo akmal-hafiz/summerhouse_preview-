@@ -1,4 +1,5 @@
 import { isValidDateRange } from "@/lib/date";
+import { filterAndSortVillas, normalizePriceRange } from "@/lib/villas-filters";
 import { cache } from "react";
 import {
   getCmsBaliCollections,
@@ -167,6 +168,24 @@ export async function getVillaSummaries() {
   return compact(properties.map(propertyToSummary));
 }
 
+export async function hydrateVillaRoomFacts(villas: VillaSearchResult[]): Promise<VillaSearchResult[]> {
+  return mapWithConcurrency(villas, lodgifyResilienceConfig.roomsConcurrency, async (villa) => {
+    if (villa.guests && villa.bedrooms && villa.bathrooms) return villa;
+    const rooms = await fetchPropertyRooms(villa.id);
+    if (rooms.length === 0) return villa;
+    const facts = getRoomFacts(rooms);
+    const capacity = getCapacityFromRooms(rooms) || facts.guests || villa.guests || villa.capacity;
+    return {
+      ...villa,
+      guests: villa.guests || facts.guests || capacity || null,
+      bedrooms: villa.bedrooms || facts.bedrooms || null,
+      beds: facts.beds,
+      bathrooms: villa.bathrooms || facts.bathrooms || null,
+      capacity: villa.capacity || capacity || 0,
+    };
+  });
+}
+
 /** Publicly eligible properties: unique by ID, active, with a name (same rule used by search/homepage). */
 async function getEligibleProperties(): Promise<LodgifyProperty[]> {
   const properties = await fetchProperties();
@@ -202,6 +221,7 @@ export async function getVillaDetail(id: string | number): Promise<VillaDetail |
     descriptionHtml: property.description || "",
     descriptionText: getDescriptionText(property),
     address: [property.address, property.city, property.country].filter(Boolean).join(", "),
+    isLocationApproximate: property.hide_address === true,
     city: property.city || "Bali",
     country: property.country || "Indonesia",
     latitude: property.latitude,
@@ -251,6 +271,7 @@ export async function getVillaSearchOptions() {
 
   return {
     locations,
+    prices,
     priceRange: {
       min: prices.length ? Math.min(...prices) : null,
       max: prices.length ? Math.max(...prices) : null,
@@ -278,6 +299,7 @@ function propertyToHomepageVillaCard(
     priceLabel: summary.priceLabel,
     guests: capacity,
     bedrooms: facts.bedrooms || summary.bedrooms,
+    beds: facts.beds,
     bathrooms: facts.bathrooms || summary.bathrooms,
     href: `/villas/${summary.id}`,
     images: images,
@@ -471,7 +493,7 @@ export async function getHomepageSignatureVilla(): Promise<SignatureVilla | null
     title: cms?.title?.trim() || "Most Exclusive Stay",
     subtitle,
     whyThisHome: cms?.why_this_home?.trim() || `${subtitle} Chosen for tropical architecture, privacy, and full-villa comfort.`,
-    description: cms?.description?.trim() || `A private ${villa.bedrooms ? `${villa.bedrooms}-bedroom ` : ""}estate with pool, full-villa comfort, and a calm island rhythm.`,
+    description: cms?.description?.trim() || `A private ${villa.bedrooms ? `${villa.bedrooms}-bedroom ` : ""}home with full-villa comfort and a calm island rhythm.`,
     address: property.city ? `${property.city}, Bali` : "Bali",
     images,
     award,
@@ -695,13 +717,15 @@ export async function searchAvailableVillas(params: VillaSearchParams = {}) {
   const properties = (await fetchProperties()).filter((property) => property.is_active !== false);
   const hasDates = isValidDateRange(params.checkIn, params.checkOut);
   const guests = normalizeGuestCount(params);
+  const { minPrice, maxPrice } = normalizePriceRange(params.minPrice, params.maxPrice);
   const availabilityByProperty: Record<string, ReturnType<typeof buildAvailabilityMapFromItems>> = {};
   const candidateProperties = properties.filter((property) => {
     if (!matchesLocation(property, params.location, params.match)) return false;
 
     const comparablePrice = getComparablePrice(property);
-    if (params.minPrice && comparablePrice && comparablePrice < params.minPrice) return false;
-    if (params.maxPrice && comparablePrice && comparablePrice > params.maxPrice) return false;
+    if ((minPrice !== undefined || maxPrice !== undefined) && comparablePrice <= 0) return false;
+    if (minPrice !== undefined && comparablePrice < minPrice) return false;
+    if (maxPrice !== undefined && comparablePrice > maxPrice) return false;
 
     return true;
   });
@@ -731,9 +755,16 @@ export async function searchAvailableVillas(params: VillaSearchParams = {}) {
     logServerWarning("[lodgify:rooms-batch]", { emptyResults: emptyRoomResults, total: candidateProperties.length });
   }
 
-  return compact(detailed).filter((villa) => {
+  const available = compact(detailed).filter((villa) => {
     if (guests > villa.capacity) return false;
     if (!villa.isAvailableForSearch) return false;
     return true;
+  });
+
+  return filterAndSortVillas(available, {
+    minPrice,
+    maxPrice,
+    bedrooms: params.bedrooms,
+    sort: params.sort ?? "recommended",
   });
 }

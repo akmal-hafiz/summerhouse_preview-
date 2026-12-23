@@ -53,7 +53,16 @@ export function formatPrice(price: unknown, currencyCode = "IDR") {
   }
 }
 
-export function normalizeProperty(value: Record<string, unknown>): LodgifyProperty {
+/** Owners can hide a villa's address in Lodgify. Then no street leaves the server, and the map point is rounded to about 1 km. */
+export function hidePrivateLocation(property: Record<string, unknown>): Record<string, unknown> {
+  if (property.hide_address !== true) return property;
+  const { address: _address, zip: _zip, ...rest } = property;
+  const round = (coordinate: unknown) => typeof coordinate === "number" ? Math.round(coordinate * 100) / 100 : coordinate;
+  return { ...rest, latitude: round(rest.latitude), longitude: round(rest.longitude) };
+}
+
+export function normalizeProperty(input: Record<string, unknown>): LodgifyProperty {
+  const value = hidePrivateLocation(input);
   const location = getRecord(value, "location");
 
   return {
@@ -73,6 +82,7 @@ export function normalizeProperty(value: Record<string, unknown>): LodgifyProper
     country_code: asOptionalString(value.country_code),
     state: asOptionalString(value.state),
     address: asOptionalString(value.address),
+    hide_address: value.hide_address === true,
     latitude: asNumber(value.latitude),
     longitude: asNumber(value.longitude),
     location: {
@@ -254,12 +264,14 @@ export function getComparablePrice(property: LodgifyProperty) {
 export function getRoomFacts(rooms: LodgifyRoom[] = [], property: LodgifyProperty = {}) {
   const firstRoom = rooms[0] || {};
   const roomAmenities = flattenAmenities(firstRoom.amenities);
-  const bedCount = roomAmenities.filter((item) => /bed/i.test(item)).length;
+  // Lodgify writes these as "2 Bedroom" and "1 King bed"; "Bed linen" carries no number and counts for nothing.
+  const count = (pattern: RegExp) => roomAmenities.reduce((sum, item) => sum + Number(pattern.exec(item.trim())?.[1] || 0), 0);
 
   return {
     guests: firstRoom.max_people || property.max_people || property.max_guests || 2,
-    bedrooms: firstRoom.bedrooms || property.bedrooms || property.rooms_count || Math.max(bedCount, 1),
-    bathrooms: firstRoom.bathrooms || property.bathrooms || property.bathrooms_count || 1,
+    bedrooms: firstRoom.bedrooms || property.bedrooms || property.rooms_count || count(/^(\d+) bedrooms?$/i) || null,
+    beds: count(/^(\d+) .*\bbeds?$/i) || null,
+    bathrooms: firstRoom.bathrooms || property.bathrooms || property.bathrooms_count || null,
   };
 }
 

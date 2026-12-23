@@ -12,24 +12,18 @@
   align-items: center;
   justify-content: center;
   padding: clamp(1rem, 3vw, 2rem) max(clamp(1rem, 3vw, 2rem), env(safe-area-inset-right, 0px)) clamp(1rem, 3vw, 2rem) max(clamp(1rem, 3vw, 2rem), env(safe-area-inset-left, 0px));
-  background: rgba(26, 26, 26, 0.48);
-  animation: auth-overlay-in 180ms ease;
   overflow-y: auto;
 }
 
-@keyframes auth-overlay-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+.auth-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(26, 26, 26, 0.48);
 }
 
 .auth-modal-shell {
+  position: relative;
   width: min(100%, 568px);
-  animation: auth-panel-in 240ms var(--auth-ease);
-}
-
-@keyframes auth-panel-in {
-  from { opacity: 0; transform: translateY(12px) scale(0.98); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 .auth-modal-panel {
@@ -56,10 +50,10 @@
 
 .auth-modal-close {
   position: absolute;
-  top: 1.15rem;
-  right: 1.15rem;
-  width: 38px;
-  height: 38px;
+  top: 1rem;
+  right: 1rem;
+  width: 44px;
+  height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -186,21 +180,11 @@
   font-size: inherit;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  :where(html:not([data-motion="full"])) .auth-modal-overlay,
-  :where(html:not([data-motion="full"])) .auth-modal-shell {
-    animation: none !important;
-  }
-}
-
-@media (max-width: 520px) {
+/* The same bottom sheet as everywhere else (hooks/useSheetMotion.ts). */
+@media not all and (min-width: 768px) and (min-height: 600px) {
   .auth-modal-overlay {
     align-items: flex-end;
     padding: 0;
-  }
-
-  .auth-modal-shell {
-    width: 100%;
   }
 
   /* iOS shrinks only the visual viewport for the keyboard. ModalLayer publishes --vv-height and
@@ -211,13 +195,18 @@
   }
 
   .auth-modal-panel {
-    border-radius: 28px 28px 0 0;
+    border-radius: 24px 24px 0 0;
     padding: 2rem max(1.5rem, env(safe-area-inset-right, 0px)) max(2.25rem, env(safe-area-inset-bottom)) max(1.5rem, env(safe-area-inset-left, 0px));
     max-height: calc(var(--vv-height, 100dvh) - 12px);
     overflow-y: auto;
     overscroll-behavior: contain;
     transform: translateY(calc(-1 * var(--keyboard-inset, 0px)));
     transition: transform var(--dur-base) var(--ease-drawer);
+  }
+
+  .auth-modal-handle {
+    position: absolute;
+    inset: 0 0 auto;
   }
 
   dialog[data-keyboard="open"] .auth-modal-brand {
@@ -238,8 +227,3 @@
     transition: none;
   }
 }
-
-:where(html[data-motion="reduced"]) .auth-modal-overlay,
-  :where(html[data-motion="reduced"]) .auth-modal-shell {
-    animation: none !important;
-  }

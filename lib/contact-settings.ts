@@ -53,6 +53,17 @@ export function resolveGlobalContactSettings(
   };
 }
 
+/**
+ * A phone number as people read it: an Indonesian mobile number (+62 8xx, or 08xx) in groups of 3-4-4(+),
+ * "+62 819 3238 7121". Anything else is shown as the CMS has it.
+ */
+export function formatPhoneForDisplay(value: string): string {
+  const digits = value.replace(/\D/g, "");
+  const national = digits.startsWith("62") ? digits.slice(2) : digits.startsWith("0") ? digits.slice(1) : "";
+  if (!/^8\d{8,11}$/.test(national) || !/^\+?[\d\s().-]+$/.test(value.trim())) return value;
+  return `+62 ${national.slice(0, 3)} ${national.slice(3, 7)} ${national.slice(7)}`;
+}
+
 export function buildWhatsAppHref(value: string, message?: string): string {
   const digits = value.replace(/\D/g, "");
   if (digits.length < 8) return "";

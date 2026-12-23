@@ -1,5 +1,4 @@
 import React from "react";
-import Link from "next/link";
 import Navbar from "@/components/common/Navbar";
 import Footer from "@/components/common/Footer";
 import SavedVillasClient from "@/components/villas/SavedVillasClient";
@@ -21,22 +20,8 @@ export default async function SavedVillasPage() {
       <Navbar alwaysSolid />
 
       <main>
-        {/* Same opener as /villas (heading, one-line lede, companion link on the right), so the two read as one place. */}
-        <header className="villa-collection-hero">
-          <div className="villa-collection-shell">
-            <div className="villa-collection-hero-copy">
-              <h1>Your saved villas.</h1>
-              <p>Keep promising homes in one calm place, then book when your dates are ready.</p>
-            </div>
-            <Link className="villa-collection-saved-link" href="/villas">Villa collection</Link>
-          </div>
-        </header>
-
-        <section className="villa-collection-list villa-saved-list">
-          <div className="villa-collection-shell">
-            <SavedVillasClient villas={villas} />
-          </div>
-        </section>
+        {/* The editorial opener shared with Gallery, About and Contact; the client adds its actions. */}
+        <SavedVillasClient villas={villas} />
       </main>
 
       <Footer />

@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { createPortal } from "react-dom";
-import ModalLayer from "@/components/common/ModalLayer";
-import { formatAmenityName, selectAmenityHighlights } from "@/lib/villa-detail-format";
+import { AnimatePresence } from "motion/react";
+import VillaInfoSheet from "@/components/booking/VillaInfoSheet";
+import { formatAmenityName, mergeAmenityHighlights } from "@/lib/villa-detail-format";
 
 type AmenityGroup = {
   key: string;
@@ -17,10 +17,10 @@ type VillaAmenitiesProps = {
 };
 
 const iconForGroup = (key: string) => {
-  if (key.includes("bathroom")) return "bathtub";
+  if (key.includes("bathroom") || key.includes("tub")) return "bathtub";
   if (key.includes("kitchen")) return "skillet";
-  if (key.includes("internet")) return "wifi";
-  if (key.includes("heating")) return "ac_unit";
+  if (key.includes("internet") || key.includes("wifi")) return "wifi";
+  if (key.includes("heating") || key.startsWith("air")) return "ac_unit";
   if (key.includes("sleeping")) return "bed";
   if (key.includes("parking")) return "local_parking";
   if (key.includes("outdoor")) return "deck";
@@ -29,16 +29,12 @@ const iconForGroup = (key: string) => {
 
 export default function VillaAmenities({ groups, preview = [] }: VillaAmenitiesProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const visibleItems = selectAmenityHighlights(groups, 10);
+  const visibleItems = mergeAmenityHighlights(groups, preview, 10);
 
   if (groups.length === 0) return null;
 
   return (
     <>
-      {preview.length > 0 && (
-        <p className="villa-detail-amenities-preview">{preview.map(formatAmenityName).join(" · ")}</p>
-      )}
-
       <div className="villa-detail-amenities">
         {visibleItems.map(({ groupKey, item }) => (
           <div key={`${groupKey}-${item}`} className="villa-detail-amenity">
@@ -52,17 +48,9 @@ export default function VillaAmenities({ groups, preview = [] }: VillaAmenitiesP
         Show all {groups.reduce((total, group) => total + group.items.length, 0)} amenities
       </button>
 
-      {isOpen && createPortal(
-        <ModalLayer lockScroll onClose={() => setIsOpen(false)} aria-label="All amenities">
-          <div className="villa-modal" data-lenis-prevent>
-            <div className="villa-modal__backdrop" onClick={() => setIsOpen(false)} />
-            <div className="villa-modal__scroll" data-lenis-prevent>
-              <div className="villa-modal__panel villa-modal__panel--amenities">
-                <div className="villa-modal__header">
-                  <h2>What this place offers</h2>
-                  <button type="button" onClick={() => setIsOpen(false)} aria-label="Close amenities">Close</button>
-                </div>
-  
+      <AnimatePresence>
+        {isOpen ? (
+          <VillaInfoSheet key="amenities" kind="amenities" title="What this place offers" onClose={() => setIsOpen(false)}>
                 <div className="villa-amenities-modal__groups">
                   {groups.map((group) => (
                     <section key={group.key}>
@@ -78,12 +66,9 @@ export default function VillaAmenities({ groups, preview = [] }: VillaAmenitiesP
                     </section>
                   ))}
                 </div>
-              </div>
-            </div>
-          </div>
-        </ModalLayer>,
-        document.body
-      )}
+          </VillaInfoSheet>
+        ) : null}
+      </AnimatePresence>
     </>
   );
 }

@@ -4,12 +4,12 @@
 
 .trigger {
   display: flex; align-items: center; gap: 14px; width: 100%; min-height: 56px;
-  padding: 8px 8px 8px 22px; border: 0; border-radius: 999px;
+  padding: 8px 8px 8px 20px; border: 0; border-radius: 999px;
   background: rgb(250 250 249 / .9); color: var(--color-text); text-align: left; cursor: pointer;
   box-shadow: 0 10px 28px -14px rgb(10 20 12 / .45);
   transition: transform 160ms cubic-bezier(.23, 1, .32, 1), box-shadow 200ms ease, background-color 200ms ease;
 }
-.wrap[data-filled] .trigger { padding-right: 106px; }
+.wrap[data-filled] .trigger { padding-right: 98px; }
 .trigger:active { transform: scale(.98); }
 /* Two rings, dark then light, so focus shows on both bright and dark frames. */
 .trigger:focus-visible { outline: 2px solid var(--color-button-primary-bg); outline-offset: 2px; box-shadow: 0 0 0 6px rgb(250 250 249 / .9); }
@@ -28,12 +28,12 @@
 
 /* Clear sits well away from the search circle, behind a hairline, so a slip does not wipe the search. */
 .clear {
-  position: absolute; top: 50%; right: 64px; translate: 0 -50%;
+  position: absolute; top: 50%; right: 54px; translate: 0 -50%;
   display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%;
   background: transparent; color: var(--color-text-muted); cursor: pointer;
   transition: background-color 160ms ease, color 160ms ease, transform 160ms cubic-bezier(.23, 1, .32, 1);
 }
-.clear::after { content: ""; position: absolute; right: -9px; top: 10px; bottom: 10px; width: 1px; background: rgb(46 46 44 / .14); }
+.clear::after { content: ""; position: absolute; right: -3px; top: 10px; bottom: 10px; width: 1px; background: rgb(46 46 44 / .14); }
 .clear svg { width: 16px; height: 16px; }
 .clear:active { transform: scale(.92); }
 .clear:focus-visible { outline: 2px solid var(--color-button-primary-bg); outline-offset: 1px; }

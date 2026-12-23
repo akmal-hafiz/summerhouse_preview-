@@ -4,7 +4,7 @@ import "./auth-page.css";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
-import { FiMail, FiShield } from "react-icons/fi";
+import { FiMail } from "react-icons/fi";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useToast } from "@/components/providers/ToastProvider";
 import {
@@ -18,6 +18,7 @@ import CountdownRing from "./CountdownRing";
 import AuthStatusBanner from "./AuthStatusBanner";
 import PasswordInput from "./PasswordInput";
 import { safeHttpHref } from "@/lib/safe-url";
+import { isCmsPath, safeRedirectTarget } from "@/lib/security/cms-entry";
 import { describeFailure, failureFromError } from "@/lib/notifications/guest-messages";
 
 type Mode = "login" | "register";
@@ -39,26 +40,10 @@ type Step = "identify" | "welcome-back" | "new-account" | "otp";
 
 const OTP_TOTAL_SECONDS = 600;
 
-function safeRedirectTarget(value: string | null): string {
-  const candidate = value?.trim();
-  if (!candidate || candidate === "/") return "/";
-  if (!candidate.startsWith("/") || candidate.startsWith("//")) return "/";
-  if (/[\u0000-\u001F\u007F]/.test(candidate)) return "/";
-
-  try {
-    const origin = typeof window === "undefined" ? "http://localhost" : window.location.origin;
-    const parsed = new URL(candidate, origin);
-    if (parsed.origin !== origin) return "/";
-    return `${parsed.pathname}${parsed.search}${parsed.hash}`;
-  } catch {
-    return "/";
-  }
-}
-
 export default function AuthForm({ mode, onSuccess, onSwitchMode }: AuthFormProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { login, sendOtp, verifyOtp } = useAuth();
+  const { user, login, sendOtp, verifyOtp } = useAuth();
   const toast = useToast();
 
   const finishAuth = () => {
@@ -91,7 +76,6 @@ export default function AuthForm({ mode, onSuccess, onSwitchMode }: AuthFormProp
   const [pendingAction, setPendingAction] = useState<
     "looking-up" | "sending-otp" | "verifying" | "logging-in" | null
   >(null);
-  const [adminGate, setAdminGate] = useState<{ name: string; redirectUrl: string } | null>(null);
   const [otpHasError, setOtpHasError] = useState(false);
 
   // Hydrate from hint cache — Airbnb's "Welcome back" without a network call.
@@ -117,7 +101,16 @@ export default function AuthForm({ mode, onSuccess, onSwitchMode }: AuthFormProp
   }, [resendCooldown]);
 
   const adminUrl = safeHttpHref(process.env.NEXT_PUBLIC_CMS_ADMIN_URL || "/admin", "/admin");
-  const redirectTo = safeRedirectTarget(searchParams.get("redirect"));
+  const requestedPage = safeRedirectTarget(searchParams.get("redirect"));
+  const wantsCms = isCmsPath(requestedPage);
+  // A member account has no CMS session, so sending it there would only ask for a sign-in again.
+  const redirectTo = wantsCms ? "/" : requestedPage;
+
+  // An admin who is already signed in and opens an old sign-in link goes straight to the CMS.
+  const isSignedInAdmin = Boolean(user?.isAdmin);
+  useEffect(() => {
+    if (wantsCms && isSignedInAdmin) window.location.replace(requestedPage);
+  }, [isSignedInAdmin, requestedPage, wantsCms]);
 
   const resetToIdentify = () => {
     setStep("identify");
@@ -161,16 +154,20 @@ export default function AuthForm({ mode, onSuccess, onSwitchMode }: AuthFormProp
     try {
       const user = await login(email, password);
       if (user.isAdmin) {
-        setAdminGate({ name: user.name, redirectUrl: adminUrl });
-      } else {
-        const firstName = user.name?.trim().split(/\s+/)[0];
-        toast.success({ title: firstName ? `Welcome back, ${firstName}` : "Welcome back", message: "You are signed in." });
-        finishAuth();
+        // The CMS has its own root layout, so this is a full page load; the button keeps its loading state until then.
+        // `replace`: Back must not return to a sign-in form that is already done.
+        window.location.replace(wantsCms ? requestedPage : adminUrl);
+        return;
       }
+      const firstName = user.name?.trim().split(/\s+/)[0];
+      toast.success({ title: firstName ? `Welcome back, ${firstName}` : "Welcome back",
+        message: wantsCms ? "You are signed in. This account has no access to the CMS." : "You are signed in." });
+      finishAuth();
+      setIsSubmitting(false);
+      setPendingAction(null);
     } catch (err: unknown) {
       // Shown once, inline by the password field (role="alert"); a toast would repeat it.
       setError(describeFailure("login", failureFromError(err)));
-    } finally {
       setIsSubmitting(false);
       setPendingAction(null);
     }
@@ -218,13 +215,9 @@ export default function AuthForm({ mode, onSuccess, onSwitchMode }: AuthFormProp
     setIsSubmitting(true);
     setPendingAction("verifying");
     try {
-      const user = await verifyOtp(name, email, otpCode, password, passwordConfirmation);
-      if (user.isAdmin) {
-        setAdminGate({ name: user.name, redirectUrl: adminUrl });
-      } else {
-        toast.success({ title: "Account created", message: "Welcome to Summerhouse Bali. You are signed in." });
-        finishAuth();
-      }
+      await verifyOtp(name, email, otpCode, password, passwordConfirmation);
+      toast.success({ title: "Account created", message: "Welcome to Summerhouse Bali. You are signed in." });
+      finishAuth();
     } catch (err: unknown) {
       setOtpHasError(true);
       setTimeout(() => setOtpHasError(false), 400);
@@ -234,22 +227,6 @@ export default function AuthForm({ mode, onSuccess, onSwitchMode }: AuthFormProp
       setPendingAction(null);
     }
   };
-
-  if (adminGate) {
-    return (
-      <div className="auth-admin-gate">
-        <div className="auth-admin-icon"><FiShield aria-hidden="true" /></div>
-        <h1 className="auth-heading">{adminGate.name}</h1>
-        <p className="auth-subheading">
-          Admin access detected. Continue to the CMS dashboard to manage your villas, content, and bookings.
-        </p>
-        <a className="auth-submit" href={adminGate.redirectUrl}>
-          Open admin dashboard
-        </a>
-        <Link href="/" className="auth-secondary">Stay on site</Link>
-      </div>
-    );
-  }
 
   const switchLink = mode === "login" ? "/?auth=register" : "/?auth=login";
   const switchLabel = mode === "login" ? "Create account" : "Sign in";
@@ -337,7 +314,10 @@ export default function AuthForm({ mode, onSuccess, onSwitchMode }: AuthFormProp
           </div>
 
           <div className="auth-field-row">
-            <Link href="/forgot-password" className="auth-forgot">Forgot password?</Link>
+            {/* CMS passwords are reset by the CMS, member passwords by the website. */}
+            {wantsCms
+              ? <a href="/admin/forgot" className="auth-forgot">Forgot password?</a>
+              : <Link href="/forgot-password" className="auth-forgot">Forgot password?</Link>}
           </div>
 
           {pendingAction === "logging-in" && (

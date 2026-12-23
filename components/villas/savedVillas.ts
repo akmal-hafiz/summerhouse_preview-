@@ -235,6 +235,19 @@ export const removeFromLists = (villaId: string | number, listId?: number) =>
   wishlistCall("/v1/wishlist/remove", post({ lodgify_property_id: String(villaId), ...(listId ? { list_id: listId } : {}) }));
 export const restoreToLists = (villaId: string | number, listIds: number[]) =>
   wishlistCall("/v1/wishlist/restore", post({ lodgify_property_id: String(villaId), list_ids: listIds }));
+/**
+ * Undo for the wishlist sheet's closing toast: takes the villa out of the wishlists the session added it to and puts
+ * it back in the ones it left. True only when every call went through.
+ */
+export async function undoSheetChange(villaId: string, added: number[], removed: number[]): Promise<boolean> {
+  for (const listId of added) {
+    const answer = await removeFromLists(villaId, listId);
+    if (!answer || "error" in answer) return false;
+  }
+  if (!removed.length) return true;
+  const answer = await restoreToLists(villaId, removed);
+  return Boolean(answer && !("error" in answer));
+}
 export const renameWishlist = (listId: number, name: string) => wishlistCall("/v1/wishlist/rename", post({ list_id: listId, name }));
 export const deleteWishlist = (listId: number) => wishlistCall(`/v1/wishlist/lists/${listId}`, { method: "DELETE" });
 
