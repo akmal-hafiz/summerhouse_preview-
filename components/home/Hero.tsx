@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { getImageProps } from "next/image";
 import Link from "next/link";
 import { FiArrowUpRight } from "react-icons/fi";
 import { safeHttpHref } from "@/lib/safe-url";
@@ -25,7 +26,7 @@ const FALLBACK_POSTER = "/homepage_villa/curated-1-main.webp";
 
 export default function Hero({ cms }: HeroProps = {}) {
   const videoSrc = cms?.video_url || "/video/herosection_summerhouse.mp4";
-  const poster = cms?.poster_image || FALLBACK_POSTER;
+  const cmsPoster = cms?.poster_image || "";
   const description = cms?.description ?? "Curated homes in Bali for a slower rhythm.";
   const heading = cms?.heading_text ?? "Own Your World,\nOne Property at a Time.";
   const showHeading = Boolean(cms?.show_heading && heading);
@@ -37,6 +38,15 @@ export default function Hero({ cms }: HeroProps = {}) {
     .filter(button => button.label && button.href);
   const video = useRef<HTMLVideoElement>(null);
   const [failedVideo, setFailedVideo] = useState(false);
+  const [failedPoster, setFailedPoster] = useState("");
+  const { props: poster } = getImageProps({
+    src: cmsPoster && failedPoster !== cmsPoster ? cmsPoster : FALLBACK_POSTER,
+    alt: "",
+    fill: true,
+    sizes: "100vw",
+    loading: "eager",
+    fetchPriority: "high",
+  });
   // No on-screen pause button (owner decision); the site-wide motion preference (Reduced) stops the video.
   const reduced = usePrefersReducedMotion();
 
@@ -52,10 +62,9 @@ export default function Hero({ cms }: HeroProps = {}) {
     <section className={styles.section} data-home-hero>
       <div className={styles.frame}>
         <div className={styles.media}>
-          <img className={styles.poster} src={poster} alt="" fetchPriority="high" onError={event => {
-            if (!event.currentTarget.src.endsWith(FALLBACK_POSTER)) event.currentTarget.src = FALLBACK_POSTER;
-          }} />
-          <video key={videoSrc} ref={video} className={styles.video} data-failed={failedVideo} autoPlay={!reduced} muted loop playsInline preload="metadata" poster={poster} onError={() => setFailedVideo(true)} aria-hidden="true">
+          <img {...poster} className={styles.poster} onError={() => setFailedPoster(cmsPoster)} />
+          {/* No poster attribute: the photo already lies under the video, and the attribute would fetch the full-size file. */}
+          <video key={videoSrc} ref={video} className={styles.video} data-failed={failedVideo} autoPlay={!reduced} muted loop playsInline preload="metadata" onError={() => setFailedVideo(true)} aria-hidden="true">
             <source src={videoSrc} type="video/mp4" onError={() => setFailedVideo(true)} />
           </video>
         </div>
