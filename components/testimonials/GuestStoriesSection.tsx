@@ -110,7 +110,7 @@ export default function GuestStoriesSection({ placement = "concierge" }: GuestSt
               <strong>{airbnbHostProof.displayRating}</strong>
               <span>{airbnbHostProof.reviewsLabel}</span>
             </p>
-            <p className={styles.host}>{airbnbHostProof.hostStatus} · {airbnbHostProof.hostingTenure}</p>
+            <p className={styles.host}><span>{airbnbHostProof.hostStatus}</span><span>{airbnbHostProof.hostingTenure}</span></p>
             <a className={styles.airbnbLink} href={airbnbHostProof.profileUrl} target="_blank" rel="noopener noreferrer" aria-label="Read all guest reviews on Airbnb, opens in a new tab">
               Read all reviews on Airbnb<FiArrowUpRight aria-hidden="true" />
             </a>

@@ -352,7 +352,7 @@ function ReviewDialogPortal({
                     ))}
                   </div>
                   <span className={styles.ratingDescriptor} aria-hidden="true">
-                    {rating ? `${rating} / 5 · ${RATING_LABELS[rating]}` : "Tap to rate"}
+                    {rating ? `${RATING_LABELS[rating]}, ${rating} of 5` : "Tap to rate"}
                   </span>
                 </div>
                 {ratingError ? <span id="review-stars-error" className={styles.fieldError}>{ratingError}</span> : null}

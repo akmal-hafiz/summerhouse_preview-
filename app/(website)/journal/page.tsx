@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Navbar from "@/components/common/Navbar";
-import Footer from "@/components/common/Footer";
+import PageClosing from "@/components/common/PageClosing";
 import JournalIndex from "@/components/journal/JournalIndex";
 import { listArticles } from "@/lib/journal";
 
@@ -22,7 +22,7 @@ export default async function JournalRoute() {
       <main>
         <JournalIndex articles={published.length ? published : articles} />
       </main>
-      <Footer />
+      <PageClosing page="journal" />
     </>
   );
 }

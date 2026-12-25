@@ -584,9 +584,7 @@
 }
 
 .countdown-ring-label {
-  font-size: 0.55rem;
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
+  font-size: 0.7rem;
   color: var(--auth-muted);
   margin-top: 2px;
 }
@@ -614,9 +612,7 @@
 }
 
 .auth-otp-meta-eyebrow {
-  font-size: 0.62rem;
-  text-transform: uppercase;
-  letter-spacing: 0.18em;
+  font-size: 0.78rem;
   color: var(--auth-muted);
 }
 
@@ -835,6 +831,9 @@
 }
 
 .reset-clock {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
   margin-top: 0.875rem;
   font-variant-numeric: tabular-nums;
 }
@@ -862,11 +861,6 @@
 .reset-address {
   color: var(--auth-ink);
   font-weight: 500;
-}
-
-.reset-dot {
-  margin: 0 0.5em;
-  color: var(--color-text-soft, rgba(46, 46, 44, 0.52));
 }
 
 /* Charcoal pill: the one action of each step. */

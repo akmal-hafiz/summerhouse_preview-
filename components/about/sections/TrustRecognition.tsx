@@ -61,15 +61,14 @@ export default function TrustRecognition({ content }: {
             />
           </div>
         </aside>
-        <ol className={styles.list}>
-          {pillars.map((pillar, index) => (
+        <ul className={styles.list}>
+          {pillars.map((pillar) => (
             <li key={pillar.id} className={styles.row}>
               <p className={styles.description}>{pillar.desc}</p>
               <h3 className={styles.name}>{pillar.name}</h3>
-              <span className={styles.number} aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
             </li>
           ))}
-        </ol>
+        </ul>
       </div>
     </section>
   );

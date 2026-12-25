@@ -70,7 +70,7 @@
 .dash-nav-item svg, .dash-sidebar-footer svg { flex: none; width: 18px; height: 18px; stroke-width: 1.8; }
 /* Hover is a lighter tint than "you are here"; the press is colour only, since the nav is used many times a day. */
 .dash-nav-item:hover { background: color-mix(in srgb, var(--dash-ink) 4%, transparent); }
-.dash-nav-item.is-active { background: color-mix(in srgb, var(--dash-ink) 6%, transparent); font-weight: 600; }
+.dash-nav-item.is-active { background: color-mix(in srgb, var(--dash-ink) 6%, transparent); }
 .dash-nav-item:active { background: color-mix(in srgb, var(--dash-ink) 7%, transparent); }
 .dash-sidebar-footer {
   display: grid;
@@ -118,7 +118,6 @@
 .dash-saved-section { margin-top: clamp(34px, 3.2vw, 50px); }
 .dash-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 18px; margin-bottom: 20px; }
 .dash-section-head h2 { margin: 0; font-size: clamp(22px, 1.8vw, 27px); font-weight: 600; letter-spacing: -.035em; line-height: 1.2; }
-.dash-section-head p { margin: 6px 0 0; color: var(--dash-muted); font-size: 13px; }
 .dash-section-head > a { display: inline-flex; align-items: center; gap: 9px; flex: none; color: var(--dash-ink); font-size: 13px; font-weight: 600; text-decoration: none; }
 .dash-section-head > a:hover { color: var(--color-button-primary-bg); }
 .dash-section-head > a svg { width: 16px; }
@@ -260,6 +259,7 @@
 .dash-settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 30px; }
 .dash-settings-card { min-width: 0; padding: 26px; border: 1px solid var(--dash-line); border-radius: var(--dash-radius-card); background: var(--color-surface-raised, #fff); }
 .dash-settings-card h3 { margin: 0 0 5px; font-size: 19px; font-weight: 600; }
+.dash-settings-card h3 + .dash-avatar-setting { margin-top: 20px; }
 .dash-avatar-setting { display: flex; align-items: center; gap: 17px; margin: 0 0 26px; padding: 0 0 24px; border-bottom: 1px solid var(--dash-line); }
 .dash-avatar-setting .dash-profile-avatar { width: 70px; height: 70px; font-size: 22px; }
 .dash-avatar-setting-title { font-size: 14px; font-weight: 700; }
@@ -285,6 +285,7 @@
 .dash-email-verification .dash-feedback { margin: 0; }
 .dash-form-actions { padding-top: 5px; }
 .dash-submit { min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--color-button-primary-bg); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; transition: transform var(--dur-press, 140ms) var(--ease-out-strong), background-color var(--dur-fast, 180ms) var(--ease-out-strong); }
+.dash-submit--secondary { border: 1px solid var(--dash-ink); background: transparent; color: var(--dash-ink); }
 .dash-submit:disabled { opacity: .6; cursor: wait; }
 .dash-feedback { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 15px; padding: 11px 13px; border-radius: 6px; font-size: 12px; line-height: 1.5; }
 .dash-feedback svg { flex: none; width: 16px; margin-top: 1px; }
@@ -298,11 +299,19 @@
 .dash-loading-actions a { color: var(--color-button-primary-bg); font-size: 13px; }
 .dash-loading-actions .dash-loading-primary { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 6px; background: var(--color-button-primary-bg); color: var(--color-button-primary-text, #fafaf9); text-decoration: none; }
 .dash-loading-actions .dash-loading-primary:hover { background: var(--color-button-primary-bg-hover); }
-.dash-loading-pulse { display: flex; gap: 5px; }
-.dash-loading-pulse div { width: 6px; height: 6px; border-radius: 50%; background: var(--dash-moss); animation: dash-pulse 1.1s ease-in-out infinite; }
-.dash-loading-pulse div:nth-child(2) { animation-delay: .12s; }
-.dash-loading-pulse div:nth-child(3) { animation-delay: .24s; }
-@keyframes dash-pulse { 50% { opacity: .3; } }
+/* While the session is checked: the account layout with its sidebar, heading and first blocks still empty. */
+/* Plain blocks: the shared shimmer repeats every 200px and would stripe blocks this wide. */
+.dash-layout-skeleton .skeleton { display: block; border-radius: 10px; background: color-mix(in srgb, var(--dash-ink) 5%, transparent); animation: none; }
+.dash-layout-skeleton .dash-sidebar .skeleton { height: 290px; margin-top: 78px; }
+.dash-layout-skeleton .dash-main > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.dash-layout-skeleton .dash-rail .skeleton { height: 130px; }
+.dash-layout-skeleton .dash-rail .skeleton + .skeleton { height: 365px; }
+.dash-layout-skeleton .dash-main { display: grid; align-content: start; gap: 26px; }
+.dash-layout-skeleton .dash-main .skeleton { height: 240px; }
+.dash-layout-skeleton .dash-main > .skeleton:first-child { width: min(340px, 70%); height: 40px; }
+@media (max-width: 760px) {
+  .dash-layout-skeleton .dash-main > div { grid-template-columns: minmax(0, 1fr); }
+}
 
 /* Overview shared blocks: the explore banner, the offer and stays pair, and the cards they hold. Phone and desktop share them;
    the phone block below only overrides sizes and bleed. */
@@ -362,7 +371,6 @@
 .dash-explore > img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: center 55%; }
 .dash-explore-scrim { position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(20, 27, 23, .69) 0%, rgba(20, 27, 23, .28) 46%, transparent 82%); }
 .dash-explore-content { position: relative; max-width: 390px; padding: clamp(25px, 4vw, 48px); color: #fff; }
-.dash-explore-content p { margin: 0 0 14px; font-size: 10px; font-weight: 700; letter-spacing: .2em; }
 .dash-explore-content h2 { margin: 0 0 22px; font-size: clamp(26px, 2.7vw, 39px); font-weight: 500; line-height: 1.08; letter-spacing: -.04em; }
 .dash-explore-content a svg { width: 15px; height: 15px; }
 
@@ -588,6 +596,9 @@
   overflow-wrap: anywhere;
 }
 .dash-phone-stay-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
   margin: 0;
   color: rgba(250, 250, 249, .86);
   font-size: 13px;
@@ -648,10 +659,12 @@
   @media (hover: hover) and (pointer: fine) {
     .dash-concierge-body a:hover { border-color: var(--dash-ink); background: color-mix(in srgb, var(--dash-ink) 4%, transparent); }
     .dash-submit:hover { background: var(--color-button-primary-bg-hover); }
+    .dash-submit--secondary:hover { background: color-mix(in srgb, var(--dash-ink) 4%, transparent); }
   }
   /* Presses come after the hover tints (same specificity), so a press shows its own colour under a pointer. */
   .dash-concierge-body a:active { transform: scale(0.97); background: color-mix(in srgb, var(--dash-ink) 7%, transparent); }
   .dash-submit:active { transform: scale(0.97); background: var(--color-button-primary-bg-pressed); }
+  .dash-submit--secondary:active { background: color-mix(in srgb, var(--dash-ink) 7%, transparent); }
 
   /* Recent searches: on wide screens the date column is at most 30% of the row, so it stays near the title.
      Rows rise in within 280ms on the strong curve, 40ms apart (the phone keeps its own entrance). */
@@ -795,7 +808,6 @@
   .dash-page-intro--inner { margin-bottom: 24px; }
   .dash-section-head { align-items: center; margin-bottom: 14px; }
   .dash-section-head h2 { font-size: 20px; font-weight: 700; letter-spacing: -.03em; }
-  .dash-section-head p { display: none; }
   .dash-section-head > a { min-height: 44px; color: var(--dash-muted); font-size: 13px; }
   .dash-saved-section, .dash-recent { margin-top: 28px; }
 
@@ -924,7 +936,6 @@
     background: linear-gradient(125deg, var(--color-image-overlay-strong) 0%, var(--color-image-overlay-medium) 58%, var(--color-image-overlay-soft) 100%);
   }
   .dash-explore-content { max-width: none; padding: 22px 20px; }
-  .dash-explore-content p { margin: 0 0 8px; color: rgba(250, 250, 249, .86); }
   .dash-explore-content h2 {
     margin: 0 0 18px;
     font-size: 26px;

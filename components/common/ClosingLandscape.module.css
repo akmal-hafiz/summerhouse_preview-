@@ -1,0 +1,201 @@
+/* One picture behind the closing call to action and the footer.
+   --p arrival, --q cloud reveal, --r scroll through the footer, --x and --y pointer. The defaults are the finished picture, so it is complete without JavaScript. */
+.landscape {
+  --p: 1;
+  --q: 1;
+  --r: 0;
+  --x: 0;
+  --y: 0;
+  --height: clamp(720px, 62.5vw, 1500px);
+  --floor-top: 0.86;
+  --floor-fade: 0.11;
+  --shade-top: 0.78;
+  --ground: var(--color-page);
+  --footer-surface: transparent;
+  --footer-top: clamp(24px, 3vw, 48px);
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background: linear-gradient(var(--ground), #b9d6e2 320px, #f6d9a8 620px, var(--color-footer-bg) 900px);
+}
+
+.cream { --ground: var(--color-surface-warm); }
+
+.art { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.view { position: absolute; inset: 0 0 auto; height: var(--height); }
+.layer { position: absolute; inset: -2% -3%; will-change: transform; }
+.layer img, .floor img, .puff img { display: block; width: 100%; height: 100%; max-width: none; }
+.layer img { object-fit: cover; object-position: 50% 100%; }
+
+.sky { -webkit-mask: linear-gradient(transparent, #000 36%); mask: linear-gradient(transparent, #000 36%); }
+.sunFrame { position: absolute; inset: 0; }
+.sun {
+  --size: clamp(330px, 33vw, 620px);
+  position: absolute;
+  left: 22%;
+  top: 27.5%;
+  width: var(--size);
+  aspect-ratio: 1;
+  margin: calc(var(--size) / -2);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fffdf4 0 8.5%, rgba(255, 248, 220, .93) 10.5%, rgba(255, 238, 188, .62) 16%, rgba(255, 226, 160, .34) 30%, rgba(255, 216, 145, .13) 58%, transparent);
+  transform: translate3d(calc(var(--x) * -4px), calc((1 - var(--p)) * -70px + var(--r) * 46px), 0);
+}
+.cloud { transform: translate3d(calc(var(--x) * -8px), calc((1 - var(--p)) * -34px + var(--r) * -26px), 0); }
+.cloud img { animation: drift 80s ease-in-out infinite alternate; }
+@keyframes drift {
+  from { transform: translateX(-1.8%) scale(1.045); }
+  to { transform: translateX(1.8%) scale(1.045); }
+}
+.coast { transform: translate3d(calc(var(--x) * -14px), calc((1 - var(--p)) * 44px + var(--y) * -5px), 0); }
+.forest {
+  transform: translate3d(calc(var(--x) * -40px), calc((1 - var(--p)) * 150px + var(--y) * -12px), 0) scale(1.03);
+  transform-origin: 50% 100%;
+  -webkit-mask: linear-gradient(#000 88%, transparent 99%);
+  mask: linear-gradient(#000 88%, transparent 99%);
+}
+
+/* The forest floor reaches the last line of the footer, however tall the footer gets. */
+.floor {
+  position: absolute;
+  inset: calc(var(--height) * var(--floor-top)) -3% -40px;
+  -webkit-mask: linear-gradient(transparent, #000 calc(var(--height) * var(--floor-fade)));
+  mask: linear-gradient(transparent, #000 calc(var(--height) * var(--floor-fade)));
+  transform: translate3d(calc(var(--x) * -26px), calc(var(--r) * -36px), 0);
+}
+.floor img { object-fit: cover; object-position: 50% 0; }
+.shade {
+  position: absolute;
+  inset: calc(var(--height) * var(--shade-top)) 0 0;
+  background: linear-gradient(transparent, rgba(24, 44, 35, .42) calc(var(--height) * .13), rgba(24, 44, 35, .84) calc(var(--height) * .24), rgba(24, 44, 35, .86));
+}
+
+/* Near clouds cover the heading as it enters and open while it rises. */
+.veil {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  height: var(--height);
+  pointer-events: none;
+  -webkit-mask: linear-gradient(transparent, #000 110px);
+  mask: linear-gradient(transparent, #000 110px);
+}
+.puff { position: absolute; aspect-ratio: 2; will-change: transform; }
+.puff1 { left: 3%; top: -2%; width: 70%; transform: translate3d(calc(var(--q) * -78% + var(--x) * -34px), calc(var(--q) * -14% + var(--r) * -60%), 0) scale(calc(1 + var(--q) * .18)); }
+.puff2 { left: 33%; top: 1%; width: 66%; transform: translate3d(calc(var(--q) * 74% + var(--x) * -46px), calc(var(--q) * -20% + var(--r) * -75%), 0) scale(calc(1 + var(--q) * .22)); }
+.puff3 { left: 27%; top: 5%; width: 44%; transform: translate3d(calc(var(--q) * -14% + var(--x) * -60px), calc(var(--q) * -120%), 0); }
+
+.scene {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: clamp(1.5rem, 2.2vw, 2.125rem);
+  min-height: var(--height);
+  padding: clamp(5rem, 8.2vw, 8.5rem) 1.25rem 0;
+  text-align: center;
+}
+.scene h2 {
+  /* Narrow enough that a normal heading takes two lines and stays between the opened clouds. */
+  max-width: 12.5ch;
+  margin: 0;
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: clamp(2.6rem, 1.6rem + 3.6vw, 5.5rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -.045em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+/* Booking button: the light disc behind the arrow spreads across the pill, whatever the label length, and leaves a dark disc for the arrow. */
+.cta {
+  --disc: 44px;
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 1.25rem;
+  min-height: 56px;
+  padding: 6px 6px 6px 1.75rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-button-primary-bg);
+  box-shadow: 0 18px 36px -18px rgba(46, 34, 20, .6);
+  color: var(--color-button-primary-text);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -.005em;
+  text-decoration: none;
+  transition: color 260ms ease, transform var(--dur-press) var(--ease-out-strong), box-shadow 420ms var(--ease-editorial);
+}
+.ctaFill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--color-page);
+  clip-path: circle(calc(var(--disc) / 2) at calc(100% - 28px) 50%);
+  transition: clip-path 560ms var(--ease-in-out-strong);
+}
+.ctaArrow {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--disc);
+  height: var(--disc);
+  overflow: hidden;
+  border-radius: 50%;
+  color: var(--color-text);
+  transition: color 260ms ease;
+}
+.ctaArrow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--color-button-primary-bg);
+  transform: scale(0);
+  transition: transform 320ms var(--ease-editorial);
+}
+.ctaArrow svg { position: relative; grid-area: 1 / 1; transition: transform 460ms var(--ease-editorial); }
+.ctaArrow svg:first-child { transform: translateX(-36px); }
+
+@media (hover: hover) and (pointer: fine) {
+  .cta:hover { color: var(--color-text); box-shadow: 0 24px 44px -18px rgba(46, 34, 20, .7); transition-delay: 120ms, 0ms, 0ms; }
+  .cta:hover .ctaFill { clip-path: circle(150% at calc(100% - 28px) 50%); }
+  .cta:hover .ctaArrow { color: var(--color-button-primary-text); transition-delay: 140ms; }
+  .cta:hover .ctaArrow::before { transform: none; transition-delay: 140ms; }
+  .cta:hover .ctaArrow svg { transition-delay: 100ms; }
+  .cta:hover .ctaArrow svg:first-child { transform: none; }
+  .cta:hover .ctaArrow svg:last-child { transform: translateX(36px); }
+}
+.cta:active { transform: scale(.97); }
+.cta:focus-visible { outline: 3px solid var(--color-text); outline-offset: 4px; }
+
+@media (max-width: 600px) {
+  .landscape { --height: clamp(690px, 192vw, 900px); --floor-top: .915; --floor-fade: .07; --shade-top: .85; --footer-top: 24px; }
+  .view .layer { top: auto; height: auto; aspect-ratio: 1170 / 1740; }
+  /* From the top, unlike the layers: the sun stands in the open sky under the button. */
+  .sunFrame { bottom: auto; aspect-ratio: 1170 / 1740; }
+  .sun { --size: 300px; left: 14.7%; top: 50%; }
+  .veil { -webkit-mask: linear-gradient(transparent, #000 48px); mask: linear-gradient(transparent, #000 48px); }
+  .puff1 { left: -66%; top: -9%; width: 178%; transform: translate3d(calc(var(--q) * -52%), calc(var(--q) * -6% + var(--r) * -60%), 0); }
+  .puff2 { left: -8%; top: -8%; width: 178%; transform: translate3d(calc(var(--q) * 50%), calc(var(--q) * -9% + var(--r) * -75%), 0); }
+  .puff3 { left: -10%; top: -1%; width: 120%; }
+  .scene { padding-top: 4.5rem; }
+}
+
+:global(html[data-motion="reduced"]) .cloud img { animation: none; }
+:global(html[data-motion="reduced"]) .cta,
+:global(html[data-motion="reduced"]) .ctaArrow::before,
+:global(html[data-motion="reduced"]) .cta :is(.ctaFill, .ctaArrow, svg) { transition: none; }
+:global(html[data-motion="reduced"]) .cta:active { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  :global(html:not([data-motion="full"])) .cloud img { animation: none; }
+  :global(html:not([data-motion="full"])) .cta,
+  :global(html:not([data-motion="full"])) .ctaArrow::before,
+  :global(html:not([data-motion="full"])) .cta :is(.ctaFill, .ctaArrow, svg) { transition: none; }
+}

@@ -112,6 +112,8 @@ export default function Navbar({ alwaysSolid = false }: NavbarProps) {
         <button type="button" className="global-language-toggle" aria-label={language === "id" ? "Switch to English" : "Ganti ke Bahasa Indonesia"} onClick={toggleLanguage}>
           {language === "id" ? "ID" : "EN"}
         </button>
+        {/* A page can put one control of its own here (components/villas/NavSearchButton.tsx). No box of its own while empty. */}
+        <span id="nav-page-action" style={{ display: "contents" }} />
         <Link
           href="/saved-villas"
           className={`global-icon-button global-icon-button--saved ${savedCount > 0 ? "has-saved-count" : ""}`}

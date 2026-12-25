@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { FiArrowRight, FiArrowUpRight, FiChevronLeft, FiChevronRight } from "react-icons/fi";
+import { FiArrowUpRight, FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import styles from "./ServicesPageContent.module.css";
 import OwnerTestimonialForm from "./OwnerTestimonialForm";
 import ScrollDrivenAccordion from "./ScrollDrivenAccordion";
@@ -166,9 +166,10 @@ export default function ServicesPageContent({
   const projectSection = content?.project_services;
   const faqIntro = content?.faq_intro;
   const finalCta = content?.final_cta;
-  const heroHeading = typeof hero?.heading === "string" && hero.heading.trim()
+  // The first default had a grammar slip and may still be saved in the CMS.
+  const heroHeading = typeof hero?.heading === "string" && hero.heading.trim() && !/in heart\s+of the Bali/.test(hero.heading)
     ? hero.heading
-    : "Bespoke villa\nmanagement in heart\nof the Bali";
+    : "Bespoke villa\nmanagement in the heart\nof Bali";
   const heroDescription = typeof hero?.description === "string" && hero.description.trim()
     ? hero.description
     : "Discover a new standard of villa management, from bespoke Canggu estates to premium cliffside residences across Bali.";
@@ -190,9 +191,9 @@ export default function ServicesPageContent({
     ? management.heading
     : "What we manage.";
   const defaultManagementItems = [
-    { title: "Villa Operation", description: "Impeccable daily operations, housekeeping, supplies management, and direct hospitality care.", linkLabel: "Explore Details", href: "#operational-management" },
-    { title: "Villa Sales & Marketing", description: "Dynamic pricing, global distribution, SEO, direct booking systems, and revenue strategy.", linkLabel: "Explore Details", href: "#sales-marketing" },
-    { title: "Villa Project & Renovation", description: "Meticulous contractor sourcing, design planning, legal counsel, and logistics oversight.", linkLabel: "Explore Details", href: "#project-management" },
+    { title: "Villa Operation", description: "Impeccable daily operations, housekeeping, supplies management, and direct hospitality care.", linkLabel: "See villa operation", href: "#operational-management" },
+    { title: "Villa Sales & Marketing", description: "Dynamic pricing, global distribution, SEO, direct booking systems, and revenue strategy.", linkLabel: "See sales and marketing", href: "#sales-marketing" },
+    { title: "Villa Project & Renovation", description: "Meticulous contractor sourcing, design planning, legal counsel, and logistics oversight.", linkLabel: "See projects and renovation", href: "#project-management" },
   ];
   const cmsManagementItems = Array.isArray(management?.items) ? management.items : [];
   const managementItems = cmsManagementItems.length === 3
@@ -227,9 +228,6 @@ export default function ServicesPageContent({
   const ctaDescription = typeof finalCta?.description === "string" && finalCta.description.trim()
     ? finalCta.description
     : "We look after the property, the people in it, and everything in between.";
-  const ctaLabel = typeof finalCta?.button_label === "string" && finalCta.button_label.trim()
-    ? finalCta.button_label
-    : "Partner With Us";
 
   const handleNextTestimonial = () => {
     if (!hasOwnerTestimonials) return;
@@ -263,14 +261,14 @@ export default function ServicesPageContent({
     { src: "/homepage_villa/curated-4-view.webp", alt: "Poolside refreshments prepared for a Summerhouse stay" },
     { src: "/homepage_villa/villaarta.webp", alt: "Architecture and pool at Villa Arta" },
   ];
-  const defaultHeading = heroHeading.replace(/\s+/g, " ").trim() === "Bespoke villa management in heart of the Bali";
+  const defaultHeading = heroHeading.replace(/\s+/g, " ").trim() === "Bespoke villa management in the heart of Bali";
 
   return (
     <div className={`${styles.container} ${motionStyles.root}`} ref={rootRef}>
       {hero?.is_visible !== false ? (
         <section id="services-hero" className={styles.hero} aria-labelledby="services-title">
           <h1 id="services-title" aria-label={heroHeading}>
-            {defaultHeading ? <span aria-hidden="true">Bespoke villa<br />management<br />in heart<br />of the Bali</span> : heroHeading}
+            {defaultHeading ? <span aria-hidden="true">Bespoke villa<br />management<br />in the heart<br />of Bali</span> : heroHeading}
           </h1>
           <div className={styles.heroRight}>
             <figure className={styles.heroFrame}>
@@ -306,7 +304,7 @@ export default function ServicesPageContent({
                 </figure>
                 <div className={styles.managementCopy}>
                   <h3>{item.title}</h3><p>{item.description}</p>
-                  <a href={item.href} className={styles.textLink} data-motion-link aria-label={`${item.linkLabel}: ${item.title}`}>{item.linkLabel}<FiArrowUpRight aria-hidden="true" /></a>
+                  <a href={item.href} className={styles.textLink} data-motion-link aria-label={/^explore details$/i.test(item.linkLabel) ? `${item.linkLabel}: ${item.title}` : undefined}>{item.linkLabel}<FiArrowUpRight aria-hidden="true" /></a>
                 </div>
               </article>
             ))}
@@ -328,7 +326,7 @@ export default function ServicesPageContent({
               </div>
               {ownerTestimonials.length > 1 ? <div className={styles.ownerNav}>
                 <button data-motion-button="outline" type="button" onClick={event => { ownerKeyboardRef.current = event.detail === 0; handlePrevTestimonial(); }} aria-label="Previous owner testimonial"><FiChevronLeft aria-hidden="true" /></button>
-                <span>{activeTestimonial + 1} / {ownerTestimonials.length}</span>
+                <span>{activeTestimonial + 1} of {ownerTestimonials.length}</span>
                 <button data-motion-button="outline" type="button" onClick={event => { ownerKeyboardRef.current = event.detail === 0; handleNextTestimonial(); }} aria-label="Next owner testimonial"><FiChevronRight aria-hidden="true" /></button>
               </div> : null}
             </div>
@@ -365,9 +363,7 @@ export default function ServicesPageContent({
       {finalCta?.is_visible !== false ? (
         <section id="services-contact" className={styles.contact} aria-labelledby="services-contact-title">
           <Image src="/homepage_villa/villaarta.webp" alt="A Summerhouse villa in Bali" fill sizes="(min-width: 1600px) 1520px, 100vw" className={styles.contactBackground} data-cta-background />
-          <div className={styles.contactIntro}><h2 id="services-contact-title">{ctaTitle}</h2><p>{ctaDescription}</p>
-            <Link href="/contact?inquiry=property-partnership" className={styles.textLink} data-motion-link>{ctaLabel}<FiArrowRight aria-hidden="true" /></Link>
-          </div>
+          <div className={styles.contactIntro}><h2 id="services-contact-title">{ctaTitle}</h2><p>{ctaDescription}</p></div>
           <ServicesInquiryForm />
         </section>
       ) : null}

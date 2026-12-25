@@ -23,6 +23,8 @@ type VillaFiltersModalProps = {
   initialBedrooms?: number;
   presets: PricePreset[];
   catalogItems: VillaFilterableItem[];
+  /** False while a new area, dates or guests wait to be searched: the matching villas are not known yet. */
+  countKnown?: boolean;
   onApply: (next: { minPrice?: number; maxPrice?: number; bedrooms?: number }) => void;
   onClose: () => void;
 };
@@ -33,6 +35,7 @@ export default function VillaFiltersModal({
   initialBedrooms,
   presets,
   catalogItems,
+  countKnown = true,
   onApply,
   onClose,
 }: VillaFiltersModalProps) {
@@ -226,7 +229,7 @@ export default function VillaFiltersModal({
               Clear all
             </button>
             <button type="submit" className={styles.applyButton}>
-              Show {matchingCount} {matchingCount === 1 ? "villa" : "villas"}
+              {countKnown ? <>Show {matchingCount} {matchingCount === 1 ? "villa" : "villas"}</> : "Show villas"}
             </button>
           </footer>
           </form>

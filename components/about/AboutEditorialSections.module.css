@@ -21,66 +21,8 @@
   --about-radius-md: clamp(1.25rem, 3vw, 2rem);
   --about-font: "Avenir Next Thai", "Avenir Next", "Avenir Next LT Pro", var(--font-dm-sans), system-ui, sans-serif;
   overflow-x: clip;
-  background:
-    radial-gradient(circle at 16% 8%, rgba(250, 250, 249, 0.9), rgba(242, 237, 227, 0) 28rem),
-    linear-gradient(180deg, var(--color-page) 0%, var(--color-surface-warm) 100%);
+  background: var(--color-page);
   color: var(--about-ink);
-}
-
-.finalCta {
-  display: grid;
-  justify-items: center;
-  gap: clamp(1rem, 2vw, 1.5rem);
-  padding: clamp(5rem, 10vw, 9rem) clamp(1.25rem, 5vw, 5rem);
-  text-align: center;
-  background: var(--color-surface);
-  color: var(--color-text);
-}
-
-.finalCta p {
-  margin: 0;
-  color: var(--color-brand);
-  font-family: var(--font-dm-sans), system-ui, sans-serif;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-.finalCta h2 {
-  max-width: 18ch;
-  margin: 0;
-  font-family: var(--font-serif), Georgia, serif;
-  font-size: clamp(2.35rem, 5.6vw, 5.5rem);
-  font-weight: 400;
-  line-height: 0.98;
-  letter-spacing: -0.045em;
-}
-
-.finalCta a {
-  display: inline-flex;
-  min-height: 3.25rem;
-  align-items: center;
-  justify-content: center;
-  padding: 0.8rem 2rem;
-  border: 1px solid var(--color-button-primary-bg);
-  border-radius: 999px;
-  background: var(--color-button-primary-bg);
-  color: var(--color-button-primary-text);
-  font-size: 0.82rem;
-  font-weight: 700;
-  text-decoration: none;
-  transition: transform 220ms ease, background-color 220ms ease;
-}
-
-.finalCta a:hover {
-  transform: translateY(-2px);
-  background: var(--color-button-primary-bg-hover);
-}
-
-.finalCta a:focus-visible {
-  outline: 3px solid var(--color-focus);
-  outline-offset: 4px;
 }
 
 .coverImage {
@@ -200,7 +142,8 @@
   gap: 1rem;
   width: max-content;
   margin-top: clamp(2rem, 3vw, 2.8rem);
-  padding: 0.42rem 1.55rem 0.42rem 0.42rem;
+  min-height: 3.25rem;
+  padding: 0 1.75rem;
   border-radius: 999px;
   background: var(--about-ink);
   color: var(--color-text-on-dark);
@@ -211,8 +154,7 @@
 }
 
 .primaryCta span,
-.reserveButton span,
-.reserveButtonDark span {
+.reserveButton span {
   display: inline-grid;
   width: 3rem;
   height: 3rem;

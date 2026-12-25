@@ -140,7 +140,7 @@ export function PhoneStayHero({
         <div className="dash-phone-stay-hero-foot">
           <div className="dash-phone-stay-hero-copy">
             <Heading className="dash-phone-stay-name">{name}</Heading>
-            <p className="dash-phone-stay-meta">{dates} · {stay.status}</p>
+            <p className="dash-phone-stay-meta"><span>{dates}</span><span>{stay.status}</span></p>
           </div>
           {stay.villaName ? (
             <Link href={`/villas/${stay.propertyId}`} className="dash-pill-photo">

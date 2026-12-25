@@ -33,15 +33,11 @@ const EASE_IN_OUT = [0.77, 0, 0.175, 1] as const;
  */
 export default function SavedVillasClient({ villas }: SavedVillasClientProps) {
   const { isAuthenticated, isLoading } = useAuth();
-  const { openAuth } = useAuthModal();
   const router = useRouter();
   const [creating, setCreating] = useState(false);
-  // The button is always there (no shift once the session is known); a guest is asked to sign in first.
-  const startCreate = () => {
-    if (isLoading) return;
-    if (isAuthenticated) setCreating(true);
-    else openAuth("login");
-  };
+  const startCreate = () => setCreating(true);
+  // Only members make wishlists. Until the session is known the actions keep their place, unseen, so nothing jumps.
+  const waiting = isLoading ? { visibility: "hidden" as const } : undefined;
 
   return (
     <>
@@ -52,11 +48,13 @@ export default function SavedVillasClient({ villas }: SavedVillasClientProps) {
         summary="Keep promising homes in one calm place, then book when your dates are ready."
         actions={(
           <>
-            <button type="button" className={introStyles.primaryAction} onClick={startCreate} aria-haspopup="dialog">
-              <FiPlus aria-hidden="true" />
-              {COPY.newWishlist}
-            </button>
-            <Link className={introStyles.textAction} href="/villas">Villa collection</Link>
+            {isLoading || isAuthenticated ? (
+              <button type="button" className={introStyles.primaryAction} style={waiting} onClick={startCreate} aria-haspopup="dialog">
+                <FiPlus aria-hidden="true" />
+                {COPY.newWishlist}
+              </button>
+            ) : null}
+            <Link className={introStyles.textAction} style={waiting} href="/villas">Villa collection</Link>
           </>
         )}
       />

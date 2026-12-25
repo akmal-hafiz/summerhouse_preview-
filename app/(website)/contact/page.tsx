@@ -1,5 +1,5 @@
 import Navbar from "@/components/common/Navbar";
-import Footer from "@/components/common/Footer";
+import PageClosing from "@/components/common/PageClosing";
 import Contact from "@/components/contact/Contact";
 import { getCmsFaqs, getCmsSettings } from "@/lib/cms";
 import { GLOBAL_CONTACT_KEYS, resolveGlobalContactSettings } from "@/lib/contact-settings";
@@ -26,7 +26,7 @@ export default async function ContactPage() {
           settings={settings}
         />
       </main>
-      <Footer />
+      <PageClosing page="contact" />
     </div>
   );
 }

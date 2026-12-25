@@ -1,0 +1,21 @@
+/* Phones only: above 760px the search bar itself stays on screen. The look is the navbar's own icon button; these
+   overrides undo the older phone rules that hide every navbar icon but the saved one. */
+.button.button { display: none !important; }
+
+@media (max-width: 760px) {
+  .button.button {
+    position: relative;
+    display: inline-grid !important;
+    border-color: transparent !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* Evens the space on both sides of the heart; the menu button sits in the header's own grid. */
+  :global(.global-mini-header.global-mini-header--island .global-mini-actions):has(.button) { gap: 4px !important; }
+}
+
+/* The narrowest phones: three icons and the logo share the capsule, so the icons sit edge to edge. */
+@media (max-width: 350px) {
+  :global(.global-mini-header.global-mini-header--island .global-mini-actions):has(.button) { gap: 0 !important; }
+}

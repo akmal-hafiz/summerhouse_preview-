@@ -138,12 +138,10 @@
   top: 0;
   right: 4px;
   font-size: 0.65rem !important;
-  letter-spacing: 0.08em;
   padding: 3px 8px;
   background: var(--color-button-primary-bg, #446B4A);
   color: var(--color-button-primary-text, #FAFAF9) !important;
   border-radius: 999px;
-  text-transform: uppercase;
   font-weight: 600;
 }
 

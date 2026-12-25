@@ -335,7 +335,7 @@ export default function ForgotPasswordForm() {
             <h1 id="reset-heading" ref={headingRef} tabIndex={-1} className="auth-heading">Check your email.</h1>
             <p className="auth-lede">
               We sent a 6-digit code to <span className="reset-address">{maskEmail(email)}</span>
-              <span className="reset-dot" aria-hidden="true">·</span>
+              {" "}
               <button type="button" className="reset-text-button" onClick={() => goTo("email")}>
                 Change<span className="sr-only"> email address</span>
               </button>
@@ -354,10 +354,9 @@ export default function ForgotPasswordForm() {
                 />
                 {codeError && <p id="reset-code-error" className="reset-error">{codeError}</p>}
                 <p id="reset-code-clock" className="reset-clock">
-                  {expiresIn > 0 ? <>Code expires in {clock(expiresIn)}</> : <>This code has expired.</>}
-                  <span className="reset-dot" aria-hidden="true">·</span>
+                  <span>{expiresIn > 0 ? <>Code expires in {clock(expiresIn)}</> : <>This code has expired.</>}</span>
                   {resendIn > 0 ? (
-                    <>Send a new code in {clock(resendIn)}</>
+                    <span>Send a new code in {clock(resendIn)}</span>
                   ) : (
                     <button type="button" className="reset-text-button" onClick={() => { void sendCode("code"); }} disabled={sending || verifying}>
                       {sending ? "Sending..." : "Send a new code"}

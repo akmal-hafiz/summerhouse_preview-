@@ -4,13 +4,14 @@ import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import Navbar from "@/components/common/Navbar";
-import Footer from "@/components/common/Footer";
 import type { Article, ArticleContentBlock } from "@/data/articles";
 import styles from "./ArticlePage.module.css";
 
 interface ArticlePageProps {
   article: Article;
   relatedArticles: Article[];
+  /** How the page ends. Comes from the server page because it reads the CMS. */
+  children: ReactNode;
 }
 
 function formatArticleDate(date: string) {
@@ -33,11 +34,9 @@ function ArticleHero({ article }: { article: Article }) {
           <h1 className={styles.title}>{article.title}</h1>
           <p className={styles.subtitle}>{article.subtitle}</p>
           <p className={styles.meta}>
-            {formatArticleDate(article.date)}
-            <span aria-hidden="true">/</span>
-            By {article.author.name}
-            <span aria-hidden="true">/</span>
-            {article.readTime}
+            <span>{formatArticleDate(article.date)}</span>
+            <span>By {article.author.name}</span>
+            <span>{article.readTime}</span>
           </p>
         </div>
       </div>
@@ -157,7 +156,6 @@ function AuthorSection({ article }: { article: Article }) {
           />
         </div>
         <div>
-          <p className={styles.authorLabel}>Written by</p>
           <h2 className={styles.authorName}>{article.author.name}</h2>
           <p className={styles.authorRole}>{article.author.role}</p>
           <p className={styles.authorBio}>{article.author.bio}</p>
@@ -179,7 +177,7 @@ function RelatedArticles({ articles }: { articles: Article[] }) {
           <div>
             <h2 className={styles.relatedTitle}>More from the island</h2>
           </div>
-          <Link href="/about" className={styles.textLink}>
+          <Link href="/journal" className={styles.textLink}>
             Journal home
           </Link>
         </div>
@@ -196,11 +194,9 @@ function RelatedArticles({ articles }: { articles: Article[] }) {
                   className={styles.coverImage}
                 />
               </div>
-              <p className={styles.cardMeta}>
-                {article.category} / {formatArticleDate(article.date)}
-              </p>
               <h3 className={styles.cardTitle}>{article.title}</h3>
               <p className={styles.cardExcerpt}>{article.excerpt}</p>
+              <p className={styles.cardMeta}>{formatArticleDate(article.date)}</p>
             </Link>
           ))}
         </div>
@@ -209,26 +205,7 @@ function RelatedArticles({ articles }: { articles: Article[] }) {
   );
 }
 
-function FooterCta() {
-  return (
-    <section className={styles.ctaSection}>
-      <h2 className={styles.ctaTitle}>Find a home that lets Bali breathe through it.</h2>
-      <p className={styles.ctaText}>
-        Explore private villas, owner services, and stays shaped around quiet comfort.
-      </p>
-      <div className={styles.ctaActions}>
-        <Link href="/villas" className={styles.primaryButton}>
-          Explore villas
-        </Link>
-        <Link href="/contact" className={styles.secondaryButton}>
-          Talk to us
-        </Link>
-      </div>
-    </section>
-  );
-}
-
-export default function ArticlePage({ article, relatedArticles }: ArticlePageProps) {
+export default function ArticlePage({ article, relatedArticles, children }: ArticlePageProps) {
   return (
     <div className={styles.page}>
       <Navbar alwaysSolid />
@@ -237,9 +214,8 @@ export default function ArticlePage({ article, relatedArticles }: ArticlePagePro
         <ArticleContent content={article.content} />
         <AuthorSection article={article} />
         <RelatedArticles articles={relatedArticles} />
-        <FooterCta />
       </main>
-      <Footer />
+      {children}
     </div>
   );
 }

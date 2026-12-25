@@ -17,7 +17,6 @@ export default function ConciergeHorizontalStory({
     title?: string;
     title_emphasis?: string;
     description?: string;
-    quote?: string;
     link_label?: string;
   };
 }) {
@@ -51,7 +50,7 @@ export default function ConciergeHorizontalStory({
         <header className={styles.intro}>
           <h2 id="about-concierge-title">
             {content?.title || "More than a villa"}
-            <em>{content?.title_emphasis || "your Bali stay, considered."}</em>
+            <span>{content?.title_emphasis || "your Bali stay, considered."}</span>
           </h2>
           <p className={styles.lede}>
             {content?.description || "Thoughtful support before arrival and throughout your stay."}
@@ -60,14 +59,10 @@ export default function ConciergeHorizontalStory({
         {featuredConciergeServices.map((service, index) => (
           <article className={styles.card} key={service.id} style={{ zIndex: index + 1 }}>
             <div className={styles.media}><Image src={service.image} alt={service.alt} fill sizes="(min-width:1024px) 48vw, 86vw" /></div>
-            <div className={styles.copy}><span>{String(index + 1).padStart(2, "0")} /</span><div><h3>{service.title}</h3><p>{service.summary}</p></div></div>
+            <div className={styles.copy}><h3>{service.title}</h3><p>{service.summary}</p></div>
           </article>
         ))}
         <aside className={styles.closing} style={{ zIndex: featuredConciergeServices.length + 1 }}>
-          <div className={styles.team}><span className={styles.teamMark}>SH</span><p><strong>Summerhouse Guest Experience</strong><small>Concierge Team, Bali</small></p></div>
-          <blockquote>
-            &ldquo;{content?.quote || "The best stays feel effortless because the right help is already close."}&rdquo;
-          </blockquote>
           <Link href="/contact" data-motion-link>{content?.link_label || "Contact concierge"}</Link>
         </aside>
       </div>

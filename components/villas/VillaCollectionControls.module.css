@@ -671,8 +671,9 @@
 
 /* Phones: the search pill gets the row, Filters becomes a round button beside it. */
 @media (max-width: 760px) {
+  /* One bar on a phone: this one scrolls away and NavSearchButton takes its place in the navbar. */
   .stickyBand {
-    top: 68px;
+    position: static;
   }
 
   .searchBarRow {

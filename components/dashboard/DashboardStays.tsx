@@ -61,7 +61,6 @@ export default function DashboardStays() {
       <header className="dash-page-intro dash-page-intro--inner">
         <Link href="/dashboard" className="dash-back-link">Account overview</Link>
         <h1>My stays</h1>
-        <p>Your stays with Summerhouses, past and upcoming.</p>
       </header>
 
       {state === "loading" && <div className="dash-inline-state" role="status">Checking your stays...</div>}

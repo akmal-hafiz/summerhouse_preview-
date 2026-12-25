@@ -19,7 +19,7 @@ export default function AwardCredential({ award }: AwardCredentialProps) {
       <div className={styles.copy}>
         <strong>{award.name}</strong>
         {award.issuer || award.year ? (
-          <small>{[award.issuer, award.year].filter(Boolean).join(" · ")}</small>
+          <small>{[award.issuer, award.year].filter(Boolean).join(", ")}</small>
         ) : null}
       </div>
       {award.url ? <FiArrowUpRight className={styles.external} aria-hidden="true" /> : null}

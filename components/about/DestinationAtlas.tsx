@@ -21,8 +21,6 @@ const airportKm = (destination: AboutDestination) => {
   const point = geoPoint(destination);
   return point ? kmBetween(point, AIRPORT) : null;
 };
-const areaMeta = (destination: AboutDestination) =>
-  [destination.character, villasLabel(destination.villas)].filter(Boolean).join(" · ");
 
 /* An orientation map, not a villa selector: the homepage "Bali, by Neighbourhood" section owns the route to villas.
    It answers where each area sits, measured from Ngurah Rai Airport, the one place every guest knows.
@@ -140,7 +138,7 @@ export default function DestinationAtlas({ destinations, title, description }: D
                 </span>
                 <span className={styles.pocketText}>
                   <strong>{inland.length === 1 ? `${inlandLead.name}, inland` : "Inland areas"}</strong>
-                  <span>{inland.length === 1 ? [villasLabel(inlandLead.villas), inlandKm === null ? null : `${inlandKm} km to the airport`].filter(Boolean).join(" · ") : inland.map((item) => item.destination.name).join(", ")}</span>
+                  <span>{inland.length === 1 ? [villasLabel(inlandLead.villas), inlandKm === null ? null : `${inlandKm} km to the airport`].filter(Boolean).join(", ") : inland.map((item) => item.destination.name).join(", ")}</span>
                 </span>
               </button>
             ) : null}
@@ -171,7 +169,7 @@ export default function DestinationAtlas({ destinations, title, description }: D
                   <span className={styles.key} aria-hidden="true" />
                   <span className={styles.rowText}>
                     <span className={styles.rowName}>{destination.name}</span>
-                    <span className={styles.rowMeta}>{areaMeta(destination)}</span>
+                    <span className={styles.rowMeta}>{destination.character ? <span>{destination.character}</span> : null}<span>{villasLabel(destination.villas)}</span></span>
                   </span>
                   <span className={styles.rowKm}>{km === null ? "" : <>{km} km<span className={styles.srOnly}> in a straight line to the airport</span></>}</span>
                 </button>

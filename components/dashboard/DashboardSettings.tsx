@@ -164,13 +164,11 @@ export default function DashboardSettings() {
       <header className="dash-page-intro dash-page-intro--inner">
         <Link href="/dashboard" className="dash-back-link">Account overview</Link>
         <h1>Account settings</h1>
-        <p>Manage the details you use with Summerhouses.</p>
       </header>
 
       <div className="dash-settings-grid">
         <form className="dash-settings-card" onSubmit={handleProfileSubmit}>
           <h3>Profile</h3>
-          <p className="dash-settings-copy">The name shown in your Summerhouses account.</p>
 
           <div className="dash-avatar-setting">
             <DashboardAvatar name={user?.name || "Guest"} src={avatarPreview || user?.avatarUrl} />
@@ -310,7 +308,7 @@ export default function DashboardSettings() {
           <div className="dash-form-actions">
             <button
               type="submit"
-              className="dash-submit"
+              className="dash-submit dash-submit--secondary"
               disabled={passwordSubmitting}
               data-loading={passwordSubmitting ? "true" : undefined}
             >

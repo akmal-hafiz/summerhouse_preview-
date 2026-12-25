@@ -7,6 +7,8 @@ import { FiChevronDown, FiSliders, FiX } from "react-icons/fi";
 import VillaSearchForm from "@/components/booking/VillaSearchForm";
 import MobileHeroSearch from "@/components/booking/mobile-hero-search";
 import { announceNavigation } from "@/components/common/NavigationProgress";
+import { useAuth } from "@/components/providers/AuthProvider";
+import { recordSearch, searchEntryFromParams } from "@/lib/search-history-client";
 import {
   buildPricePresets,
   buildVillasQuery,
@@ -17,6 +19,7 @@ import {
   type VillaListingFilters,
   type VillaSort,
 } from "@/lib/villas-filters";
+import NavSearchButton from "./NavSearchButton";
 import VillaFiltersModal from "./VillaFiltersModal";
 import styles from "./VillaCollectionControls.module.css";
 
@@ -38,7 +41,12 @@ export default function VillaCollectionControls({
   promo,
 }: VillaCollectionControlsProps) {
   const router = useRouter();
+  const { isAuthenticated, isAdmin } = useAuth();
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  // Chosen in the search sheet but not searched yet; the filters sheet applies it together with the filters.
+  const [pendingSearch, setPendingSearch] = useState<Partial<VillaListingFilters> | null>(null);
+  const bandRef = useRef<HTMLElement>(null);
   const [sortOpen, setSortOpen] = useState(false);
   const sortWrapRef = useRef<HTMLDivElement>(null);
   const sortTriggerRef = useRef<HTMLButtonElement>(null);
@@ -69,7 +77,8 @@ export default function VillaCollectionControls({
     const query = buildVillasQuery(nextFilters, promo);
     const href = query ? `/villas?${query}` : "/villas";
     announceNavigation(href);
-    router.push(href, { scroll: false });
+    // The bar only leaves the screen on a phone, deep in the list; new results then start from the first villa.
+    router.push(href, { scroll: (bandRef.current?.getBoundingClientRect().bottom ?? 1) <= 0 });
   };
 
   useEffect(() => {
@@ -100,12 +109,25 @@ export default function VillaCollectionControls({
 
   const handleApplyFilters = (next: { minPrice?: number; maxPrice?: number; bedrooms?: number }) => {
     setFiltersOpen(false);
+    if (pendingSearch) {
+      // This apply is also the search, so members get it in their history like any other.
+      const { location, checkIn, checkOut, adults = 1, children = 0 } = pendingSearch;
+      const entry = searchEntryFromParams({ location, checkIn, checkOut, guests: adults + children });
+      if (entry) void recordSearch(entry, isAuthenticated && !isAdmin);
+    }
     navigateWith({
       ...filters,
+      ...pendingSearch,
       minPrice: next.minPrice,
       maxPrice: next.maxPrice,
       bedrooms: next.bedrooms,
     });
+  };
+
+  const openFilters = (search: Partial<VillaListingFilters> | null = null) => {
+    const changed = search && buildVillasQuery({ ...filters, ...search }) !== buildVillasQuery(filters);
+    setPendingSearch(changed ? search : null);
+    setFiltersOpen(true);
   };
 
   const handleClearPrice = () => {
@@ -139,7 +161,7 @@ export default function VillaCollectionControls({
 
   return (
     <>
-      <section className={styles.stickyBand} aria-label="Search and filter villas">
+      <section ref={bandRef} className={styles.stickyBand} aria-label="Search and filter villas">
         <div className="villa-collection-shell">
           <div className={styles.searchBarRow}>
             <div className={styles.desktopSearch}>
@@ -162,6 +184,9 @@ export default function VillaCollectionControls({
                 }}
                 promo={promo}
                 onClearSearch={handleClearMobileSearch}
+                open={searchOpen}
+                onOpenChange={setSearchOpen}
+                filters={{ activeCount: activeFilterCount, onSelect: openFilters }}
               />
             </div>
 
@@ -170,7 +195,7 @@ export default function VillaCollectionControls({
               className={`${styles.filtersButton} ${activeFilterCount > 0 ? styles.filtersButtonActive : ""}`}
               aria-haspopup="dialog"
               aria-expanded={filtersOpen}
-              onClick={() => setFiltersOpen(true)}
+              onClick={() => openFilters()}
             >
               <FiSliders aria-hidden="true" className={styles.filtersIcon} />
               <span className={styles.filtersLabel}>Filters</span>
@@ -186,6 +211,8 @@ export default function VillaCollectionControls({
           </div>
         </div>
       </section>
+
+      <NavSearchButton watch={bandRef} expanded={searchOpen} onOpen={() => setSearchOpen(true)} activeCount={activeFilterCount} />
 
       <section className={styles.resultsBand} aria-label="Results summary and sorting">
         <div className="villa-collection-shell">
@@ -310,6 +337,7 @@ export default function VillaCollectionControls({
             initialBedrooms={filters.bedrooms}
             presets={presets}
             catalogItems={searchMatchedItems}
+            countKnown={!pendingSearch}
             onApply={handleApplyFilters}
             onClose={() => setFiltersOpen(false)}
           />

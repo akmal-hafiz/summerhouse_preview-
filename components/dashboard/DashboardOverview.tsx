@@ -58,7 +58,6 @@ export default function DashboardOverview({ villas, catalogStatus }: Props) {
         <PhoneAccountHeader name={user?.name || "Guest"} email={user?.email || ""} avatarUrl={user?.avatarUrl} />
         <div className="dash-desktop-only">
           <h1>Welcome back, {firstName}</h1>
-          <p>Your saved villas, ready whenever you are.</p>
         </div>
       </header>
 
@@ -71,10 +70,7 @@ export default function DashboardOverview({ villas, catalogStatus }: Props) {
 
       <section className="dash-saved-section" aria-labelledby="dash-saved-title">
         <div className="dash-section-head">
-          <div>
-            <h2 id="dash-saved-title">Saved villas</h2>
-            <p>Homes you would like to return to.</p>
-          </div>
+          <h2 id="dash-saved-title">Saved villas</h2>
           {status === "ready" && lists.length > 0 && (
             <Link href="/dashboard/saved">View all <FiArrowRight aria-hidden="true" /></Link>
           )}

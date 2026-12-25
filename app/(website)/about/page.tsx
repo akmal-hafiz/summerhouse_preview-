@@ -1,6 +1,7 @@
 import Navbar from "@/components/common/Navbar";
 import Footer from "@/components/common/Footer";
 import About from "@/components/about/About";
+import PageClosing from "@/components/common/PageClosing";
 import editorialStyles from "@/components/about/AboutEditorialSections.module.css";
 import { getProperties, getPortfolioStats } from "@/lib/lodgify";
 import { getCmsBaliCollections, getCmsFaqs, getCmsGalleryItems, getCmsPageSections } from "@/lib/cms";
@@ -76,6 +77,8 @@ export default async function AboutPage() {
     getCmsPageSections("about"),
   ]);
 
+  const closing = cmsContent?.final_cta;
+
   return (
     <div className={editorialStyles.aboutPageShell}>
       <Navbar alwaysSolid={true} />
@@ -89,7 +92,11 @@ export default async function AboutPage() {
           cmsContent={cmsContent}
         />
       </main>
-      <Footer />
+      {closing?.is_visible !== false ? (
+        <PageClosing page="about" saved={{ title: closing?.title, label: closing?.button_label }} />
+      ) : (
+        <Footer />
+      )}
     </div>
   );
 }

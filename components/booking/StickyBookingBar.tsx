@@ -54,7 +54,7 @@ export default function StickyBookingBar({
   const summaryLabel = isValid
     ? isQuoteLoading
       ? "Preparing your stay..."
-      : totalLabel ? `${nightsLabel} · ${totalLabel}` : `${nightsLabel} selected`
+      : totalLabel ? `${totalLabel} for ${nightsLabel}` : `${nightsLabel} selected`
     : error || "Select available dates";
 
   return (

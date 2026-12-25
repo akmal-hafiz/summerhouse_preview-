@@ -23,10 +23,6 @@ export type GalleryEntry = {
   houseName: string | null;
   houseLocation: string | null;
   propertyId: string | null;
-  /** Four-digit year derived from created_at, when available. */
-  year: string | null;
-  /** e.g. "Film · June 2026" */
-  meta: string;
 };
 
 const SAFE_MEDIA_PROTOCOLS = new Set(["http:", "https:"]);
@@ -50,22 +46,6 @@ function normalizePropertyId(value: string | null | undefined): string | null {
   const propertyId = value?.trim();
   if (!propertyId) return null;
   return SAFE_PROPERTY_ID.test(propertyId) ? propertyId : null;
-}
-
-function formatMeta(isVideo: boolean, createdAt: string | null | undefined): string {
-  const kind = isVideo ? "Film" : "Stills";
-  if (!createdAt) return kind;
-  const date = new Date(createdAt);
-  if (Number.isNaN(date.getTime())) return kind;
-  const month = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric" }).format(date);
-  return `${kind} · ${month}`;
-}
-
-function extractYear(createdAt: string | null | undefined): string | null {
-  if (!createdAt) return null;
-  const date = new Date(createdAt);
-  if (Number.isNaN(date.getTime())) return null;
-  return String(date.getFullYear());
 }
 
 function normalize(items: CmsGalleryItem[] | null | undefined): GalleryEntry[] {
@@ -108,8 +88,6 @@ function normalize(items: CmsGalleryItem[] | null | undefined): GalleryEntry[] {
       houseName,
       houseLocation,
       propertyId,
-      year: extractYear(item.created_at),
-      meta: formatMeta(isVideo, item.created_at),
     });
   });
 

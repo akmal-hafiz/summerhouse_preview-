@@ -15,12 +15,6 @@ type EditorialGridProps = {
 
 const easeEditorial = [0.22, 1, 0.36, 1] as const;
 
-/** Caption meta: collection, the linked villa's area, and the year, e.g. "Escapes · Pererenan · 2026". */
-function tileMeta(entry: GalleryEntry): string {
-  const parts = [entry.category, entry.houseLocation || entry.houseName, entry.year].filter(Boolean);
-  return parts.length ? parts.join(" · ") : "Summerhouse Bali";
-}
-
 /* Natural masonry: three columns on desktops, two below 1024px. Items are dealt across the columns in CMS order
    (1, 2, 3 on the first row), and every photo keeps its own shape. */
 const WIDE = "(min-width: 1024px)";
@@ -106,6 +100,7 @@ function GalleryTile({
   // The API sends each photo's size; anything without one is measured once loaded (4:5 / 16:9 until then).
   const [measured, setMeasured] = useState<number | null>(null);
   const [seconds, setSeconds] = useState<number | null>(null);
+  const place = entry.houseLocation || entry.houseName || entry.category;
   const ratio = entry.ratio ?? measured ?? (entry.isVideo ? 16 / 9 : 4 / 5);
 
   return (
@@ -152,7 +147,7 @@ function GalleryTile({
       </button>
       <figcaption className={styles.tileCaption}>
         <p className={styles.tileTitle}>{entry.title}</p>
-        <p className={styles.tileMeta}>{tileMeta(entry)}</p>
+        {place ? <p className={styles.tileMeta}>{place}</p> : null}
       </figcaption>
     </motion.figure>
   );

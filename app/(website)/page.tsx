@@ -3,7 +3,7 @@ import Navbar from "@/components/common/Navbar";
 import Hero from "@/components/home/Hero";
 
 type HeroProps = NonNullable<ComponentProps<typeof Hero>>;
-import Footer from "@/components/common/Footer";
+import PageClosing from "@/components/common/PageClosing";
 import ExploreBaliSection from "@/components/sections/ExploreBaliSection";
 import SignatureVillaSpotlight from "@/components/home/SignatureVillaSpotlight";
 import StayStylesShowcase from "@/components/home/StayStylesShowcase";
@@ -77,7 +77,7 @@ export default async function Home() {
           content={exploreBaliCms || undefined}
         />
       </main>
-      <Footer />
+      <PageClosing page="home" />
     </div>
   );
 }

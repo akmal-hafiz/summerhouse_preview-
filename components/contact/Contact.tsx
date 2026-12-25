@@ -413,7 +413,6 @@ export default function Contact({ faqs: faqsProp, settings }: ContactProps = {})
 
         <div className={`${styles.connectedVisual} ${styles.scrollReveal}`}>
           <figure><Image src="/Found_myself..jpg" alt="A quiet Summerhouse interior with a rattan pendant lamp" fill sizes="(min-width: 901px) 28vw, (min-width: 641px) 28rem, 92vw" /></figure>
-          {contactWhatsappHref && <a href={contactWhatsappHref} target="_blank" rel="noreferrer">Start on WhatsApp <FiArrowUpRight aria-hidden="true" /></a>}
         </div>
       </section>
 

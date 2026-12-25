@@ -52,16 +52,6 @@
   transition: color 320ms var(--ease-weighted);
 }
 
-.tabCount {
-  position: relative;
-  top: -0.4em;
-  margin-left: 0.3em;
-  color: var(--gallery-muted);
-  font-size: 0.75rem;
-  font-weight: 400;
-  font-variant-numeric: tabular-nums;
-}
-
 @media (hover: hover) {
   .tab:hover {
     color: var(--gallery-ink);
@@ -492,10 +482,7 @@
 
 .lightboxFallback span {
   font-family: var(--font-dm-sans), system-ui, sans-serif;
-  font-size: 0.7rem;
-  font-weight: 800;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-size: 0.875rem;
   color: var(--gallery-primary-soft);
 }
 
@@ -521,17 +508,14 @@
 }
 
 .lightboxTag {
-  margin: 0;
+  margin: 0.25rem 0 0;
   font-family: var(--font-dm-sans), system-ui, sans-serif;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: #446b4a;
+  font-size: 0.94rem;
+  color: rgba(17, 17, 16, 0.7);
 }
 
 .lightboxTitle {
-  margin: 0.5rem 0 0;
+  margin: 0;
   font-family: var(--font-playfair), Georgia, serif;
   font-size: clamp(1.4rem, 2.6vw, 2rem);
   font-weight: 500;
@@ -570,10 +554,8 @@
   background: #111110;
   color: #ffffff;
   font-family: var(--font-dm-sans), system-ui, sans-serif;
-  font-size: 0.84rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.94rem;
+  font-weight: 500;
   text-decoration: none;
   transition: filter 320ms var(--ease-weighted), transform 320ms var(--ease-weighted);
 }

@@ -127,11 +127,10 @@
 .contact { --services-cta-panel: color-mix(in srgb, var(--color-page) 95%, transparent); position: relative; isolation: isolate; grid-template-columns: minmax(0, .85fr) minmax(0, 1.5fr); align-items: stretch; gap: 16px; min-height: 600px; padding: 56px; margin-block: 24px 96px; border: 0; border-radius: 24px; overflow: clip; }
 .contactBackground { object-fit: cover; z-index: -1; }
 .contactIntro { position: relative; display: flex; flex-direction: column; align-items: flex-start; padding: 32px; border-radius: 4px; background: var(--services-cta-panel); }
-.contactIntro h2 { font-size: clamp(32px, 3.3vw, 48px); max-width: 13ch; text-transform: uppercase; }
+.contactIntro h2 { font-size: clamp(32px, 3.3vw, 48px); max-width: 13ch; }
 .contactIntro p { max-width: 32ch; }
-.contactIntro .textLink { margin-top: auto; padding-top: 40px; }
 @media (max-width: 1100px) { .contact { padding: 32px; grid-template-columns: minmax(0, .9fr) minmax(0, 1.3fr); } .contactIntro { padding: 24px; } }
-@media (max-width: 850px) { .contact { grid-template-columns: minmax(0, 1fr); min-height: 0; } .contactIntro .textLink { margin-top: 24px; padding-top: 0; } }
+@media (max-width: 850px) { .contact { grid-template-columns: minmax(0, 1fr); min-height: 0; } }
 @media (max-width: 700px) { .contact { padding: 12px; gap: 12px; border-radius: 16px; margin-block: 0 64px; } .contactIntro { padding: clamp(16px, 5vw, 24px); } .contactIntro h2 { font-size: 32px; } }
 
 /* Approved motion: one overview reveal, with native reading and stable form surfaces. */

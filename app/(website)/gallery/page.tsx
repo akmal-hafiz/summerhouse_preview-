@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Navbar from "@/components/common/Navbar";
-import Footer from "@/components/common/Footer";
+import PageClosing from "@/components/common/PageClosing";
 import GalleryPage from "@/components/gallery/GalleryPage";
 import { getCmsGalleryItems, getCmsPageSections } from "@/lib/cms";
 
@@ -35,9 +36,11 @@ export default async function GalleryRoute() {
     <div className="gallery-route-shell">
       <Navbar alwaysSolid={true} />
       <main className="gallery-route-main">
-        <GalleryPage items={items} content={sections?.intro ?? null} />
+        <Suspense>
+          <GalleryPage items={items} content={sections?.intro ?? null} />
+        </Suspense>
       </main>
-      <Footer />
+      <PageClosing page="gallery" />
     </div>
   );
 }

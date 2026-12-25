@@ -60,9 +60,7 @@ function GalleryViewer({
     return () => window.removeEventListener("keydown", onKey);
   }, [index, entries.length, onNavigate]);
 
-  const houseTag = entry.houseName
-    ? [entry.houseName, entry.houseLocation].filter(Boolean).join(" · ")
-    : "Summerhouse Bali";
+  const house = [entry.houseName, entry.houseLocation].filter(Boolean).join(", ");
 
   return createPortal(
     <ModalLayer onClose={handleClose} aria-label={entry.title}>
@@ -139,11 +137,11 @@ function GalleryViewer({
             )}
           </div>
           <div className={styles.lightboxInfo}>
-            <p className={styles.lightboxTag}>{houseTag}</p>
             <h2 className={styles.lightboxTitle}>{entry.title}</h2>
+            {house ? <p className={styles.lightboxTag}>{house}</p> : null}
             <p className={styles.lightboxStory}>{entry.story}</p>
             <p className={styles.lightboxMeta}>
-              {entry.meta} · {index + 1} of {entries.length}
+              {index + 1} of {entries.length}
             </p>
             <div className={styles.lightboxActions}>
               {entry.propertyId ? (

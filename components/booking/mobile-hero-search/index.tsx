@@ -48,7 +48,14 @@ type MobileHeroSearchProps = {
   promo?: string;
   /** Called when the guest taps the pill's clear (x) button on /villas to reset location/dates/guests. */
   onClearSearch?: () => void;
+  /** Set both to open the sheet from a second control, such as the /villas navbar button. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** Adds a Filters button to the /villas sheet that swaps it for the filters sheet, handing over what is chosen but not yet searched. */
+  filters?: { activeCount: number; onSelect: (search: SearchFields) => void };
 };
+
+type SearchFields = Guests & { location: string; match: "exact" | "fuzzy"; checkIn: string; checkOut: string };
 
 function buildStateFromInitial(initial?: MobileHeroSearchProps["initialValues"]): SearchState {
   if (!initial) return INITIAL_STATE;
@@ -71,10 +78,18 @@ export default function MobileHeroSearch({
   preserveFilters,
   promo = "",
   onClearSearch,
+  open: controlledOpen,
+  onOpenChange,
+  filters,
 }: MobileHeroSearchProps = {}) {
   const router = useRouter();
   const { isAuthenticated, isAdmin } = useAuth();
-  const [open, setOpen] = useState(false);
+  const [ownOpen, setOwnOpen] = useState(false);
+  const open = controlledOpen ?? ownOpen;
+  const setOpen = useCallback((next: boolean) => {
+    setOwnOpen(next);
+    onOpenChange?.(next);
+  }, [onOpenChange]);
   const [step, setStep] = useState<Step>("where");
   const [state, setState] = useState<SearchState>(() => buildStateFromInitial(initialValues));
 
@@ -138,6 +153,24 @@ export default function MobileHeroSearch({
     onClearSearch?.();
   }, [onClearSearch]);
 
+  // Never two sheets at once: the filters open when the search sheet has finished leaving.
+  const filtersPending = useRef(false);
+  const onFilters = useCallback(() => {
+    filtersPending.current = true;
+    setOpen(false);
+  }, [setOpen]);
+  const openPendingFilters = () => {
+    if (!filtersPending.current) return;
+    filtersPending.current = false;
+    filters?.onSelect({
+      ...state.guests,
+      location: state.location,
+      match: initialValues?.match === "exact" && state.location === initialValues.location ? "exact" : "fuzzy",
+      checkIn: state.checkIn,
+      checkOut: state.checkOut,
+    });
+  };
+
   const onSubmit = useCallback(() => {
     const params = new URLSearchParams();
     if (state.location) params.set("location", state.location);
@@ -183,20 +216,20 @@ export default function MobileHeroSearch({
     announceNavigation(href);
     router.push(href);
     setOpen(false);
-  }, [isAdmin, isAuthenticated, preserveFilters, promo, router, state]);
+  }, [initialValues, isAdmin, isAuthenticated, preserveFilters, promo, router, setOpen, state]);
 
   // The pill reads back what the guest chose, so closing the sheet never loses their place.
   const touched = Boolean(state.location || state.checkIn)
     || (Object.keys(INITIAL_GUESTS) as (keyof Guests)[]).some((key) => state.guests[key] !== INITIAL_GUESTS[key]);
   const summary = touched ? {
     where: state.location || "Anywhere in Bali",
-    meta: `${formatDateRange(state.checkIn, state.checkOut) || "Any dates"} · ${guestsLabel(state.guests)}`,
+    meta: `${formatDateRange(state.checkIn, state.checkOut) || "Any dates"}, ${guestsLabel(state.guests)}`,
   } : null;
 
   return (
     <>
       <Trigger summary={summary} expanded={open} onOpen={() => setOpen(true)} onClear={onPillClear} />
-      <AnimatePresence>
+      <AnimatePresence onExitComplete={openPendingFilters}>
         {open ? (
           <Sheet
             key="sheet"
@@ -208,6 +241,7 @@ export default function MobileHeroSearch({
             onDatesChange={onDatesChange}
             nights={habit.nights}
             onGuestsChange={onGuestsChange}
+            filters={filters ? { activeCount: filters.activeCount, onSelect: onFilters } : undefined}
             canClear={touched}
             onClearAll={onClearAll}
             onClose={() => setOpen(false)}

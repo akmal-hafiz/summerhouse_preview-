@@ -89,3 +89,8 @@
   .search { margin-top: 22px; }
   .links { left: var(--hero-gutter); right: auto; }
 }
+/* An upright phone sizes the hero by its width: iOS browsers that resize the page when their bars hide would
+   otherwise stretch it mid-scroll. */
+@media (max-width: 500px) {
+  .frame { height: clamp(600px, 160vw, 720px); min-height: 0; }
+}

@@ -133,7 +133,6 @@ export function ExploreBanner() {
       <img src="/homepage_villa/curated-1-main.webp" alt="A quiet villa lounge beside a pool" fetchPriority="high" />
       <div className="dash-explore-scrim" aria-hidden="true" />
       <div className="dash-explore-content">
-        <p>EXPLORE BALI</p>
         <h2>Find a place<br />to call your own.</h2>
         <Link href="/villas" className="dash-pill-photo">
           Explore villas <FiArrowRight aria-hidden="true" />

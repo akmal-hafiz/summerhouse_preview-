@@ -115,8 +115,8 @@ export function groupStays(stays: MemberStay[], today: string): StayGroups {
 }
 
 export function staysCountLine(groups: { [K in keyof StayGroups]: readonly unknown[] }): string {
-  const line = `${groups.upcoming.length} upcoming · ${groups.past.length} past`;
-  return groups.canceled.length > 0 ? `${line} · ${groups.canceled.length} canceled` : line;
+  const line = `${groups.upcoming.length} upcoming, ${groups.past.length} past`;
+  return groups.canceled.length > 0 ? `${line}, ${groups.canceled.length} canceled` : line;
 }
 
 /** The stays the Overview shows: the next two, or the latest past one when nothing is upcoming. */

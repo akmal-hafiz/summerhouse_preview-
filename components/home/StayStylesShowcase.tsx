@@ -3,8 +3,10 @@
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
+import { useSearchParams } from "next/navigation";
 import { AnimatePresence, motion, useIsPresent } from "framer-motion";
 import type { HomepageStayGroup } from "@/lib/lodgify/types";
+import { setUrlParam } from "@/lib/url-param";
 import StayCollectionGrid from "./StayCollectionGrid";
 import styles from "./StayStylesShowcase.module.css";
 
@@ -105,17 +107,19 @@ function StayGroupPanel({
 
 export default function StayStylesShowcase({ groups, content }: StayStylesShowcaseProps) {
   const availableGroups = useMemo(() => groups.filter((group) => group.villas.length > 0), [groups]);
+  // `?stay=` keeps the style a guest picked through a refresh or a shared link. The automatic rotation never writes it.
+  const requestedStay = useSearchParams().get("stay");
+  const linkedGroup = availableGroups.find((group) => group.id === requestedStay);
   const [activeState, setActiveState] = useState<{ id: string; direction: number }>(() => ({
-    id: availableGroups[0]?.id || "short-stays",
+    id: (linkedGroup ?? availableGroups[0])?.id || "short-stays",
     direction: 1,
   }));
   const [isSectionVisible, setIsSectionVisible] = useState(false);
   const [isDocumentVisible, setIsDocumentVisible] = useState(true);
   const [isInteractionPaused, setIsInteractionPaused] = useState(false);
   const [isFocusPaused, setIsFocusPaused] = useState(false);
-  // Once the guest scrolls a row, uses the keyboard, or opens a save prompt in the section, rotation stops for good.
-  const [hasGuestTakenOver, setHasGuestTakenOver] = useState(false);
-  const [rotationKey, setRotationKey] = useState(0);
+  // Once the guest picks a style, scrolls a row, uses the keyboard, or opens a save prompt in the section, rotation stops for good.
+  const [hasGuestTakenOver, setHasGuestTakenOver] = useState(Boolean(linkedGroup));
   const sectionRef = useRef<HTMLElement>(null);
   const reduceMotion = usePrefersReducedMotion();
   const activeGroup = availableGroups.find((group) => group.id === activeState.id) || availableGroups[0];
@@ -136,7 +140,8 @@ export default function StayStylesShowcase({ groups, content }: StayStylesShowca
         }
         return { id: groupId, direction: nextDirection };
       });
-      setRotationKey((current) => current + 1);
+      setHasGuestTakenOver(true);
+      setUrlParam("stay", groupId);
     },
     [availableGroups],
   );
@@ -202,7 +207,6 @@ export default function StayStylesShowcase({ groups, content }: StayStylesShowca
     hasGuestTakenOver,
     isSectionVisible,
     reduceMotion,
-    rotationKey,
   ]);
 
   if (!activeGroup || content?.is_visible === false) return null;

@@ -1,18 +1,18 @@
 /* Hallmark · component: site footer · genre: editorial · theme: Summerhouse reference adaptation · v2.0.0 */
-/* Critique: a precise contact and navigation grid balances one light newsletter panel; brand content stays intact. */
-.footer { width: 100%; background: var(--color-footer-bg); color: var(--color-footer-ink); font-family: var(--font-sans); padding: 80px 32px 40px; }
+/* Critique: a precise contact and navigation grid and the newsletter share one green ground; brand content stays intact. */
+.footer { position: relative; width: 100%; background: var(--footer-surface, var(--color-footer-bg)); color: var(--color-footer-ink); font-family: var(--font-sans); padding: var(--footer-top, 80px) 32px 40px; }
 .shell { width: 100%; max-width: 1600px; margin-inline: auto; }
 .main { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 64px; align-items: stretch; }
 .information { min-width: 0; }
 .contactGrid { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, .8fr) minmax(0, 1.5fr); min-height: 232px; border-bottom: 1px solid var(--color-footer-line); }
-.brand { display: block; align-self: start; padding: 4px 20px 0 0; }
+/* The logo file has empty space on its left; the margin lines the letters up with the links. */
+.brand { display: block; align-self: start; margin-left: -15px; padding: 4px 20px 0 0; }
 .logo { width: 160px; max-width: 100%; height: 40px; object-fit: cover; filter: brightness(0) invert(1); }
-.address { border-left: 1px solid var(--color-footer-line); padding: 0 24px 32px; }
+.address { padding: 0 24px 32px 0; }
 .footer h2 { margin: 0 0 20px; font-family: var(--font-sans); font-size: 14px; font-weight: 400; line-height: 1.4; letter-spacing: 0; }
 .address p { max-width: 15ch; margin: 0; font-size: 22px; line-height: 1.3; white-space: pre-line; }
-.contactStack { min-width: 0; border-left: 1px solid var(--color-footer-line); }
-.email, .phone { padding: 0 0 24px 24px; }
-.email { border-bottom: 1px solid var(--color-footer-line); }
+.contactStack { min-width: 0; }
+.email, .phone { padding: 0 0 24px; }
 .phone { padding-top: 24px; }
 .email a { display: block; font-size: clamp(15px, 1.25vw, 20px); line-height: 1.5; overflow-wrap: anywhere; }
 .email a + a { margin-top: 12px; }
@@ -23,22 +23,21 @@
 .navigation nav + nav { margin-top: 28px; }
 .linkGrid ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .linkGrid a { font-size: 18px; line-height: 1.4; }
-.linkGrid > nav + nav { border-left: 1px solid var(--color-footer-line); padding-left: 24px; }
-.newsletter { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; padding: 48px; border-radius: 4px; background: var(--color-page); color: var(--color-text); }
-.newsletter h2 { min-width: 0; margin: 0; font-family: var(--font-sans); font-size: clamp(30px, 2.7vw, 44px); font-weight: 400; line-height: 1.12; letter-spacing: -.03em; text-transform: uppercase; overflow-wrap: break-word; text-wrap: balance; }
-.description { max-width: 40ch; text-wrap: balance; margin: 16px 0 40px; color: var(--color-text-muted); font-size: 17px; line-height: 1.45; }
+.newsletter { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; background: none; color: var(--color-footer-ink); }
+.newsletter h2 { min-width: 0; margin: 0; font-family: var(--font-sans); font-size: clamp(1.625rem, 1.2rem + .9vw, 2.125rem); font-weight: 400; line-height: 1.12; letter-spacing: -.02em; overflow-wrap: break-word; text-wrap: balance; }
+.description { max-width: 40ch; text-wrap: balance; margin: 16px 0 28px; color: var(--color-footer-muted); font-size: 17px; line-height: 1.45; }
 .form { width: 100%; margin-top: auto; }
 .formRow { display: flex; align-items: end; gap: 28px; }
-.emailField { display: block; flex: 1; min-width: 0; color: var(--color-text-muted); font-size: 14px; }
-.emailField input { display: block; width: 100%; min-height: 44px; padding: 8px 0; border: 0; border-bottom: 1px solid var(--color-border-strong); border-radius: 0; background: transparent; color: var(--color-text); font-family: var(--font-sans); font-size: 16px; }
-.form button { min-height: 48px; padding: 12px 24px; border: 0; border-radius: 4px; background: var(--color-button-primary-bg); color: var(--color-button-primary-text); font-family: var(--font-sans); font-size: 14px; cursor: pointer; transition: background-color 160ms var(--ease-out-strong), transform 120ms var(--ease-out-strong); }
-.form button:disabled { background: var(--color-border); color: var(--color-text-muted); cursor: wait; }
+.emailField { display: block; flex: 1; min-width: 0; color: var(--color-footer-muted); font-size: 14px; }
+.emailField input { display: block; width: 100%; min-height: 44px; padding: 8px 0; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--color-footer-ink) 45%, transparent); border-radius: 0; background: transparent; color: var(--color-footer-ink); font-family: var(--font-sans); font-size: 16px; }
+.form button { min-height: 48px; padding: 12px 24px; border: 0; border-radius: 999px; background: var(--color-page); color: var(--color-text); font-family: var(--font-sans); font-size: 14px; cursor: pointer; transition: background-color 160ms var(--ease-out-strong), transform 120ms var(--ease-out-strong); }
+.form button:disabled { background: color-mix(in srgb, var(--color-page) 70%, var(--color-footer-bg)); cursor: wait; }
 .form button:active:not(:disabled) { transform: scale(.97); }
-.consent { display: flex; align-items: flex-start; gap: 12px; margin-top: 20px; color: var(--color-text-muted); font-size: 12px; line-height: 1.5; cursor: pointer; }
+.consent { display: flex; align-items: flex-start; gap: 12px; margin-top: 20px; color: var(--color-footer-muted); font-size: 12px; line-height: 1.5; cursor: pointer; }
 .consent input { flex: none; width: 16px; height: 16px; margin: 1px 0 0; accent-color: var(--color-brand); }
 .error, .success { margin: 16px 0 0; font-size: 14px; line-height: 1.5; }
-.error { color: var(--color-state-error); }
-.success { color: var(--color-state-success); }
+.error { color: #F0B8A8; }
+.success { color: var(--color-footer-ink); }
 .bottom { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 64px; margin-top: 32px; align-items: center; }
 .closing { margin: 0; color: var(--color-footer-muted); font-size: 16px; line-height: 1.4; }
 .bottomRight { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
@@ -46,58 +45,54 @@
 .motionChoice { display: inline-flex; align-items: center; gap: 12px; color: var(--color-footer-muted); font-size: 12px; }
 .motionChoice select { min-height: 44px; padding: 8px 12px; border: 1px solid var(--color-footer-line); border-radius: 4px; background: var(--color-footer-bg); color: var(--color-footer-ink); font-family: var(--font-sans); font-size: 13px; }
 .footer a:focus-visible, .footer button:focus-visible, .footer input:focus-visible, .footer select:focus-visible { outline: 2px solid var(--brand-neutral-sage); outline-offset: 4px; }
-@media (hover: hover) and (pointer: fine) { .footer a:hover { text-decoration: underline; } .form button:hover:not(:disabled) { background: var(--color-button-primary-bg-hover); } }
-/* The panel sits beside the contact row only; the links then take the full width, so neither side is stretched to fill the other. */
+@media (hover: hover) and (pointer: fine) { .footer a:hover { text-decoration: underline; } .form button:hover:not(:disabled) { background: var(--color-surface-warm); } }
+/* The newsletter sits beside the contact row only; the links then take the full width, so neither side is stretched to fill the other. */
 @media (min-width: 951px) {
  .main { gap: 0 64px; }
  .information { display: contents; }
  .contactGrid { grid-column: 1; grid-row: 1; border-bottom: 0; }
- .newsletter { grid-column: 2; grid-row: 1; align-self: start; padding: 40px 48px; }
+ .newsletter { grid-column: 2; grid-row: 1; align-self: start; }
  .linkGrid { grid-column: 1 / -1; grid-row: 2; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 48px; border-top: 1px solid var(--color-footer-line); }
  .navigation { display: grid; grid-column: span 2; grid-template-columns: subgrid; }
  .navigation nav + nav { margin-top: 0; }
- .linkGrid > nav + nav { border-left: 0; padding-left: 0; }
  .bottom { margin-top: 48px; }
+}
+@media (min-width: 1201px) {
+ .contactGrid { grid-template-columns: 200px minmax(0, .8fr) minmax(0, 1.5fr); }
+ .brand { margin-left: -17px; padding-right: 0; }
+ .logo { width: 190px; height: 46px; }
 }
 @media (max-width: 1200px) {
  .main, .bottom { column-gap: 40px; }
  .contactGrid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
  .brand { grid-column: 1 / -1; padding: 0 0 32px; }
  .logo { width: 164px; }
- .address { border-left: 0; padding-left: 0; }
- .newsletter { padding: 32px; }
  .email a { font-size: 15px; }
  .linkGrid { gap: 20px; }
  .linkGrid a { font-size: 16px; }
 }
 @media (max-width: 950px) {
- .footer { padding: 64px 24px 32px; }
+ .footer { padding: var(--footer-top, 64px) 24px 32px; }
  .main { grid-template-columns: minmax(0, 1fr); gap: 48px; }
  .contactGrid { grid-template-columns: minmax(0, .7fr) minmax(0, .9fr) minmax(0, 1.4fr); min-height: 220px; }
  .brand { grid-column: auto; padding: 4px 24px 0 0; }
- .address { border-left: 1px solid var(--color-footer-line); padding-left: 24px; }
- .newsletter { padding: 40px; }
- .newsletter h2 { font-size: 40px; }
  .bottom { grid-template-columns: minmax(0, 1fr); gap: 24px; }
  .email a { font-size: 18px; }
 }
 @media (max-width: 600px) {
- .footer { padding: 48px 20px 24px; }
- .contactGrid { grid-template-columns: minmax(0, 1fr); }
- .brand { padding: 0 0 32px; }
+ .footer { padding: var(--footer-top, 48px) 20px 24px; }
+ .contactGrid { grid-template-columns: minmax(0, 1fr); min-height: 0; border-bottom: 0; }
+ .brand { margin-left: -21px; padding: 0 0 32px; }
  .logo { width: 180px; height: 44px; }
- .address { border-left: 0; border-top: 1px solid var(--color-footer-line); padding: 24px 0; }
+ .address { padding: 0 0 8px; }
  .address p { max-width: none; font-size: 20px; }
- .contactStack { border-left: 0; border-top: 1px solid var(--color-footer-line); }
- .email, .phone { padding: 24px 0; }
+ .email { padding: 20px 0 8px; }
+ .phone { padding: 16px 0 0; }
  .footer h2 { margin-bottom: 12px; }
  .email a { font-size: 17px; }
  .phone a { font-size: 20px; }
  .linkGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 24px; }
- .linkGrid > nav + nav { border-left: 0; padding-left: 0; }
- .newsletter { min-height: 0; padding: 28px 24px; }
- .newsletter h2 { font-size: 32px; margin: 0; }
- .description { margin: 12px 0 32px; font-size: 16px; }
+ .description { margin: 12px 0 28px; font-size: 16px; }
  .formRow { gap: 16px; flex-wrap: wrap; }
  .emailField { flex-basis: 100%; }
  .form button { margin-top: 4px; }

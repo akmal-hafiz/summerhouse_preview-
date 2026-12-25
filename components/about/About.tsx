@@ -1,14 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import type { CSSProperties } from "react";
 import { useEffect, useMemo, useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useSectionChoreography } from "@/hooks/useSectionChoreography";
 import motionStyles from "@/components/common/EditorialMotion.module.css";
 import {
-  FiArrowUpRight,
   FiChevronDown,
   FiCompass,
   FiHeart,
@@ -522,7 +520,6 @@ export default function About({
   const faqIntro = sectionCopy("faq_intro");
   const journalPreview = sectionCopy("journal_preview");
   const destinationFootprint = sectionCopy("destination_footprint");
-  const finalCta = sectionCopy("final_cta");
 
   return (
     <div className={`${styles.aboutShell} ${motionStyles.root}`} ref={aboutRootRef}>
@@ -685,20 +682,17 @@ export default function About({
         <div className={styles.faqIntro}>
           <h2>{String(faqIntro.title || "Everything you need to know.")}</h2>
           <InteractiveHoverButton href="/contact" className={`${styles.reserveButtonDark} ihb-fill-light`} arrow={null}>
-            <span>
-              <FiArrowUpRight aria-hidden="true" />
-            </span>
             {String(faqIntro.button_label || "Ask Us")}
           </InteractiveHoverButton>
         </div>
         <div className={styles.faqList}>
           {faqs.map((faq, index) => (
             <div key={faq.id}>
-              <details className={styles.faqItem} data-motion-rule-host>
+              <details className={styles.faqItem}>
                 <summary>
                   <span>{faq.question}</span>
                   <FiChevronDown aria-hidden="true" />
-                <span data-motion-rule aria-hidden="true" /></summary><p>{faq.answer}</p>
+                </summary><p>{faq.answer}</p>
               </details>
             </div>
           ))}
@@ -718,13 +712,6 @@ export default function About({
               "The collection is centered around Bali's most requested stay areas, with villas selected for privacy, atmosphere, and access to the island's everyday rituals.",
           )}
         />
-      ) : null}
-
-      {isVisible("final_cta") ? (
-        <section id="about-final-cta" className={styles.finalCta}>
-          <h2 data-about-reveal>{String(finalCta.title || "Find the home that feels right.")}</h2>
-          <Link href="/villas" data-motion-link>{String(finalCta.button_label || "Book now")}</Link>
-        </section>
       ) : null}
     </div>
   );

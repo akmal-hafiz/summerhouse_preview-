@@ -44,7 +44,7 @@ export default function VillaReviews({ lodgifyId, villaName, summary, reviews }:
                 {average.toFixed(1)}
               </span>
               <span className={styles.headlineCount}>
-                · {total} review{total === 1 ? "" : "s"}
+                {total} review{total === 1 ? "" : "s"}
               </span>
             </h2>
           ) : (
@@ -76,7 +76,8 @@ export default function VillaReviews({ lodgifyId, villaName, summary, reviews }:
                   <div className={styles.reviewer}>
                     <span className={styles.reviewerName}>{review.reviewerName}</span>
                     <span className={styles.reviewerMeta}>
-                      {[review.reviewerLocation, dateLabel].filter(Boolean).join(" · ")}
+                      {review.reviewerLocation ? <span>{review.reviewerLocation}</span> : null}
+                      {dateLabel ? <span>{dateLabel}</span> : null}
                     </span>
                   </div>
                 </header>

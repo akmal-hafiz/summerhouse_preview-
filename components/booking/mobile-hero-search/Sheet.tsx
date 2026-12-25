@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion } from "motion/react";
-import { FiX } from "react-icons/fi";
+import { FiSliders, FiX } from "react-icons/fi";
 import ModalLayer from "@/components/common/ModalLayer";
 import { useSheetMotion } from "@/hooks/useSheetMotion";
 import CollapsedRow from "./CollapsedRow";
@@ -15,6 +15,7 @@ import { STEPS } from "./constants";
 import { formatDateRange, guestsLabel } from "./format";
 import type { Guests, SearchState, Step } from "./types";
 import type { DateRange } from "./pickDay";
+import styles from "./Sheet.module.css";
 
 type LocationsStatus = "loading" | "ready" | "error";
 
@@ -28,6 +29,8 @@ type SheetProps = {
   /** The member's usual stay length, used to set the check-out after a check-in. */
   nights?: number;
   onGuestsChange: (guests: Guests) => void;
+  /** /villas only: the way to the filters sheet, and how many filters are on. */
+  filters?: { activeCount: number; onSelect: () => void };
   canClear: boolean;
   onClearAll: () => void;
   onClose: () => void;
@@ -43,6 +46,7 @@ export default function Sheet({
   onDatesChange,
   nights,
   onGuestsChange,
+  filters,
   canClear,
   onClearAll,
   onClose,
@@ -104,6 +108,15 @@ export default function Sheet({
           >
             <FiX size={20} aria-hidden />
           </button>
+          {/* In the header, where it takes no height from the area list or the calendar on a short phone. */}
+          {filters ? (
+            <button type="button" onClick={filters.onSelect} className={styles.filters} aria-haspopup="dialog"
+              aria-label={filters.activeCount ? `Filters, ${filters.activeCount} active` : undefined}>
+              <FiSliders size={16} aria-hidden />
+              Filters
+              {filters.activeCount ? <span className={styles.count} aria-hidden="true">{filters.activeCount}</span> : null}
+            </button>
+          ) : null}
   
           <div className="mobile-booking-search__stack">
             {STEPS.map((s) =>

@@ -18,16 +18,6 @@
   margin-bottom: 40px;
 }
 
-.eyebrow {
-  margin: 0 0 8px;
-  font-family: var(--font-sans);
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  color: var(--color-text-muted);
-}
-
 .title {
   margin: 0;
   font-family: var(--font-sans);
@@ -174,8 +164,6 @@
   font-family: var(--font-sans);
   font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
   color: var(--color-text-muted);
 }
 
@@ -188,15 +176,6 @@
   min-width: 0;
   overflow-wrap: anywhere;
   line-height: 1.35;
-}
-
-.category::before {
-  content: "";
-  display: inline-block;
-  width: 28px;
-  height: 1px;
-  margin: 0 9px 3px 0;
-  background: var(--color-text-muted);
 }
 
 .cardLink:focus-visible {
@@ -265,11 +244,6 @@
 
   .source {
     font-size: 12px;
-    letter-spacing: 0.02em;
-  }
-
-  .category::before {
-    display: none;
   }
 
   .copy {

@@ -375,7 +375,7 @@ export default function DomeGallery({
       overlay.appendChild(mediaWrap);
 
       const displayTitle = propertyName || (rawAlt || "Summerhouse").replace(/^Summerhouses?\s*/i, "").trim() || "Summerhouse";
-      const displayMeta = propertyCity ? `Summerhouse · ${propertyCity}` : "Summerhouse · Bali";
+      const displayMeta = propertyCity || "Bali";
 
       const info = document.createElement("div");
       info.className = "enlarge__info";

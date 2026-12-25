@@ -1,9 +1,11 @@
 "use client";
 
 import { useCallback, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import type { CmsGalleryItem } from "@/lib/cms";
+import { setUrlParam } from "@/lib/url-param";
 import { useGalleryEntries, type GalleryEntry } from "./useGalleryEntries";
 import EditorialGrid from "./EditorialGrid";
 import GalleryLightbox from "./GalleryLightbox";
@@ -21,21 +23,19 @@ export default function GalleryPage({ items: itemsProp, content }: GalleryPagePr
   const entries = useGalleryEntries(itemsProp);
   const prefersReduced = usePrefersReducedMotion();
 
-  const [category, setCategory] = useState<string>(ALL);
+  // The open collection lives in the address (`?collection=`), like the filters on /villas.
+  const category = useSearchParams().get("collection") ?? ALL;
+  const setCategory = (next: string) => setUrlParam("collection", next === ALL ? null : next);
   const [lightbox, setLightbox] = useState<{ list: GalleryEntry[]; index: number } | null>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
 
-  // Category tabs in the order of the CMS gallery collections (first appearance when no order is known), with counts.
-  const { categories, counts } = useMemo(() => {
-    const seen = new Map<string, { order: string; count: number }>();
+  // Category tabs in the order of the CMS gallery collections (first appearance when no order is known).
+  const categories = useMemo(() => {
+    const seen = new Map<string, string>();
     entries.forEach((entry) => {
-      if (!entry.category) return;
-      const current = seen.get(entry.category);
-      if (current) current.count += 1;
-      else seen.set(entry.category, { order: entry.categoryOrder ?? "￿", count: 1 });
+      if (entry.category && !seen.has(entry.category)) seen.set(entry.category, entry.categoryOrder ?? "￿");
     });
-    const sorted = [...seen.entries()].sort((a, b) => (a[1].order < b[1].order ? -1 : a[1].order > b[1].order ? 1 : 0));
-    return { categories: sorted.map(([name]) => name), counts: new Map(sorted.map(([name, value]) => [name, value.count])) };
+    return [...seen.entries()].sort((a, b) => (a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0)).map(([name]) => name);
   }, [entries]);
 
   const activeCategory = category !== ALL && categories.includes(category) ? category : ALL;
@@ -60,7 +60,7 @@ export default function GalleryPage({ items: itemsProp, content }: GalleryPagePr
     [],
   );
 
-  const tabs = [{ key: ALL, label: "All", count: entries.length }, ...categories.map((c) => ({ key: c, label: c, count: counts.get(c) ?? 0 }))];
+  const tabs = [{ key: ALL, label: "All" }, ...categories.map((c) => ({ key: c, label: c }))];
   const heading = typeof content?.heading === "string" && content.heading.trim()
     ? content.heading
     : "A closer look at Summerhouse.";
@@ -89,13 +89,11 @@ export default function GalleryPage({ items: itemsProp, content }: GalleryPagePr
                   key={tab.key}
                   type="button"
                   aria-pressed={isActive}
-                  aria-label={`${tab.label}, ${tab.count} ${tab.count === 1 ? "item" : "items"}`}
                   className={styles.tab}
                   data-active={isActive ? "true" : "false"}
                   onClick={() => setCategory(tab.key)}
                 >
                   {tab.label}
-                  <span className={styles.tabCount}>{tab.count}</span>
                   {isActive &&
                     (prefersReduced ? (
                       <span className={styles.tabUnderline} aria-hidden="true" />

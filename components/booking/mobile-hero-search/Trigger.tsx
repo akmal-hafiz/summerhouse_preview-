@@ -16,11 +16,11 @@ type TriggerProps = {
 export default function Trigger({ summary, expanded, onOpen, onClear }: TriggerProps) {
   const button = useRef<HTMLButtonElement>(null);
   const title = summary?.where ?? "Where to?";
-  const meta = summary?.meta ?? "Add dates · Add guests";
+  const meta = summary?.meta ?? "Add dates and guests";
   return (
     <div className={styles.wrap} data-filled={summary ? "true" : undefined}>
       <button ref={button} type="button" onClick={onOpen} className={styles.trigger} aria-haspopup="dialog" aria-expanded={expanded}
-        aria-label={summary ? `Edit search: ${summary.where}, ${summary.meta.replace(" · ", ", ")}` : "Start your search"}>
+        aria-label={summary ? `Edit search: ${summary.where}, ${summary.meta}` : "Start your search"}>
         <span className={styles.text}>
           <span className={styles.title}>{title}</span>
           <span className={styles.meta}>{meta}</span>

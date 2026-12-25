@@ -23,7 +23,6 @@ export default function DashboardSaved({ villas, catalogStatus }: Props) {
       <header className="dash-page-intro dash-page-intro--inner">
         <Link href="/dashboard" className="dash-back-link">Account overview</Link>
         <h1>Saved villas</h1>
-        <p>A quiet place for the homes you would like to revisit.</p>
       </header>
 
       {status === "loading" ? (

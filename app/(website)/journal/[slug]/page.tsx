@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import PageClosing from "@/components/common/PageClosing";
 import ArticlePage from "@/components/journal/ArticlePage";
 import { getAllSlugs } from "@/data/articles";
 import { getArticleForSlug, getRelatedArticlesForSlug, listArticles } from "@/lib/journal";
@@ -90,7 +91,10 @@ export default async function JournalArticlePage({ params }: PageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <ArticlePage article={article} relatedArticles={relatedArticles} />
+      <ArticlePage article={article} relatedArticles={relatedArticles}>
+        {/* "Related stories" is porcelain; without it the article ends on cream. */}
+        <PageClosing page="journal" ground={relatedArticles.length ? "porcelain" : "cream"} />
+      </ArticlePage>
     </>
   );
 }

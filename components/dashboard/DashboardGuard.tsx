@@ -49,13 +49,14 @@ export default function DashboardGuard({ children }: DashboardGuardProps) {
 
   if (isLoading) {
     return (
-      <div className="dash-loading-shell" role="status" aria-live="polite">
-        <div className="dash-loading-pulse" aria-hidden="true">
-          <div />
-          <div />
-          <div />
+      <div className="dash-layout dash-layout-skeleton" role="status" aria-label={copy.loading}>
+        <div className="dash-sidebar"><span className="skeleton" /></div>
+        <div className="dash-main">
+          <span className="skeleton" />
+          <span className="skeleton" />
+          <div><span className="skeleton" /><span className="skeleton" /></div>
         </div>
-        <p>{copy.loading}</p>
+        <div className="dash-rail"><span className="skeleton" /><span className="skeleton" /></div>
       </div>
     );
   }

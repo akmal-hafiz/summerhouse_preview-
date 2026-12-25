@@ -10,18 +10,6 @@ function formatDateLong(iso: string): string {
   return date.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
 }
 
-function formatVolume(items: ArticleListItem[]): string {
-  if (!items.length) return "Vol. I";
-  const newest = items
-    .map((i) => new Date(i.date))
-    .filter((d) => !Number.isNaN(d.getTime()))
-    .sort((a, b) => b.getTime() - a.getTime())[0];
-  if (!newest) return "Vol. I";
-  const year = newest.getFullYear();
-  const month = newest.toLocaleDateString("en-US", { month: "long" }).toUpperCase();
-  return `${month} · ${year}`;
-}
-
 type JournalIndexProps = {
   articles: ArticleListItem[];
 };
@@ -29,18 +17,12 @@ type JournalIndexProps = {
 export default function JournalIndex({ articles }: JournalIndexProps) {
   const lead = articles[0];
   const rest = articles.slice(1);
-  const volume = formatVolume(articles);
 
   return (
     <div className={styles.page}>
       <div className={styles.shell}>
         <header className={styles.masthead}>
-          <h1 className={styles.mastheadTitle}>The <em>Journal</em></h1>
-          <p className={styles.mastheadMeta}>
-            <span>{volume}</span>
-            <span>Editorial Studio</span>
-            <span>Bali, Indonesia</span>
-          </p>
+          <h1 className={styles.mastheadTitle}>The Journal</h1>
         </header>
 
         {!articles.length && (
@@ -61,7 +43,6 @@ export default function JournalIndex({ articles }: JournalIndexProps) {
               />
             </Link>
             <div className={styles.leadCopy}>
-              <p className={styles.leadCategory}>{lead.category}</p>
               <h2 className={styles.leadTitle}>
                 <Link href={`/journal/${lead.slug}`}>{lead.title}</Link>
               </h2>
@@ -78,9 +59,7 @@ export default function JournalIndex({ articles }: JournalIndexProps) {
 
         {rest.length > 0 && (
           <>
-            <div className={styles.sectionRule}>
-              <span className={styles.sectionRuleLabel}>More stories</span>
-            </div>
+            <h2 className={styles.sectionTitle}>More stories</h2>
 
             <div className={styles.grid}>
               {rest.map((article) => (
@@ -93,14 +72,13 @@ export default function JournalIndex({ articles }: JournalIndexProps) {
                       sizes="(min-width: 980px) 30vw, (min-width: 640px) 44vw, 88vw"
                     />
                   </Link>
-                  <p className={styles.cardCategory}>{article.category}</p>
                   <h3 className={styles.cardTitle}>
                     <Link href={`/journal/${article.slug}`}>{article.title}</Link>
                   </h3>
                   <p className={styles.cardExcerpt}>{article.excerpt || article.subtitle}</p>
                   <p className={styles.cardMeta}>
-                    {formatDateLong(article.date)}
-                    {article.readTime ? ` · ${article.readTime}` : ""}
+                    <span>{formatDateLong(article.date)}</span>
+                    {article.readTime ? <span>{article.readTime}</span> : null}
                   </p>
                 </article>
               ))}

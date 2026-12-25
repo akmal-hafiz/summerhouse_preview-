@@ -144,11 +144,6 @@ export function useSectionChoreography(root: RefObject<HTMLElement | null>, page
             const title = find("h2", map.section);
             if (title) map.timeline.fromTo(title, { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.1 }, .15);
           }
-          const closing = chapter("#about-final-cta", "closing-fold", "top 90%", "top 45%", .45);
-          if (closing) {
-            const title = find("h2", closing.section);
-            if (title) closing.timeline.fromTo(title, { rotationX: 35 * distance, transformPerspective: 1000, transformOrigin: "center bottom" }, { rotationX: 0, duration: 1 });
-          }
         }
         return () => { element.querySelectorAll("[data-motion-timeline]").forEach(section => {
           const data = (section as HTMLElement).dataset;

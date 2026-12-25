@@ -99,6 +99,9 @@
 }
 
 .reviewerMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.9rem;
   font-size: 0.8rem;
   color: var(--color-text-muted);
 }
