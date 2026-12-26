@@ -113,10 +113,10 @@ export function useSectionChoreography(root: RefObject<HTMLElement | null>, page
             if (frame) trust.timeline.fromTo(frame, { rotationY: -9 * distance, transformPerspective: 900, transformOrigin: "right center" }, { rotationY: 0, duration: 1 });
             if (image) trust.timeline.fromTo(image, { scale: 1.14, yPercent: -5 * distance }, { scale: 1, yPercent: 0, duration: 1 }, 0);
           }
-          const purpose = chapter("#our-purpose", "purpose-orbit", "top 80%", "bottom 35%", .7);
-          if (purpose) {
-            const image = find("[data-about-reveal]", purpose.section);
-            if (image) purpose.timeline.fromTo(image, { rotation: -4 * distance, y: -20 * distance, x: -10 * distance }, { rotation: 3 * distance, y: 35 * distance, x: 10 * distance, duration: 1 });
+          const care = chapter("#stay-care", "care-orbit", "top 80%", "bottom 35%", .7);
+          if (care) {
+            const image = find("[data-about-reveal]", care.section);
+            if (image) care.timeline.fromTo(image, { rotation: -4 * distance, y: -20 * distance, x: -10 * distance }, { rotation: 3 * distance, y: 35 * distance, x: 10 * distance, duration: 1 });
           }
           all("#booking-process [data-booking-step]").forEach((step, index) => {
             const stack = find("[data-polaroids]", step);
@@ -138,12 +138,6 @@ export function useSectionChoreography(root: RefObject<HTMLElement | null>, page
           if (journal) all("[data-journal-media]", journal.section).forEach((image, index) => journal.timeline.fromTo(image,
             { clipPath: index % 2 ? "inset(0% 100% 0% 0%)" : "inset(0% 0% 0% 100%)" },
             { clipPath: "inset(0% 0% 0% 0%)", duration: 1 }, index * .16));
-          const map = chapter("#destination-footprint", "map-introduction", "top 88%", "top 35%", .35);
-          if (map) {
-            trace(map.timeline, map.section, "right center");
-            const title = find("h2", map.section);
-            if (title) map.timeline.fromTo(title, { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.1 }, .15);
-          }
         }
         return () => { element.querySelectorAll("[data-motion-timeline]").forEach(section => {
           const data = (section as HTMLElement).dataset;

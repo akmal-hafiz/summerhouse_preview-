@@ -1,6 +1,5 @@
 .section {
-  min-height: 720px;
-  padding: clamp(160px, 16vw, 245px) clamp(24px, 2vw, 36px) clamp(170px, 17vw, 260px);
+  padding: clamp(90px, 9vw, 140px) clamp(24px, 2vw, 36px) clamp(120px, 12vw, 180px);
   background: var(--color-page);
   color: var(--color-text);
 }
@@ -8,7 +7,6 @@
 .inner {
   display: grid;
   grid-template-columns: minmax(0, 330px) minmax(0, 330px) minmax(0, 1fr);
-  grid-template-rows: auto auto;
   column-gap: clamp(30px, 4vw, 60px);
   row-gap: 40px;
   align-items: start;
@@ -17,26 +15,28 @@
 
 .heading {
   grid-column: 1;
-  grid-row: 1 / 3;
-  max-width: 7ch;
+  grid-row: 1 / 4;
+  max-width: 8ch;
   margin: 0;
   font-family: var(--font-sans), system-ui, sans-serif;
   font-size: clamp(49px, 4.1vw, 65px);
   font-weight: 400;
   line-height: 1.14;
   letter-spacing: -0.035em;
+  text-wrap: balance;
 }
 
-.visionLabel {
+.first,
+.third {
   grid-column: 2;
-  grid-row: 1;
   min-height: 72px;
   padding-left: clamp(30px, 4vw, 60px);
   border-left: 1px solid var(--color-border);
 }
 
-.visionLabel h3,
-.mission h3 {
+.first h3,
+.second h3,
+.third h3 {
   margin: 0;
   font-family: var(--font-sans), system-ui, sans-serif;
   font-size: clamp(22px, 1.65vw, 26px);
@@ -44,9 +44,9 @@
   line-height: 1.2;
 }
 
-.visionBody {
+.firstBody,
+.thirdBody {
   grid-column: 3;
-  grid-row: 1;
   max-width: 390px;
   margin: 0;
   color: var(--color-text-muted);
@@ -55,11 +55,14 @@
   line-height: 1.42;
 }
 
+.first, .firstBody { grid-row: 1; }
+.third, .thirdBody { grid-row: 3; margin-top: 32px; }
+
 .imageFrame {
   position: relative;
   grid-column: 2;
   grid-row: 2;
-  width: 150px;
+  width: min(100%, 290px);
   aspect-ratio: 1;
   overflow: hidden;
   border-radius: 4px;
@@ -68,11 +71,11 @@
 
 .image { object-fit: cover; }
 
-.mission {
+.second {
   display: grid;
   grid-column: 2 / 4;
   grid-row: 2;
-  grid-template-columns: minmax(110px, 170px) minmax(0, 1fr);
+  grid-template-columns: minmax(110px, 190px) minmax(0, 1fr);
   gap: 50px;
   align-items: start;
   margin-top: 72px;
@@ -81,7 +84,7 @@
   border-left: 1px solid var(--color-border);
 }
 
-.mission p {
+.second p {
   max-width: 430px;
   margin: 0;
   color: var(--color-text-muted);
@@ -92,27 +95,32 @@
 
 @media (max-width: 1280px) {
   .inner { grid-template-columns: minmax(0, 260px) minmax(0, 220px) minmax(0, 1fr); column-gap: 30px; }
-  .visionLabel, .mission { padding-left: 26px; }
-  .mission { grid-column: 3; grid-template-columns: 1fr; gap: 14px; margin-top: 42px; margin-left: 0; }
+  .first, .second, .third { padding-left: 26px; }
+  .second { grid-column: 3; grid-template-columns: 1fr; gap: 14px; margin-top: 42px; margin-left: 0; }
 }
 
 @media (max-width: 900px) {
-  .section { min-height: 0; padding: 120px 20px 210px; }
+  .section { min-height: 0; padding: 76px 20px 110px; }
   .inner { grid-template-columns: 1fr 1fr; column-gap: 20px; row-gap: 34px; }
-  .heading { grid-column: 1 / -1; grid-row: 1; max-width: 8ch; font-size: clamp(44px, 10vw, 60px); }
-  .visionLabel { grid-column: 1; grid-row: 2; padding-left: 18px; }
-  .visionBody { grid-column: 2; grid-row: 2; font-size: 16px; line-height: 1.36; }
-  .imageFrame { grid-column: 1; grid-row: 3; width: min(100%, 150px); }
-  .mission { grid-column: 2; grid-row: 3; margin-top: 0; padding-left: 18px; gap: 16px; }
-  .mission p { font-size: 16px; line-height: 1.36; }
+  .heading { grid-column: 1 / -1; grid-row: 1; max-width: 10ch; font-size: clamp(44px, 10vw, 60px); }
+  .first, .third { grid-column: 1; margin-top: 0; padding-left: 18px; }
+  .firstBody, .thirdBody { grid-column: 2; margin-top: 0; font-size: 16px; line-height: 1.36; }
+  .first, .firstBody { grid-row: 2; }
+  .imageFrame { grid-column: 1; grid-row: 3; }
+  .second { grid-column: 2; grid-row: 3; margin-top: 0; padding-left: 18px; gap: 16px; }
+  .second p { font-size: 16px; line-height: 1.36; }
+  .third, .thirdBody { grid-row: 4; }
 }
 
 @media (max-width: 450px) {
-  .section { padding-bottom: 140px; }
   .inner { grid-template-columns: 1fr; row-gap: 24px; }
   .heading { grid-column: 1; grid-row: 1; margin-bottom: 30px; }
-  .visionLabel { grid-column: 1; grid-row: 2; min-height: 0; }
-  .visionBody { grid-column: 1; grid-row: 3; padding-left: 19px; }
-  .imageFrame { grid-column: 1; grid-row: 4; margin: 16px 0; }
-  .mission { grid-column: 1; grid-row: 5; }
+  .first, .third { grid-column: 1; min-height: 0; }
+  .firstBody, .thirdBody { grid-column: 1; padding-left: 19px; }
+  .first { grid-row: 2; }
+  .firstBody { grid-row: 3; }
+  .imageFrame { grid-column: 1; grid-row: 4; width: min(100%, 240px); margin: 16px 0; }
+  .second { grid-column: 1; grid-row: 5; }
+  .third { grid-row: 6; margin-top: 16px; }
+  .thirdBody { grid-row: 7; }
 }

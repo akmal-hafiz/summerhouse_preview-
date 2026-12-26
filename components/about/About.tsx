@@ -22,22 +22,9 @@ import {
 } from "react-icons/fi";
 import styles from "./AboutEditorialSections.module.css";
 import DomeGallery from "./DomeGallery";
-import DestinationAtlas from "./DestinationAtlas";
 import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
 
 
-
-export type AboutDestination = {
-  name: string;
-  villas: number;
-  latitude?: number;
-  longitude?: number;
-  startingPriceMin?: number | null;
-  startingPriceMax?: number | null;
-  currencyCode?: string | null;
-  /** The area's character from the Bali neighbourhood collections (for example "Quiet Coast"), when one exists. */
-  character?: string;
-};
 
 type AboutFaq = {
   question: string;
@@ -47,7 +34,7 @@ type AboutFaq = {
 import JournalPreviewSection from "./JournalPreviewSection";
 import OurStoryHero from "./sections/OurStoryHero";
 import TrustRecognition from "./sections/TrustRecognition";
-import OurPurpose from "./sections/OurPurpose";
+import StayCare from "./sections/StayCare";
 import StudioStatement from "./sections/StudioStatement";
 import BookingProcess from "./sections/BookingProcess";
 import ConciergeHorizontalStory from "./sections/ConciergeHorizontalStory";
@@ -56,7 +43,6 @@ import type { PortfolioStats } from "@/lib/lodgify";
 import type { CmsGalleryItem, CmsPageContent } from "@/lib/cms";
 
 type AboutProps = {
-  destinations?: AboutDestination[];
   faqs?: AboutFaq[] | null;
   journalArticles?: ArticleListItem[];
   portfolioStats?: PortfolioStats;
@@ -426,7 +412,6 @@ const reviewCardVariant = {
 };
 
 export default function About({
-  destinations = [],
   faqs: faqsProp,
   journalArticles = [],
   portfolioStats,
@@ -497,13 +482,6 @@ export default function About({
     : defaultFaqs;
   useSectionChoreography(aboutRootRef, "about");
 
-  const totalVillas = destinations.reduce((total, destination) => total + destination.villas, 0)
-    || portfolioStats?.homesCount || 0;
-  const trustStats = [
-    { id: "active-villas", value: String(totalVillas), label: "Premium Villas" },
-    { id: "support", value: "24/7", label: "Guest Support" },
-    { id: "sentiment", value: "4.9", label: "Guest Sentiment" },
-  ];
   const valuePillItems = [
     ...featurePills.map((pill) => ({ ...pill, renderId: `${pill.id}-primary` })),
     ...featurePills.map((pill) => ({ ...pill, renderId: `${pill.id}-mirror` })),
@@ -513,13 +491,12 @@ export default function About({
   const isVisible = (key: string): boolean => sectionCopy(key).is_visible !== false;
   const ourStory = sectionCopy("our_story");
   const trustRecognition = sectionCopy("trust_recognition");
-  const ourPurpose = sectionCopy("our_purpose");
+  const stayCare = sectionCopy("stay_care");
   const studioStatement = sectionCopy("studio_statement");
   const bookingProcess = sectionCopy("booking_process");
   const concierge = sectionCopy("concierge");
   const faqIntro = sectionCopy("faq_intro");
   const journalPreview = sectionCopy("journal_preview");
-  const destinationFootprint = sectionCopy("destination_footprint");
 
   return (
     <div className={`${styles.aboutShell} ${motionStyles.root}`} ref={aboutRootRef}>
@@ -529,7 +506,7 @@ export default function About({
         <TrustRecognition content={trustRecognition} />
       ) : null}
 
-      {isVisible("our_purpose") ? <OurPurpose content={ourPurpose} /> : null}
+      {isVisible("stay_care") ? <StayCare content={stayCare} /> : null}
 
       {isVisible("studio_statement") ? <StudioStatement content={studioStatement} /> : null}
 
@@ -701,17 +678,6 @@ export default function About({
 
       {isVisible("journal_preview") ? (
         <JournalPreviewSection articles={journalArticles} content={journalPreview} />
-      ) : null}
-
-      {isVisible("destination_footprint") ? (
-        <DestinationAtlas
-          destinations={destinations}
-          title={String(destinationFootprint.title || "Where Summerhouses stays unfold.")}
-          description={String(
-            destinationFootprint.description ||
-              "The collection is centered around Bali's most requested stay areas, with villas selected for privacy, atmosphere, and access to the island's everyday rituals.",
-          )}
-        />
       ) : null}
     </div>
   );
