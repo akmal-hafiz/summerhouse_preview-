@@ -5,9 +5,9 @@ export function parseMotionPreference(value: string | null): MotionPreference | 
   return value === "system" || value === "full" || value === "reduced" ? value : null;
 }
 
-export function initialMotionPreference(hostname: string, stored: string | null, query: string | null): MotionPreference {
-  const local = ["localhost", "127.0.0.1", "[::1]"].includes(hostname) || hostname.endsWith(".localhost") || hostname.endsWith(".test");
-  return parseMotionPreference(query) ?? parseMotionPreference(stored) ?? (local ? "full" : "system");
+/** Owner decision, 2026-12-26: full motion for everyone, even when the device asks for less. `?motion=reduced` turns it off. */
+export function initialMotionPreference(stored: string | null, query: string | null): MotionPreference {
+  return parseMotionPreference(query) ?? parseMotionPreference(stored) ?? "full";
 }
 
 export function resolveReducedMotion(preference: MotionPreference, systemReduced: boolean): boolean {

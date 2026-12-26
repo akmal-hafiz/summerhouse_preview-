@@ -6,11 +6,11 @@ import { MotionConfig as ModernMotionConfig } from "motion/react";
 import { initialMotionPreference, MOTION_STORAGE_KEY, parseMotionPreference, resolveReducedMotion, type MotionPreference } from "@/lib/motion-preference";
 
 type MotionSettings = { preference: MotionPreference; reduced: boolean; ready: boolean; setPreference: (value: MotionPreference) => void };
-const Context = createContext<MotionSettings>({ preference: "system", reduced: false, ready: false, setPreference: () => {} });
+const Context = createContext<MotionSettings>({ preference: "full", reduced: false, ready: false, setPreference: () => {} });
 export const useMotionSettings = () => useContext(Context);
 
 export function MotionPreferenceProvider({ children }: { children: ReactNode }) {
-  const [preference, setChoice] = useState<MotionPreference>("system");
+  const [preference, setChoice] = useState<MotionPreference>("full");
   const [systemReduced, setSystemReduced] = useState(false);
   const [ready, setReady] = useState(false);
   const reduced = resolveReducedMotion(preference, systemReduced);
@@ -18,12 +18,12 @@ export function MotionPreferenceProvider({ children }: { children: ReactNode }) 
     let stored: string | null = null;
     try { stored = localStorage.getItem(MOTION_STORAGE_KEY); } catch { /* Storage may be unavailable in private contexts. */ }
     const query = new URL(location.href).searchParams.get("motion");
-    setChoice(initialMotionPreference(location.hostname, stored, query));
+    setChoice(initialMotionPreference(stored, query));
     const media = matchMedia("(prefers-reduced-motion: reduce)");
     const update = () => setSystemReduced(media.matches);
     update(); setReady(true);
     media.addEventListener("change", update);
-    const sync = (event: StorageEvent) => { if (event.key === MOTION_STORAGE_KEY) setChoice(parseMotionPreference(event.newValue) ?? initialMotionPreference(location.hostname, null, null)); };
+    const sync = (event: StorageEvent) => { if (event.key === MOTION_STORAGE_KEY) setChoice(parseMotionPreference(event.newValue) ?? initialMotionPreference(null, null)); };
     window.addEventListener("storage", sync);
     return () => { media.removeEventListener("change", update); window.removeEventListener("storage", sync); };
   }, []);
@@ -38,6 +38,6 @@ export function MotionPreferenceProvider({ children }: { children: ReactNode }) 
     const url = new URL(location.href);
     if (url.searchParams.has("motion")) { url.searchParams.delete("motion"); history.replaceState(history.state, "", url); }
   };
-  const config = ready ? (reduced ? "always" : "never") : "user";
+  const config = reduced ? "always" : "never";
   return <Context.Provider value={{ preference, reduced, ready, setPreference }}><MotionConfig reducedMotion={config}><ModernMotionConfig reducedMotion={config}>{children}</ModernMotionConfig></MotionConfig></Context.Provider>;
 }
