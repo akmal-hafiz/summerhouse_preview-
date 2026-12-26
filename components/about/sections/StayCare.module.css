@@ -1,4 +1,6 @@
 .section {
+  position: relative;
+  overflow-x: clip;
   padding: clamp(90px, 9vw, 140px) clamp(24px, 2vw, 36px) clamp(120px, 12vw, 180px);
   background: var(--color-page);
   color: var(--color-text);
@@ -75,7 +77,7 @@
   display: grid;
   grid-column: 2 / 4;
   grid-row: 2;
-  grid-template-columns: minmax(110px, 190px) minmax(0, 1fr);
+  grid-template-columns: fit-content(230px) minmax(0, 1fr);
   gap: 50px;
   align-items: start;
   margin-top: 72px;
@@ -94,7 +96,8 @@
 }
 
 @media (max-width: 1280px) {
-  .inner { grid-template-columns: minmax(0, 260px) minmax(0, 220px) minmax(0, 1fr); column-gap: 30px; }
+  .inner { grid-template-columns: minmax(0, 236px) minmax(0, 252px) minmax(0, 1fr); column-gap: 30px; }
+  .imageFrame { width: 220px; }
   .first, .second, .third { padding-left: 26px; }
   .second { grid-column: 3; grid-template-columns: 1fr; gap: 14px; margin-top: 42px; margin-left: 0; }
 }
@@ -106,7 +109,7 @@
   .first, .third { grid-column: 1; margin-top: 0; padding-left: 18px; }
   .firstBody, .thirdBody { grid-column: 2; margin-top: 0; font-size: 16px; line-height: 1.36; }
   .first, .firstBody { grid-row: 2; }
-  .imageFrame { grid-column: 1; grid-row: 3; }
+  .imageFrame { grid-column: 1; grid-row: 3; width: min(100%, 290px); }
   .second { grid-column: 2; grid-row: 3; margin-top: 0; padding-left: 18px; gap: 16px; }
   .second p { font-size: 16px; line-height: 1.36; }
   .third, .thirdBody { grid-row: 4; }
@@ -124,3 +127,39 @@
   .third { grid-row: 6; margin-top: 16px; }
   .thirdBody { grid-row: 7; }
 }
+
+/* Each stage is one button over its own title and text. It changes the photograph in the frame. */
+.firstRow, .secondRow, .thirdRow { z-index: 1; margin: -20px -16px -20px 0; padding: 0; border: 0; border-radius: 6px; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.firstRow { grid-column: 2 / 4; grid-row: 1; align-self: stretch; }
+.thirdRow { grid-column: 2 / 4; grid-row: 3; align-self: stretch; margin-top: 12px; }
+.second { position: relative; }
+.secondRow { position: absolute; inset: 0; }
+.firstRow[aria-pressed="true"], .secondRow[aria-pressed="true"], .thirdRow[aria-pressed="true"] { cursor: default; }
+.firstRow:focus-visible, .secondRow:focus-visible, .thirdRow:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+
+/* Shows before any hover that a stage can be chosen; filled for the one in the frame. */
+/* A long title may wrap, but never between its last word and the "+". */
+.keep { white-space: nowrap; }
+.mark { display: inline-grid; width: 26px; height: 26px; margin-left: 12px; place-items: center; border: 1px solid rgb(46 46 44 / 0.42); border-radius: 50%; vertical-align: 0.02em; transition: background-color var(--dur-base) ease, color var(--dur-base) ease; }
+.mark svg { width: 14px; height: 14px; }
+.mark[data-active="true"] { background: var(--color-text); color: var(--color-text-on-dark); }
+
+.layer { position: absolute; inset: 0; overflow: hidden; }
+.ring { position: absolute; border: 1px solid rgb(250 250 249 / 0.9); border-radius: 50%; pointer-events: none; translate: -50% -50%; }
+.warm { position: absolute; inset: 0; z-index: -1; opacity: 0; pointer-events: none; }
+
+/* The clear glass that follows the mouse over the stages. */
+.glass { position: fixed; z-index: 60; top: 0; left: 0; pointer-events: none; }
+.glass canvas { position: absolute; max-width: none; translate: -50% -50%; }
+
+@media (max-width: 900px) {
+  .firstRow { grid-column: 1 / -1; grid-row: 2; }
+  .thirdRow { grid-column: 1 / -1; grid-row: 4; margin-top: -20px; }
+}
+@media (max-width: 450px) {
+  .firstRow { grid-row: 2 / 4; }
+  .thirdRow { grid-row: 6 / 8; margin-top: 0; }
+}
+
+/* On a phone: the glass rests on the chosen stage, and only this circle can be dragged. The page scrolls everywhere else. */
+.handle { position: absolute; z-index: 4; top: -32px; left: -32px; width: 64px; height: 64px; border-radius: 50%; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
